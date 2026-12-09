@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -61,6 +63,13 @@ type Setup struct {
 	// MaxDBConns is the size of each broker's database pool; 0 means the
 	// broker's default.
 	MaxDBConns int32
+	// BrokerAddrs, if set, are the gRPC addresses of brokers that run elsewhere,
+	// as host:port. The experiment then starts no broker of its own and dials
+	// these, and Brokers and MaxDBConns must be zero. Those brokers' own flags
+	// decide how they run: a result states the scheduler it was told, which the
+	// brokers must have been started with. Only Throughput and Noisy take them;
+	// the other experiments configure their brokers themselves.
+	BrokerAddrs []string
 	// Log receives a line of progress per probe. It may be nil.
 	Log func(format string, args ...any)
 }
@@ -73,15 +82,47 @@ func (s Setup) validate() error {
 		return fmt.Errorf("--brokers must be between 1 and %d, got %d", maxBrokers, s.Brokers)
 	case s.MaxDBConns < 0:
 		return fmt.Errorf("--db-conns must not be negative, got %d", s.MaxDBConns)
+	case len(s.BrokerAddrs) > 0 && s.Brokers != 0:
+		return fmt.Errorf("--brokers counts the brokers this process runs, and with --broker-addrs it runs none: give one or the other, got --brokers %d", s.Brokers)
+	case len(s.BrokerAddrs) > 0 && s.MaxDBConns != 0:
+		return fmt.Errorf("--db-conns sizes the pools of the brokers this process runs, and with --broker-addrs it runs none: set it on those brokers, got --db-conns %d", s.MaxDBConns)
+	}
+	for _, a := range s.BrokerAddrs {
+		if host, port, err := net.SplitHostPort(a); err != nil || host == "" || port == "" {
+			return fmt.Errorf("--broker-addrs must be a comma-separated list of host:port, got %q in %q", a, strings.Join(s.BrokerAddrs, ","))
+		}
 	}
 	return nil
 }
 
+// inProcessOnly refuses BrokerAddrs for an experiment that configures the
+// brokers it runs, which brokers elsewhere would not take from this process.
+func (s Setup) inProcessOnly(experiment string) error {
+	if len(s.BrokerAddrs) > 0 {
+		return fmt.Errorf("%s configures the brokers it runs, so it takes no --broker-addrs", experiment)
+	}
+	return nil
+}
+
+// brokers is the number of brokers the experiment uses: those at BrokerAddrs,
+// or else those it runs.
 func (s Setup) brokers() int {
-	if s.Brokers == 0 {
+	switch {
+	case len(s.BrokerAddrs) > 0:
+		return len(s.BrokerAddrs)
+	case s.Brokers == 0:
 		return DefaultBrokers
 	}
 	return s.Brokers
+}
+
+// withBrokers adds what a result states about the brokers to p, and returns it.
+func (s Setup) withBrokers(p map[string]string) map[string]string {
+	p["brokers"] = strconv.Itoa(s.brokers())
+	if len(s.BrokerAddrs) > 0 {
+		p["broker_addrs"] = strings.Join(s.BrokerAddrs, ",")
+	}
+	return p
 }
 
 func (s Setup) logf(format string, args ...any) {
@@ -99,10 +140,20 @@ type rig struct {
 	seq     int
 }
 
-// openRig starts the cluster and describes the machine and the database.
+// openRig starts the cluster, or connects to the brokers at s.BrokerAddrs, and
+// describes the machine and the database. Of o, only the brokers it starts take
+// anything: brokers elsewhere run with their own flags.
 func openRig(ctx context.Context, s Setup, o ClusterOptions) (*rig, error) {
-	o.DatabaseURL, o.Brokers, o.MaxDBConns = s.DatabaseURL, s.brokers(), s.MaxDBConns
-	c, err := StartCluster(ctx, o)
+	var (
+		c   *Cluster
+		err error
+	)
+	if len(s.BrokerAddrs) > 0 {
+		c, err = ConnectCluster(ctx, s.DatabaseURL, s.BrokerAddrs)
+	} else {
+		o.DatabaseURL, o.Brokers, o.MaxDBConns = s.DatabaseURL, s.brokers(), s.MaxDBConns
+		c, err = StartCluster(ctx, o)
+	}
 	if err != nil {
 		return nil, err
 	}

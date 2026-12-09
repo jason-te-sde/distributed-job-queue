@@ -60,6 +60,9 @@ func variants(what string) ([]variant, error) {
 // batch and coalesce measure as Throughput does, with Rate or FindMax. Every
 // result names its setting as the param "variant".
 func Ablate(ctx context.Context, o AblateOptions, emit Emit) error {
+	if err := o.inProcessOnly("ablate"); err != nil {
+		return err
+	}
 	vs, err := variants(o.What)
 	if err != nil {
 		return err

@@ -234,3 +234,50 @@ func TestBrokerKillResultStatesWhatWasKilled(t *testing.T) {
 		t.Errorf("params = %v, want the kill, the three brokers and the load", p)
 	}
 }
+
+func TestBrokerAddrsRefuseWhatOnlyBrokersOfThisProcessTake(t *testing.T) {
+	remote := Setup{DatabaseURL: "postgres://127.0.0.1:1/none", BrokerAddrs: []string{"10.0.0.2:7070", "10.0.0.2:7072"}}
+	for name, tc := range map[string]struct {
+		mutate func(*Setup)
+		want   string
+	}{
+		"a broker count as well":  {func(s *Setup) { s.Brokers = 2 }, "--brokers"},
+		"a pool size":             {func(s *Setup) { s.MaxDBConns = 10 }, "--db-conns"},
+		"an empty address":        {func(s *Setup) { s.BrokerAddrs = []string{"10.0.0.2:7070", ""} }, "--broker-addrs"},
+		"an address with no port": {func(s *Setup) { s.BrokerAddrs = []string{"10.0.0.2"} }, "--broker-addrs"},
+	} {
+		s := remote
+		tc.mutate(&s)
+		refuses(t, "throughput, "+name, tc.want, func() error {
+			return Throughput(context.Background(), ThroughputOptions{Setup: s, Rate: 100, Duration: time.Second}, discard)
+		})
+		refuses(t, "noisy, "+name, tc.want, func() error {
+			return Noisy(context.Background(), NoisyOptions{Setup: s, Scheduler: "drr"}, discard)
+		})
+	}
+}
+
+func TestOnlyThroughputAndNoisyTakeBrokerAddrs(t *testing.T) {
+	// The other experiments configure the brokers themselves (a listener switched
+	// off, a retention, a proxy to cut, the reap interval of a bound), which a
+	// broker on another machine does not take from this process.
+	remote := Setup{DatabaseURL: "postgres://127.0.0.1:1/none", BrokerAddrs: []string{"10.0.0.2:7070"}}
+	base := ThroughputOptions{Setup: remote, Rate: 100, Duration: time.Second}
+	for name, run := range map[string]func() error{
+		"ablate batch": func() error {
+			return Ablate(context.Background(), AblateOptions{ThroughputOptions: base, What: "batch"}, discard)
+		},
+		"ablate notify": func() error {
+			return Ablate(context.Background(), AblateOptions{ThroughputOptions: base, What: "notify"}, discard)
+		},
+		"recovery worker": func() error {
+			return Recovery(context.Background(), RecoveryOptions{Setup: remote, Kill: "worker"}, discard)
+		},
+		"recovery broker": func() error {
+			return Recovery(context.Background(), RecoveryOptions{Setup: remote, Kill: "broker"}, discard)
+		},
+		"soak": func() error { return Soak(context.Background(), SoakOptions{Setup: remote, Rate: 100}, discard) },
+	} {
+		refuses(t, name, "--broker-addrs", run)
+	}
+}
