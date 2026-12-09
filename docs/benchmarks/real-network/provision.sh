@@ -8,8 +8,8 @@
 # from the PostgreSQL project's apt repository, keeps the packaged
 # configuration, listens on the private address as well as on localhost, and
 # lets the postgres role in from the other two machines only. On broker it
-# installs the PostgreSQL 17 client, for pgbench. On every machine it stops the
-# timers that would start apt in the middle of a run.
+# installs the PostgreSQL 17 binaries without a cluster, for pgbench. On every
+# machine it stops the timers that would start apt in the middle of a run.
 set -euo pipefail
 
 [ "$#" -eq 4 ] || { echo "usage: provision.sh db|broker|client <db-ip> <broker-ip> <client-ip>" >&2; exit 2; }
@@ -36,8 +36,12 @@ db)
   systemctl restart postgresql@17-main
   ;;
 broker)
+  # pgbench ships in the server package; no cluster is created, so no server
+  # runs here.
+  mkdir -p /etc/postgresql-common
+  echo 'create_main_cluster = false' >/etc/postgresql-common/createcluster.conf
   pgdg
-  apt-get -qq install -y postgresql-client-17 >/dev/null
+  apt-get -qq install -y postgresql-17 >/dev/null
   ;;
 client)
   ;;
