@@ -299,6 +299,36 @@ The six are `e1-3brokers-run1.json` (6,359 jobs per second offered, 1,483 duplic
 
 The cause is not established. A producer call that times out and is retried can create a second job if the first one was pruned in between, but these probes keep finished jobs for 24 hours, so nothing was pruned. The other candidate is that a lease ran out and the job was started again. Every one of the six had a longest wait above the 30 s lease TTL, which fits, but other overloaded probes with waits as long had no duplicate, and four further probes at 10,050 jobs per second on fresh databases, with the table sampled every 3 to 4 s (`profile/duplicate-diagnostic-run*.json` and `-rows.txt`), had none. There is therefore no row-level evidence of whether those jobs were started again after their lease ran out or were created twice.
 
+## Real network: three machines
+
+Everything above ran on one laptop, with no network between the load, the brokers and PostgreSQL. This section runs E1 and E3 again with every hop on a real network, so that the throughput and the noisy-neighbour figures no longer come from one machine only. The figures above are left as they were.
+
+### Protocol
+
+This protocol was committed before any of its runs; the results were added below it afterwards, and nothing in it was changed after the first run.
+
+- **Machines.** Three DigitalOcean dedicated-CPU Droplets of size `c-4` (4 dedicated vCPUs, 8 GB of memory) in region `sfo2`, running Ubuntu 24.04, on the region's default private network:
+  - `db` runs PostgreSQL 17 from the PostgreSQL project's apt repository, with the packaged configuration, except that it also listens on its private address and admits the other two machines. `wal_sync_method` is the Linux default, `fdatasync`, which asks the disk to flush on every commit, where the M2's `open_datasync` left the drive's write cache alone. The results name every other setting, of those that the M2 file lists for durability and memory, whose value differs from the M2 server's.
+  - `broker` runs `jobqueue-server`: one process, or three for the three-broker runs.
+  - `client` runs `jobqueue-bench`, which holds the producers, the workers and the meter, so that every latency is still read on one clock.
+- **Why three.** A broker is a stateless tier in front of PostgreSQL, and in the deployment that the Helm chart describes the workers, the brokers and the database are on different machines. With two machines one of the two hops, client to broker or broker to database, would stay on loopback. Every connection here crosses the private network: gRPC from the client to the brokers, the brokers' pools to PostgreSQL, and the harness's own pool (migration, clean-up, the environment record) to PostgreSQL.
+- **Software.** The tree of the commit that adds this protocol: main at `cb13f2e` plus the `--broker-addrs` option of the harness, which starts no broker and dials the given ones. The broker, the SDK and the schema are those of `cb13f2e`. It is not the tree of the M2 runs, `8f72a3c`: the changes since (#65, migration 0002 from #67, #78, #90) are in it. A difference from the figures above is therefore the network, the hardware and those commits together, and this section does not separate them. The binaries are built for linux/amd64 with Go 1.27.3 and `CGO_ENABLED=0`; `real-network/build.txt` has the commit, `go version -m` and the SHA-256 of each.
+- **Brokers.** `jobqueue-server --insecure` (plaintext and no tokens, as the harness's own brokers run), gRPC on the private address on ports 7070, 7072 and 7074, `--log-level error` (the harness's own brokers log errors only), `--scheduler` as the experiment says and every other flag at its default (a pool of 20 connections). They are started for each run and stopped after it with `SIGTERM`.
+- **Every run starts on a database that was just created** (`dropdb`, `createdb`) and migrated with `jobqueuectl migrate`, before its brokers start.
+- **Quiet machines.** Nothing else runs on the three machines, and the apt timers and unattended upgrades are stopped (`real-network/provision.sh`). Before each run the script waits until the 1-minute load average of every machine is 1.00 or lower, for at most 300 s, and the run log states the wait and the loads before and after. It also states, for every machine, the share of its CPU time over the run that was busy and the share that was stolen (from `/proc/stat`), so that a run on a machine that was not quiet can be seen.
+- **Commands.** Those of E1 and E3, with `--broker-addrs` added:
+  - R1, E1 with one broker: `jobqueue-bench throughput --broker-addrs <broker>:7070 --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64`.
+  - R2, E1 with three brokers: the same with three addresses. The three processes share the 4 vCPUs of the broker machine, but not with PostgreSQL or the load.
+  - R3, E3: `jobqueue-bench noisy --scheduler fifo --broker-addrs <broker>:7070` with the broker started with `--scheduler fifo`, and the same with `drr`. The harness cannot check the scheduler of a broker it did not start; the run log has the command line of every broker process.
+  - Each command runs three times, one after the other, in the order R1, R2, R3 FIFO, R3 DRR. `real-network/run.sh` is the script as run.
+- **A maximum that is only a lower bound.** If any run of R1 or R2 reports `max_is_lower_bound` (no probe failed, so the search never found the top), that configuration runs three more times with `--hi 16000 --steps 6`, and those three are the figures that count. Both series are committed.
+- **The network and the disk, measured on their own,** before the runs: the round trip between each pair of machines (`ping -c 100 -i 0.2`), `pg_test_fsync -s 2` on the database's disk, and the Enqueue statement of the notify-lock profile (`profile/enq-notify.sql`) under `pgbench` with 1, 4 and 16 clients for 10 s each, once on `db` itself and once from `broker` over the network. That last pair is what the network costs the database hop with no broker in the way. The machine records (`lscpu`, memory, disk, kernel) and the PostgreSQL settings, in the format of the M2 file, go next to them.
+- **What "it holds" means, fixed before the runs.**
+  - The throughput holds if R1's median maximum is at least 2,844 jobs per second, the lowest of the three M2 runs, and its 50% phase meets the sustained criterion in all three runs.
+  - The isolation holds if, in every DRR run of R3, tenant B's p99 wait is under 1 s and at least 100 times lower than the median p99 of the FIFO runs.
+  - Neither compares like with like, for the reasons under Software. They say whether the behaviour that the README describes survives a real network, not by how much a figure moved.
+- **What is reported.** Tables in the form of those of E1 and E3, with every run; the measurements of the network and the disk; and under `docs/benchmarks/real-network/` the raw JSON, the run log, the machine records and the settings.
+
 ## How to reproduce
 
 1. Use a machine you can leave alone, with a local PostgreSQL 15 to 18 and `synchronous_commit = on`. Quiet other work.
