@@ -53,6 +53,23 @@ func buildBench(t *testing.T) string {
 	return exe
 }
 
+// remoteBrokers starts brokers that stand in for those of another machine: they
+// run in the test process, but no experiment starts or stops them. They are
+// closed when the test ends.
+func remoteBrokers(t *testing.T, o ClusterOptions) *Cluster {
+	t.Helper()
+	c, err := StartCluster(t.Context(), o)
+	if err != nil {
+		t.Fatalf("start the remote brokers: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := c.Close(); err != nil {
+			t.Errorf("close the remote brokers: %v", err)
+		}
+	})
+	return c
+}
+
 // collectResults returns an Emit that appends to the slice it also returns.
 func collectResults() (Emit, *[]Result) { return collect() }
 

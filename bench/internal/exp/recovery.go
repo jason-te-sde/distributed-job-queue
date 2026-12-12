@@ -85,6 +85,9 @@ func (o RecoveryOptions) validate() error {
 	if err := o.Setup.validate(); err != nil {
 		return err
 	}
+	if err := o.inProcessOnly("recovery"); err != nil {
+		return err
+	}
 	switch {
 	case o.Kill != "worker" && o.Kill != "broker":
 		return fmt.Errorf("--kill must be worker or broker, got %q", o.Kill)
