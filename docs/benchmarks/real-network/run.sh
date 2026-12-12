@@ -40,23 +40,36 @@ on_broker() { ssh "${ssh_opts[@]}" "root@$BROKER_HOST" "$@"; }
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$OUT/progress" >&2; }
 
 loadavg() { cut -d' ' -f1 /proc/loadavg; }
+# remote_load <on_broker|on_db> prints the 1-minute load average of that
+# machine. The field is cut on this side: ssh joins its arguments into one
+# string, so the quotes of a remote cut -d' ' would be lost.
+remote_load() { "$1" cat /proc/loadavg | cut -d' ' -f1; }
 loads() {
-  printf 'client %s, broker %s, db %s' "$(loadavg)" "$(on_broker cut -d' ' -f1 /proc/loadavg)" "$(on_db cut -d' ' -f1 /proc/loadavg)"
+  printf 'client %s, broker %s, db %s' "$(loadavg)" "$(remote_load on_broker)" "$(remote_load on_db)"
 }
 
 # wait_quiet waits until the 1-minute load average of every machine is at most
-# QUIET_LOAD, for at most QUIET_WAIT seconds, and prints what it waited.
+# QUIET_LOAD, for at most QUIET_WAIT seconds, and prints what it waited. A load
+# it cannot read counts as not quiet, since an empty one would pass the
+# comparison; if one is still unreadable at the end, it stops the runs.
 wait_quiet() {
-  local waited=0 c b d
+  local waited=0 c b d num='^[0-9]+[.][0-9]+$' read_all
   while :; do
     c=$(loadavg)
-    b=$(on_broker cut -d' ' -f1 /proc/loadavg)
-    d=$(on_db cut -d' ' -f1 /proc/loadavg)
-    if awk -v c="$c" -v b="$b" -v d="$d" -v q="$QUIET_LOAD" 'BEGIN { exit !(c <= q && b <= q && d <= q) }'; then
+    b=$(remote_load on_broker)
+    d=$(remote_load on_db)
+    read_all=0
+    [[ $c =~ $num && $b =~ $num && $d =~ $num ]] && read_all=1
+    if [ "$read_all" -eq 1 ] &&
+      awk -v c="$c" -v b="$b" -v d="$d" -v q="$QUIET_LOAD" 'BEGIN { exit !(c <= q && b <= q && d <= q) }'; then
       echo "$waited s"
       return
     fi
     if [ "$waited" -ge "$QUIET_WAIT" ]; then
+      if [ "$read_all" -eq 0 ]; then
+        log "could not read every 1-minute load: client '$c', broker '$b', db '$d'"
+        exit 1
+      fi
       echo "$waited s, and gave up: client $c, broker $b, db $d"
       return
     fi
