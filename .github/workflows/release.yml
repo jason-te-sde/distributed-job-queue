@@ -90,9 +90,13 @@ jobs:
           set -euo pipefail
           latest="$(scripts/is-latest-release.sh "$GITHUB_REF_NAME")"
           echo "latest=$latest" >>"$GITHUB_OUTPUT"
+      # The newest 1.27 patch, not whichever one the runner has cached: the
+      # preflight runs govulncheck, which checks the standard library of this
+      # toolchain, and the release binaries are built with it.
       - uses: actions/setup-go@v7
         with:
           go-version: 1.27.x
+          check-latest: true
       - uses: ./.github/actions/setup-helm
       # The versions are the ones of the Makefile and of ci.yml. The Makefile
       # prints the same go install commands when a tool is missing.
