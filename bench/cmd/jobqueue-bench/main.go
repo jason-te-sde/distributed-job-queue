@@ -138,13 +138,16 @@ func (inv *invocation) parse(fs *flag.FlagSet) error {
 
 // common holds the flags that every experiment that uses the database takes.
 type common struct {
+	fs          *flag.FlagSet
 	databaseURL string
 	out         string
 	brokers     int
 	dbConns     int
+	brokerAddrs string
 }
 
 func (c *common) register(fs *flag.FlagSet, brokers bool) {
+	c.fs = fs
 	fs.StringVar(&c.databaseURL, "database-url", "", "PostgreSQL connection URL; defaults to $"+databaseURLEnv)
 	fs.StringVar(&c.out, "out", "", "append the JSON results to this file")
 	fs.IntVar(&c.dbConns, "db-conns", 0, "size of each broker's database pool; 0 is the broker's default (20)")
@@ -153,13 +156,31 @@ func (c *common) register(fs *flag.FlagSet, brokers bool) {
 	}
 }
 
+// registerBrokerAddrs adds --broker-addrs, which only the experiments that can
+// drive brokers they did not start take.
+func (c *common) registerBrokerAddrs(fs *flag.FlagSet) {
+	fs.StringVar(&c.brokerAddrs, "broker-addrs", "",
+		"comma-separated host:port of brokers that run elsewhere over --database-url; this process then runs none, and their own flags decide how they run")
+}
+
 // setup resolves the database URL, flag over environment, and builds the Setup.
+// With --broker-addrs the default of --brokers does not apply; a --brokers that
+// was given is passed on, for the experiment to refuse.
 func (c *common) setup(inv *invocation, log func(string, ...any)) exp.Setup {
 	url := c.databaseURL
 	if url == "" {
 		url = inv.getenv(databaseURLEnv)
 	}
-	return exp.Setup{DatabaseURL: url, Brokers: c.brokers, MaxDBConns: int32(c.dbConns), Log: log}
+	s := exp.Setup{DatabaseURL: url, Brokers: c.brokers, MaxDBConns: int32(c.dbConns), Log: log}
+	if c.brokerAddrs != "" {
+		s.BrokerAddrs = strings.Split(c.brokerAddrs, ",")
+		given := false
+		c.fs.Visit(func(f *flag.Flag) { given = given || f.Name == "brokers" })
+		if !given {
+			s.Brokers = 0
+		}
+	}
+	return s
 }
 
 // execute runs an experiment with a sink and a progress log, and closes the sink.
@@ -212,6 +233,7 @@ func cmdThroughput(inv *invocation) error {
 	var l load
 	var w workers
 	c.register(fs, true)
+	c.registerBrokerAddrs(fs)
 	l.register(fs, exp.DefaultDuration)
 	w.register(fs, exp.DefaultWorkers, exp.DefaultConcurrency)
 	if err := inv.parse(fs); err != nil {
@@ -255,6 +277,7 @@ func cmdNoisy(inv *invocation) error {
 	var w workers
 	var o exp.NoisyOptions
 	c.register(fs, true)
+	c.registerBrokerAddrs(fs)
 	w.register(fs, exp.DefaultNoisyWorkers, exp.DefaultNoisyConcurrency)
 	fs.StringVar(&o.Scheduler, "scheduler", "", "how the broker shares leases between tenants: drr or fifo")
 	fs.IntVar(&o.Flood, "flood", exp.DefaultFlood, "jobs that tenant A enqueues as fast as it can")

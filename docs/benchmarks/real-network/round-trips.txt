@@ -1,0 +1,10 @@
+# ping -c 100 -i 0.2 -q, over the private network
+## client to broker
+100 packets transmitted, 100 received, 0% packet loss, time 20572ms
+rtt min/avg/max/mdev = 0.476/0.703/1.606/0.134 ms
+## client to db
+100 packets transmitted, 100 received, 0% packet loss, time 20579ms
+rtt min/avg/max/mdev = 0.388/0.624/1.457/0.117 ms
+## broker to db
+100 packets transmitted, 100 received, 0% packet loss, time 20584ms
+rtt min/avg/max/mdev = 0.428/0.569/1.841/0.151 ms

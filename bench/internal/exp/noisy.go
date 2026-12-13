@@ -101,9 +101,8 @@ func (o NoisyOptions) validate() error {
 }
 
 func (o NoisyOptions) params() map[string]string {
-	return map[string]string{
+	return o.withBrokers(map[string]string{
 		"scheduler":     o.Scheduler,
-		"brokers":       strconv.Itoa(o.brokers()),
 		"flood":         strconv.Itoa(o.Flood),
 		"b_rate":        formatRate(o.BRate),
 		"duration":      o.Duration.String(),
@@ -111,7 +110,7 @@ func (o NoisyOptions) params() map[string]string {
 		"workers":       strconv.Itoa(o.Workers),
 		"concurrency":   strconv.Itoa(o.Concurrency),
 		"payload_bytes": strconv.Itoa(o.PayloadBytes),
-	}
+	})
 }
 
 // Noisy is E3, the noisy neighbour: tenant A enqueues a flood of jobs as fast as

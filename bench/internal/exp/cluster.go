@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"slices"
 	"sync"
 	"time"
 
@@ -58,11 +59,13 @@ type ClusterOptions struct {
 	Killable bool
 }
 
-// Cluster is a set of brokers that share a database.
+// Cluster is a set of brokers that share a database: brokers that it runs, or
+// brokers elsewhere that it only dials.
 type Cluster struct {
 	pool    *pgxpool.Pool
 	cfg     broker.Config
 	brokers []*broker.Broker
+	remote  []string // addresses of brokers that run elsewhere
 	done    []chan error
 	proxies []*proxy
 	cancel  context.CancelFunc
@@ -166,15 +169,37 @@ func StartCluster(ctx context.Context, o ClusterOptions) (*Cluster, error) {
 	return c, nil
 }
 
+// ConnectCluster opens the harness's pool on the database, migrating the schema
+// if it is not already, and uses the brokers at addrs, which run elsewhere over
+// that database. It neither starts nor stops them, and their own flags decide
+// how they run. Stop therefore cannot wait for their transactions: a row that a
+// cancelled call commits after the clean-up stays behind, in a queue that no
+// later run names.
+func ConnectCluster(ctx context.Context, databaseURL string, addrs []string) (*Cluster, error) {
+	if len(addrs) == 0 {
+		return nil, errors.New("a cluster of brokers elsewhere needs at least one address")
+	}
+	pool, err := OpenDB(ctx, databaseURL)
+	if err != nil {
+		return nil, err
+	}
+	return &Cluster{pool: pool, remote: slices.Clone(addrs), cancel: func() {}}, nil
+}
+
 // Pool is the harness's own pool on the database, for setup, clean-up and
 // sampling. The cluster closes it.
 func (c *Cluster) Pool() *pgxpool.Pool { return c.pool }
 
-// Config is the configuration that every broker of the cluster runs with.
+// Config is the configuration that every broker of the cluster runs with. It is
+// the zero Config for brokers elsewhere, whose configuration this process does
+// not know.
 func (c *Cluster) Config() broker.Config { return c.cfg }
 
 // Addrs are the addresses clients connect to: the brokers', or their proxies'.
 func (c *Cluster) Addrs() []string {
+	if len(c.remote) > 0 {
+		return slices.Clone(c.remote)
+	}
 	addrs := make([]string, len(c.brokers))
 	for i, b := range c.brokers {
 		if len(c.proxies) > 0 {

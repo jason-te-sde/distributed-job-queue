@@ -79,6 +79,9 @@ func (o SoakOptions) validate() error {
 	if err := o.Setup.validate(); err != nil {
 		return err
 	}
+	if err := o.inProcessOnly("soak"); err != nil {
+		return err
+	}
 	switch {
 	case !(o.Rate > 0):
 		return fmt.Errorf("--rate must be above zero: give about half of the maximum rate that throughput --find-max reported, got %v", o.Rate)

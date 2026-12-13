@@ -71,14 +71,13 @@ func (o ThroughputOptions) validate() error {
 
 // params are the inputs of the run as a result states them.
 func (o ThroughputOptions) params() map[string]string {
-	p := map[string]string{
-		"brokers":       strconv.Itoa(o.brokers()),
+	p := o.withBrokers(map[string]string{
 		"duration":      o.Duration.String(),
 		"payload_bytes": strconv.Itoa(o.PayloadBytes),
 		"workers":       strconv.Itoa(o.Workers),
 		"concurrency":   strconv.Itoa(o.Concurrency),
 		"find_max":      strconv.FormatBool(o.FindMax),
-	}
+	})
 	if o.FindMax {
 		p["lo"], p["hi"], p["steps"] = formatRate(o.Lo), formatRate(o.Hi), strconv.Itoa(o.Steps)
 	}

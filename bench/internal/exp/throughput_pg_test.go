@@ -5,8 +5,11 @@ package exp
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
+
+	jobqueue "github.com/jason-te-sde/distributed-job-queue"
 )
 
 func TestPGThroughputAtAFixedRateOverThreeBrokers(t *testing.T) {
@@ -87,5 +90,65 @@ func TestPGThroughputCancelledMidProbeLeavesNoRows(t *testing.T) {
 	}
 	if got := countRows(t, pool); got != 0 {
 		t.Errorf("%d rows in the jobs table after Throughput returned, want 0: the commits in flight at the cancel landed after the clean-up", got)
+	}
+}
+
+func TestPGThroughputDrivesBrokersThatItDidNotStart(t *testing.T) {
+	dsn, pool := testDatabase(t)
+	remote := remoteBrokers(t, ClusterOptions{DatabaseURL: dsn, Brokers: 2})
+	emit, results := collectResults()
+	err := Throughput(t.Context(), ThroughputOptions{
+		Setup: Setup{DatabaseURL: dsn, BrokerAddrs: remote.Addrs()}, Rate: 200, Duration: 2 * time.Second, Workers: 2, Concurrency: 16,
+	}, emit)
+	if err != nil {
+		t.Fatalf("Throughput: %v", err)
+	}
+	if len(*results) != 1 {
+		t.Fatalf("got %d results, want 1: %+v", len(*results), *results)
+	}
+	r := (*results)[0]
+	if want := strings.Join(remote.Addrs(), ","); r.Params["brokers"] != "2" || r.Params["broker_addrs"] != want {
+		t.Errorf("brokers %q, broker_addrs %q; want 2 and %q", r.Params["brokers"], r.Params["broker_addrs"], want)
+	}
+	if r.Metrics["sent"] != 400 || r.Metrics["started"] != 400 {
+		t.Errorf("sent %v, started %v; want 400 jobs of 200/s for 2s all started", r.Metrics["sent"], r.Metrics["started"])
+	}
+	if got := countRows(t, pool); got != 0 {
+		t.Errorf("%d rows left in the jobs table, want 0", got)
+	}
+
+	// The brokers were not the experiment's to stop: they still take a job.
+	conn, err := remote.Dial()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	if _, err := jobqueue.NewProducer(conn, jobqueue.ProducerOptions{}).Enqueue(t.Context(), jobqueue.EnqueueParams{Queue: "after", Payload: []byte("x")}); err != nil {
+		t.Errorf("Enqueue after the experiment: %v; want the brokers still running", err)
+	}
+}
+
+func TestPGThroughputSendsEveryJobThroughTheBrokersItIsGiven(t *testing.T) {
+	// The given brokers serve one database and the harness is pointed at another,
+	// so the rows say whose brokers took the jobs: the harness deletes from its own
+	// database only, and what the given brokers committed stays in theirs.
+	brokerDSN, brokerPool := testDatabase(t)
+	harnessDSN, harnessPool := testDatabase(t)
+	remote := remoteBrokers(t, ClusterOptions{DatabaseURL: brokerDSN, Brokers: 1})
+	emit, results := collectResults()
+	err := Throughput(t.Context(), ThroughputOptions{
+		Setup: Setup{DatabaseURL: harnessDSN, BrokerAddrs: remote.Addrs()}, Rate: 100, Duration: time.Second, Workers: 1, Concurrency: 8,
+	}, emit)
+	if err != nil {
+		t.Fatalf("Throughput: %v", err)
+	}
+	if len(*results) != 1 || (*results)[0].Metrics["started"] != 100 {
+		t.Fatalf("results %+v; want one result with 100 jobs started", *results)
+	}
+	if got := countRows(t, brokerPool); got != 100 {
+		t.Errorf("%d rows in the given brokers' database, want the 100 jobs of the run", got)
+	}
+	if got := countRows(t, harnessPool); got != 0 {
+		t.Errorf("%d rows in the harness's database, want 0: brokers of its own took jobs", got)
 	}
 }

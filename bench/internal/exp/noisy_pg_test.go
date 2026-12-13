@@ -80,3 +80,32 @@ func TestPGNoisyCancelledMidFloodLeavesNoRows(t *testing.T) {
 		t.Errorf("%d rows in the jobs table after Noisy returned, want 0: the batches in flight at the cancel landed after the clean-up", got)
 	}
 }
+
+func TestPGNoisyExternalBrokersServeBothTenants(t *testing.T) {
+	// No latency is compared here, so that the test holds on a slow runner: the
+	// noisy neighbour itself is TestPGNoisyNeighborFIFOStarvesBAndDRRDoesNot.
+	dsn, pool := testDatabase(t)
+	remote := remoteBrokers(t, ClusterOptions{DatabaseURL: dsn, Brokers: 1, Scheduler: "drr"})
+	emit, results := collectResults()
+	err := Noisy(t.Context(), NoisyOptions{
+		Setup: Setup{DatabaseURL: dsn, BrokerAddrs: remote.Addrs()}, Scheduler: "drr",
+		Flood: 2000, BRate: 20, Duration: 2 * time.Second, ServiceTime: time.Millisecond, Workers: 1, Concurrency: 4,
+	}, emit)
+	if err != nil {
+		t.Fatalf("Noisy: %v", err)
+	}
+	if len(*results) != 1 {
+		t.Fatalf("Noisy emitted %d results, want 1", len(*results))
+	}
+	r := (*results)[0]
+	if r.Params["brokers"] != "1" || r.Params["broker_addrs"] != remote.Addrs()[0] || r.Params["scheduler"] != "drr" {
+		t.Errorf("brokers %q, broker_addrs %q, scheduler %q; want 1, %q and drr",
+			r.Params["brokers"], r.Params["broker_addrs"], r.Params["scheduler"], remote.Addrs()[0])
+	}
+	if r.Metrics["a_jobs"] != 2000 || r.Metrics["b_jobs"] != 40 {
+		t.Errorf("a_jobs %v, b_jobs %v; want 2000 and 40", r.Metrics["a_jobs"], r.Metrics["b_jobs"])
+	}
+	if got := countRows(t, pool); got != 0 {
+		t.Errorf("%d rows left in the jobs table, want 0", got)
+	}
+}

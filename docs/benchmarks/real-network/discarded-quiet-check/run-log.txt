@@ -1,0 +1,8 @@
+e1-1broker run 1
+  started 2026-12-12T10:35:28Z; waited 0 s for every 1-minute load to be 1.00 or lower; loads before: client 0.01, broker , db 
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070 --out e1-1broker-run1.json
+  exit status 0; took 533 s; loads after: client 0.73, broker , db 
+  CPU over the run: client busy 14.9% steal 0.01%; broker busy 21.3% steal 0.04%; db busy 50.3% steal 0.28%; 
+

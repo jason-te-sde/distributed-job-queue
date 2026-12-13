@@ -1,0 +1,25 @@
+throughput phase=probe rate=500: achieved_rate=500 complete=1 drain_seconds=0.001252 duplicate_starts=0 late_sends=115 offered_rate=500 sent=1.5e+04 started=1.5e+04 sustained=1 throughput_per_s=500 p50=4.72ms p90=7.05ms p99=12.59ms p99.9=20.64ms max=28.66ms
+10:44:57  throughput probe: offered 500/s, started 15000 of 15000, p99 12.591ms, drain 0.00s, sustained true
+10:46:13  enqueue failed at 4250/s, which counts as not sustained: load: send of job 49007: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=probe rate=4250: achieved_rate=692.3 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=4.436e+04 offered_rate=4250 sent=4.511e+04 started=4.49e+04 sustained=0 throughput_per_s=690.8 p50=27.312s p90=49.086s p99=53.903s p99.9=54.395s max=54.46s
+10:46:13  throughput probe: offered 4250/s, started 44896 of 45111, p99 53.903359s, drain 0.00s, sustained false
+10:46:14  enqueue failed at 2375/s, which counts as not sustained: load: send of job 16: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=probe rate=2375: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=31 offered_rate=2375 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:14  throughput probe: offered 2375/s, started 0 of 0, p99 0s, drain 0.00s, sustained false
+10:46:14  enqueue failed at 1438/s, which counts as not sustained: load: send of job 67: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=probe rate=1437.5: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=12 offered_rate=1438 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:14  throughput probe: offered 1438/s, started 0 of 0, p99 0s, drain 0.00s, sustained false
+10:46:15  enqueue failed at 969/s, which counts as not sustained: load: send of job 94: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=probe rate=968.75: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=10 offered_rate=968.8 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:15  throughput probe: offered 969/s, started 0 of 0, p99 0s, drain 0.00s, sustained false
+10:46:16  enqueue failed at 734/s, which counts as not sustained: load: send of job 29: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=probe rate=734.38: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=11 offered_rate=734.4 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:16  throughput probe: offered 734/s, started 0 of 0, p99 0s, drain 0.00s, sustained false
+throughput phase=max: max_is_lower_bound=0 max_rate=500 steps=5
+10:46:16  throughput max: 500/s sustained (p99 under 1s, backlog done within 2s)
+10:46:16  enqueue failed at 250/s, which counts as not sustained: load: send of job 7: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=load-50 rate=250: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=4 offered_rate=250 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:16  throughput load-50: offered 250/s, started 0 of 0, p99 0s, drain 0.00s, sustained false
+10:46:17  enqueue failed at 400/s, which counts as not sustained: load: send of job 8: jobqueue: enqueue: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 10.120.0.3:7070: connect: connection refused"
+throughput phase=load-80 rate=400: achieved_rate=0 complete=0 drain_seconds=0 duplicate_starts=0 late_sends=4 offered_rate=400 sent=0 started=0 sustained=0 throughput_per_s=0 p50=0s p90=0s p99=0s p99.9=0s max=0s
+10:46:17  throughput load-80: offered 400/s, started 0 of 0, p99 0s, drain 0.00s, sustained false

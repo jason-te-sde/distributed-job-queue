@@ -117,6 +117,39 @@ func TestDatabaseURLComesFromTheEnvironmentWhenNoFlagIsGiven(t *testing.T) {
 	}
 }
 
+func TestBrokerAddrsReplaceTheBrokersOfThisProcess(t *testing.T) {
+	db := "postgres://127.0.0.1:1/none?connect_timeout=1"
+	addrs := "127.0.0.1:1,127.0.0.1:2"
+	for _, args := range [][]string{
+		{"throughput", "--rate", "10"},
+		{"noisy", "--scheduler", "drr"},
+	} {
+		// --brokers has a default, and only a --brokers that was given is refused
+		// next to the addresses: without one, the run gets as far as the database.
+		base := append(append([]string{}, args...), "--database-url", db, "--broker-addrs", addrs)
+		code, _, stderr := execute(t, noEnv, base...)
+		if code != 1 || strings.Contains(stderr, "--brokers") || !strings.Contains(stderr, "reach the database") {
+			t.Errorf("%v: exit code %d, stderr %q; want 1 from the database, which nothing serves", base, code, stderr)
+		}
+		withCount := append(append([]string{}, base...), "--brokers", "2")
+		code, _, stderr = execute(t, noEnv, withCount...)
+		if code != 1 || !strings.Contains(stderr, "--brokers") {
+			t.Errorf("%v: exit code %d, stderr %q; want 1 and --brokers refused next to --broker-addrs", withCount, code, stderr)
+		}
+	}
+	// The experiments whose brokers this process configures do not take the flag.
+	for _, args := range [][]string{
+		{"ablate", "--what", "batch", "--rate", "10"},
+		{"recovery", "--kill", "worker"},
+		{"soak", "--rate", "10"},
+	} {
+		withAddrs := append(append([]string{}, args...), "--broker-addrs", addrs)
+		if code, _, _ := execute(t, noEnv, withAddrs...); code != 2 {
+			t.Errorf("%v: exit code %d, want 2 for a flag the command does not have", withAddrs, code)
+		}
+	}
+}
+
 func TestWorkerNeedsItsAddress(t *testing.T) {
 	code, _, stderr := execute(t, noEnv, "worker", "--queue", "q")
 	if code != 1 || !strings.Contains(stderr, "--addr") {
