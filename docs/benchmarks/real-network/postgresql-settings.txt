@@ -1,0 +1,48 @@
+# Machine and server state of the real-network runs (2026-12-12)
+# pg_config --version (db)
+PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg24.04+1)
+# SELECT name, setting FROM pg_settings WHERE source <> 'default' ORDER BY name
+DateStyle|ISO, MDY
+TimeZone|Etc/UTC
+application_name|psql
+cluster_name|17/main
+config_file|/etc/postgresql/17/main/postgresql.conf
+data_directory|/var/lib/postgresql/17/main
+default_text_search_config|pg_catalog.english
+dynamic_shared_memory_type|posix
+external_pid_file|/var/run/postgresql/17-main.pid
+hba_file|/etc/postgresql/17/main/pg_hba.conf
+ident_file|/etc/postgresql/17/main/pg_ident.conf
+lc_messages|C.UTF-8
+lc_monetary|C.UTF-8
+lc_numeric|C.UTF-8
+lc_time|C.UTF-8
+listen_addresses|localhost,10.120.0.2
+log_line_prefix|%m [%p] %q%u@%d 
+log_timezone|Etc/UTC
+max_connections|100
+max_wal_size|1024
+min_wal_size|80
+port|5432
+shared_buffers|16384
+ssl|on
+ssl_cert_file|/etc/ssl/certs/ssl-cert-snakeoil.pem
+ssl_key_file|/etc/ssl/private/ssl-cert-snakeoil.key
+transaction_deferrable|off
+transaction_isolation|read committed
+transaction_read_only|off
+unix_socket_directories|/var/run/postgresql
+# Settings that decide durability and memory, whether default or not (current_setting)
+synchronous_commit|on
+fsync|on
+full_page_writes|on
+wal_sync_method|fdatasync
+wal_level|replica
+shared_buffers|128MB
+effective_cache_size|4GB
+work_mem|4MB
+max_wal_size|1GB
+checkpoint_timeout|5min
+max_connections|100
+autovacuum|on
+autovacuum_naptime|1min

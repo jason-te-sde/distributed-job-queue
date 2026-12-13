@@ -1,0 +1,45 @@
+2026-12-12T10:34:18Z env recorded
+2026-12-12T10:35:24Z pgbench done
+2026-12-12T10:35:24Z e1-1broker run 1: waiting for quiet machines
+2026-12-12T10:35:28Z e1-1broker run 1: started
+2026-12-12T10:44:23Z e1-1broker run 1: exit status 0, 533 s
+2026-12-12T10:44:23Z e1-1broker run 2: waiting for quiet machines
+2026-12-12T10:44:27Z e1-1broker run 2: started
+2026-12-12T10:48:51Z e1-1broker runs 1-2 stopped at 10:46Z: the quiet check did not read the broker and db loads; moved to discarded-quiet-check/
+2026-12-12T10:48:51Z e1-1broker run 1: waiting for quiet machines
+2026-12-12T10:48:55Z e1-1broker run 1: started
+2026-12-12T10:57:53Z e1-1broker run 1: exit status 0, 535 s
+2026-12-12T10:57:53Z e1-1broker run 2: waiting for quiet machines
+2026-12-12T10:58:58Z e1-1broker run 2: started
+2026-12-12T11:07:55Z e1-1broker run 2: exit status 0, 535 s
+2026-12-12T11:07:55Z e1-1broker run 3: waiting for quiet machines
+2026-12-12T11:09:01Z e1-1broker run 3: started
+2026-12-12T11:18:09Z e1-1broker run 3: exit status 0, 545 s
+2026-12-12T11:18:09Z e1-3brokers run 1: waiting for quiet machines
+2026-12-12T11:19:10Z e1-3brokers run 1: started
+2026-12-12T11:28:51Z e1-3brokers run 1: exit status 0, 579 s
+2026-12-12T11:28:51Z e1-3brokers run 2: waiting for quiet machines
+2026-12-12T11:30:09Z e1-3brokers run 2: started
+2026-12-12T11:39:33Z e1-3brokers run 2: exit status 0, 561 s
+2026-12-12T11:39:33Z e1-3brokers run 3: waiting for quiet machines
+2026-12-12T11:40:50Z e1-3brokers run 3: started
+2026-12-12T11:50:33Z e1-3brokers run 3: exit status 0, 581 s
+2026-12-12T11:50:33Z e3-fifo run 1: waiting for quiet machines
+2026-12-12T11:51:56Z e3-fifo run 1: started
+2026-12-12T11:53:09Z e3-fifo run 1: exit status 0, 71 s
+2026-12-12T11:53:09Z e3-fifo run 2: waiting for quiet machines
+2026-12-12T11:53:46Z e3-fifo run 2: started
+2026-12-12T11:54:59Z e3-fifo run 2: exit status 0, 71 s
+2026-12-12T11:54:59Z e3-fifo run 3: waiting for quiet machines
+2026-12-12T11:55:42Z e3-fifo run 3: started
+2026-12-12T11:56:55Z e3-fifo run 3: exit status 0, 71 s
+2026-12-12T11:56:55Z e3-drr run 1: waiting for quiet machines
+2026-12-12T11:57:55Z e3-drr run 1: started
+2026-12-12T11:59:13Z e3-drr run 1: exit status 0, 76 s
+2026-12-12T11:59:13Z e3-drr run 2: waiting for quiet machines
+2026-12-12T11:59:55Z e3-drr run 2: started
+2026-12-12T12:01:13Z e3-drr run 2: exit status 0, 75 s
+2026-12-12T12:01:13Z e3-drr run 3: waiting for quiet machines
+2026-12-12T12:01:50Z e3-drr run 3: started
+2026-12-12T12:03:10Z e3-drr run 3: exit status 0, 77 s
+2026-12-12T12:03:10Z all done: e1-1broker e1-3brokers e3-fifo e3-drr

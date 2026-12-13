@@ -1,0 +1,18 @@
+throughput phase=probe rate=500: achieved_rate=500 complete=1 drain_seconds=0.0008764 duplicate_starts=0 late_sends=90 offered_rate=500 sent=1.5e+04 started=1.5e+04 sustained=1 throughput_per_s=500 p50=4.5ms p90=5.86ms p99=12.53ms p99.9=32.26ms max=42.53ms
+10:49:25  throughput probe: offered 500/s, started 15000 of 15000, p99 12.527ms, drain 0.00s, sustained true
+throughput phase=probe rate=4250: achieved_rate=661 complete=1 drain_seconds=0.001654 duplicate_starts=0 late_sends=1.226e+05 offered_rate=4250 sent=1.275e+05 started=1.275e+05 sustained=0 throughput_per_s=661 p50=1m21.199s p90=2m26.67s p99=2m41.35s p99.9=2m42.791s max=2m42.922s
+10:52:39  throughput probe: offered 4250/s, started 127500 of 127500, p99 2m41.349631s, drain 0.00s, sustained false
+throughput phase=probe rate=2375: achieved_rate=666.8 complete=1 drain_seconds=0.001545 duplicate_starts=0 late_sends=6.567e+04 offered_rate=2375 sent=7.125e+04 started=7.125e+04 sustained=0 throughput_per_s=666.8 p50=38.765s p90=1m9.272s p99=1m16.087s p99.9=1m16.808s max=1m16.874s
+10:54:26  throughput probe: offered 2375/s, started 71250 of 71250, p99 1m16.087295s, drain 0.00s, sustained false
+throughput phase=probe rate=1437.5: achieved_rate=672 complete=1 drain_seconds=0.001222 duplicate_starts=0 late_sends=3.553e+04 offered_rate=1438 sent=4.312e+04 started=4.312e+04 sustained=0 throughput_per_s=672 p50=16.974s p90=30.769s p99=33.849s p99.9=34.144s max=34.177s
+10:55:31  throughput probe: offered 1438/s, started 43125 of 43125, p99 33.849343s, drain 0.00s, sustained false
+throughput phase=probe rate=968.75: achieved_rate=661.7 complete=1 drain_seconds=0.002155 duplicate_starts=0 late_sends=1.651e+04 offered_rate=968.8 sent=2.906e+04 started=2.906e+04 sustained=0 throughput_per_s=661.7 p50=7.029s p90=12.599s p99=13.795s p99.9=13.91s max=13.926s
+10:56:15  throughput probe: offered 969/s, started 29063 of 29063, p99 13.795327s, drain 0.00s, sustained false
+throughput phase=probe rate=734.38: achieved_rate=663.2 complete=1 drain_seconds=0.002352 duplicate_starts=0 late_sends=267 offered_rate=734.4 sent=2.203e+04 started=2.203e+04 sustained=0 throughput_per_s=663.2 p50=1.62s p90=2.894s p99=3.181s p99.9=3.222s max=3.224s
+10:56:49  throughput probe: offered 734/s, started 22031 of 22031, p99 3.180543s, drain 0.00s, sustained false
+throughput phase=max: max_is_lower_bound=0 max_rate=500 steps=5
+10:56:49  throughput max: 500/s sustained (p99 under 1s, backlog done within 2s)
+throughput phase=load-50 rate=250: achieved_rate=250 complete=1 drain_seconds=0.001767 duplicate_starts=0 late_sends=64 offered_rate=250 sent=7500 started=7500 sustained=1 throughput_per_s=250 p50=3.77ms p90=4.37ms p99=5.71ms p99.9=9.86ms max=18.45ms
+10:57:20  throughput load-50: offered 250/s, started 7500 of 7500, p99 5.711ms, drain 0.00s, sustained true
+throughput phase=load-80 rate=400: achieved_rate=400 complete=1 drain_seconds=0.001218 duplicate_starts=0 late_sends=281 offered_rate=400 sent=1.2e+04 started=1.2e+04 sustained=1 throughput_per_s=400 p50=4.47ms p90=5.72ms p99=7.57ms p99.9=22.3ms max=36.7ms
+10:57:50  throughput load-80: offered 400/s, started 12000 of 12000, p99 7.567ms, drain 0.00s, sustained true

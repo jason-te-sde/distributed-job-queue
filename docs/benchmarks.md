@@ -2,7 +2,7 @@
 
 What was measured, how, and what it means. Every performance figure that the README or any other document quotes comes from this file, with the command that produced it and the raw output under `docs/benchmarks/`.
 
-The measurements were taken on 2026-10-31 and 2026-11-01, and not all on one tree. E1 to E4, E6 and the first run of E5 ran on the code of commit `8f72a3c`. The follow-up of E5, which diagnosed the table's size and tested the fix, ran on main at `b747f93` (the repeat with the sampler), at `89f6323` (the run with the cost delay set by hand) and at `89f6323` with migration 0002 added (the 60-minute validation). The commits after `8f72a3c` are not documentation commits, and nothing that they changed was measured again: #65 (in `89f6323`) changed the wait that a Lease answer reports and the timeout of a heartbeat call, and #67 added migration 0002 and raised the schema version to 2. E1 to E4 and E6 were not re-run on any of them, so those figures describe `8f72a3c`. The harness is `jobqueue-bench`, in the `bench` directory, which is a Go module of its own; `jobqueue-bench <experiment> -h` lists the flags of each experiment.
+The measurements were taken on 2026-10-31 and 2026-11-01, and not all on one tree. E1 to E4, E6 and the first run of E5 ran on the code of commit `8f72a3c`. The follow-up of E5, which diagnosed the table's size and tested the fix, ran on main at `b747f93` (the repeat with the sampler), at `89f6323` (the run with the cost delay set by hand) and at `89f6323` with migration 0002 added (the 60-minute validation). The commits after `8f72a3c` are not documentation commits, and nothing that they changed was measured again: #65 (in `89f6323`) changed the wait that a Lease answer reports and the timeout of a heartbeat call, and #67 added migration 0002 and raised the schema version to 2. E1 to E4 and E6 were not re-run on any of them, so those figures describe `8f72a3c`. The real-network section near the end ran on 2026-12-12, on three cloud machines and a later tree, which it names. The harness is `jobqueue-bench`, in the `bench` directory, which is a Go module of its own; `jobqueue-bench <experiment> -h` lists the flags of each experiment.
 
 ## Method
 
@@ -293,7 +293,7 @@ With the notification the rate stops growing at four clients, at about 15,000 co
 
 ### Duplicate starts
 
-Every result carries `duplicate_starts`, the number of times a job that had already started was started again. Across the 422 results in `docs/benchmarks/` it is 0 in 416 and non-zero in six. All six are probes that did not meet the sustained criterion, at rates above the maximum found for that configuration, and each was far behind: it delivered 904 to 3,147 jobs per second against 4,250 to 10,050 offered, and its longest wait was 38 to 111 s. None is a sustained probe, a 50% or 80% phase, an E3, E4 or E2 notify run, or any of the four soaks (3,402,000 jobs sent and started in each 30-minute run, 6,804,000 in the 60-minute run, none twice). Below saturation it was 0 everywhere.
+Every result carries `duplicate_starts`, the number of times a job that had already started was started again. Across the 422 results of the M2 runs (everything in `docs/benchmarks/` outside `real-network/`) it is 0 in 416 and non-zero in six. All six are probes that did not meet the sustained criterion, at rates above the maximum found for that configuration, and each was far behind: it delivered 904 to 3,147 jobs per second against 4,250 to 10,050 offered, and its longest wait was 38 to 111 s. None is a sustained probe, a 50% or 80% phase, an E3, E4 or E2 notify run, or any of the four soaks (3,402,000 jobs sent and started in each 30-minute run, 6,804,000 in the 60-minute run, none twice). Below saturation it was 0 everywhere.
 
 The six are `e1-3brokers-run1.json` (6,359 jobs per second offered, 1,483 duplicates), `e1-3brokers-run3.json` (4,484, 22,975), `e2-coalesce-run2.json` (`ack_batch_1` at 4,250, 58,978), `exploratory/e1-wide-range-reused-db-1broker-run1.json` (7,562, 28,784), and two fixed-rate profile runs at 10,050 (`profile/fixed-rate-no-enqueue-notify-10050.json`, 67,103; `profile/reused-vs-fresh-overload-between.json`, 46,314).
 
@@ -329,6 +329,73 @@ This protocol was committed before any of its runs; the results were added below
   - Neither compares like with like, for the reasons under Software. They say whether the behaviour that the README describes survives a real network, not by how much a figure moved.
 - **What is reported.** Tables in the form of those of E1 and E3, with every run; the measurements of the network and the disk; and under `docs/benchmarks/real-network/` the raw JSON, the run log, the machine records and the settings.
 
+### Results
+
+The runs that count ran on 2026-12-12 from 10:48:55Z to 12:03:10Z, and the network and disk measurements from 10:32Z to 10:35Z, all in `sfo2`. The machines were Intel Xeon Platinum 8168 at 2.70 GHz with 4 vCPUs, 8 GB of memory and a 50 GB disk, on Linux 6.8.0 (`real-network/machine-*.txt`), with PostgreSQL 17.12 from the PostgreSQL project's repository. The binaries were built at `4acdd3a`, whose Go sources, `go.mod` and `go.sum` are those of `30f62d2`, the commit that adds the protocol (`real-network/build.txt`). The script was `real-network/run.sh` as of `4f2f56f`, for the reason in the next paragraph.
+
+**What went wrong first, and is not used.**
+- A first attempt on 2026-12-09 was cut off during its first run when the cloud account was locked. Its machines were deleted before anything was copied off them, so nothing from it is kept.
+- On 2026-12-12 the first pass of R1 started under a quiet-machine check that did not read the loads of the broker and database machines: `run.sh` ran `cut -d' '` over ssh, which drops the quotes, so the remote `cut` failed and printed nothing, and the empty readings passed the comparison with 1.00. The run log shows it as `broker , db `. Run 1 of that pass finished, with a maximum of 500 jobs per second, and run 2 was stopped part way. Both are in `real-network/discarded-quiet-check/` and in no figure. `4f2f56f` fixed the check, and R1 started again from run 1. The network and disk measurements come from that first pass, because they do not use the check.
+
+**Quiet machines.** Every run started with the 1-minute load of every machine at 1.00 or lower, after a wait of 0 to 70 s (`real-network/run-log.txt`). Stolen CPU time was under 0.3% on every machine in every run. Over the runs the client was 12% to 15% busy, the broker 21% with one broker, 28% to 29% with three and 12% to 15% in E3, and the database 50% to 58% in E1 and 39% to 58% in E3.
+
+**The network and the disk.** Round trips over the private network, average (minimum to maximum) of 100 pings with none lost (`real-network/round-trips.txt`): client to broker 0.70 ms (0.48 to 1.61 ms), client to database 0.62 ms (0.39 to 1.46 ms), broker to database 0.57 ms (0.43 to 1.84 ms). `pg_test_fsync` on the database's disk: 1,788 `fdatasync` calls per second for one 8 kB write (559 µs each), and 1,855 for `open_datasync` (`real-network/pg-test-fsync.txt`). The Enqueue statement of the notify-lock profile under `pgbench`, in commits per second (`real-network/pgbench-enqueue.txt`), beside the M2's figures from that profile:
+
+| Clients | On the database machine | From the broker machine | M2 |
+| ---: | ---: | ---: | ---: |
+| 1 | 968 | 691 | 4,647 |
+| 4 | 1,560 | 1,543 | 14,925 |
+| 16 | 1,484 | 1,424 | 16,393 |
+
+With one client the network costs the database hop 29% of the rate; with 4 and 16 clients, 1% to 4%. On this disk the statement alone stops at about 1,500 commits per second, about a tenth of what it reached on the M2.
+
+**Settings.** Of the settings that decide durability and memory, which the M2 file lists, only `wal_sync_method` differs from the M2 server: `fdatasync` here, `open_datasync` there. `synchronous_commit`, `fsync`, `full_page_writes`, `wal_level`, `shared_buffers`, `effective_cache_size`, `work_mem`, `max_wal_size`, `checkpoint_timeout`, `max_connections`, `autovacuum` and `autovacuum_naptime` have the same values (`real-network/postgresql-settings.txt`).
+
+**R1 and R2: throughput and latency.** All three runs of each configuration found the same maximum, so the rows are in run order and not labelled min, median and max.
+
+One broker.
+
+| Run | File | Maximum (jobs/s) | 50%: jobs/s | p50 | p99 | p99.9 | 80%: jobs/s | p50 | p99 | p99.9 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| run 1 | `e1-1broker-run1.json` | 500 | 250 | 3.8 ms | 5.7 ms | 9.9 ms | 400 | 4.5 ms | 7.6 ms | 22 ms |
+| run 2 | `e1-1broker-run2.json` | 500 | 250 | 3.9 ms | 6.1 ms | 11 ms | 400 | 4.4 ms | 7.4 ms | 10 ms |
+| run 3 | `e1-1broker-run3.json` | 500 | 250 | 3.9 ms | 6.2 ms | 8.7 ms | 400 | 4.3 ms | 7.3 ms | 9.8 ms |
+
+Three brokers.
+
+| Run | File | Maximum (jobs/s) | 50%: jobs/s | p50 | p99 | p99.9 | 80%: jobs/s | p50 | p99 | p99.9 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| run 1 | `e1-3brokers-run1.json` | 500 | 250 | 4.5 ms | 7.1 ms | 9.1 ms | 400 | 5.1 ms | 16 ms | 94 ms |
+| run 2 | `e1-3brokers-run2.json` | 500 | 250 | 4.3 ms | 6.9 ms | 10 ms | 400 | 4.8 ms | 9.2 ms | 21 ms |
+| run 3 | `e1-3brokers-run3.json` | 500 | 250 | 4.5 ms | 7.3 ms | 11 ms | 400 | 5.1 ms | 247 ms | 309 ms |
+
+500 jobs per second is the bottom of the search range and the only rate that passed. In every run the probes that followed failed at 4,250, 2,375, 1,438, 969 and 734 jobs per second, so the highest sustained rate lies between 500 and 734, and the grid of the protocol cannot place it closer. Those failed probes delivered 631 to 672 jobs per second with one broker and 586 to 630 with three, whatever the rate offered. No run reported `max_is_lower_bound`, so the wide range did not run. The 50% and 80% phases met the sustained criterion in all six runs. At those rates the enqueue-to-start latency was 3.8 to 5.1 ms at p50, against 0.97 ms at p50 on the M2 at 1,891 jobs per second. The p99 was 5.7 to 16 ms, except in the 80% phase of the third three-broker run: 247 ms at p99 and 309 ms at p99.9.
+
+**R3: a small tenant behind a flood.** Tenant B's wait over its 300 jobs. Each cell is the median of three runs, with the minimum and the maximum in brackets.
+
+| Scheduler | B p50 | B p90 | B p99 | B p99.9 and max | A's last job started (s after the start) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `fifo` | 49.02 s (48.82 s to 49.38 s) | 59.51 s (59.31 s to 60.06 s) | 61.83 s (61.64 s to 62.46 s) | 62.13 s (61.93 s to 62.65 s) | 70.0 (69.8 to 70.3) |
+| `drr` | 9.0 ms (8.8 ms to 9.7 ms) | 43 ms (42 ms to 67 ms) | 107 ms (91 ms to 188 ms) | 160 ms (144 ms to 255 ms) | 74.9 (74.5 to 76.9) |
+
+Tenant A's 100,000 jobs were enqueued in batches of up to 64 jobs per call (`EnqueueBatch`), in 7.6 to 8.8 s, and the last of them started 70 s after the start under FIFO and 75 s under DRR. On the M2 that took 32 s, against a nominal capacity of 4,000 jobs per second in both places. Under FIFO B's p99 was 61.8 s, against 28.5 s on the M2. Under DRR it was 107 ms (91 to 188 ms), against 18 ms on the M2, and A finished about 5 s later than under FIFO, against 0.8 s on the M2.
+
+**Against the criteria fixed before the runs.**
+- **The throughput does not hold.** R1's median maximum is 500 jobs per second, below the 2,844 the criterion asks for. Its 50% phase met the sustained criterion in all three runs, which is the criterion's other half.
+- **The isolation holds.** In every DRR run tenant B's p99 was under 1 s (107, 91 and 188 ms), and 579, 676 and 329 times lower than the median FIFO p99 of 61.83 s, where the criterion asks for 100.
+
+**What limits the rate here, and what was not shown.**
+- Three brokers sustained what one did, and delivered slightly less in the failed probes.
+- Neither the broker machine nor the client was near its CPU: 21% to 29% busy and 12% to 15% busy.
+- The database machine was 50% to 58% busy.
+- The Enqueue statement on its own stops at about 1,500 commits per second on this disk.
+- A job of E1 costs one Enqueue transaction of its own, which sends a `NOTIFY`.
+- E3's flood, which spends one transaction on a batch of up to 64 jobs, was run through at about 1,300 to 1,430 jobs per second. That is about twice what E1's failed probes delivered, on the same disk.
+
+That fits a system whose rate is set by how many commits the database's disk can flush, with a single-job enqueue spending a flushed commit on every job. On the M2 those commits did not wait for the drive's cache. It was not shown: no wait events or locks were sampled on these machines, and no setting that flushes less (`synchronous_commit = off`, a faster disk) was tried to see the rate move. The figures say that the fair scheduling carries over to a real network, and that the highest sustained rate of single-job enqueues on these machines, between 500 and 734 jobs per second, is a fifth to an eighth of the M2's 3,781.
+
+**Duplicate starts.** None in the 60 results of these runs.
+
 ## How to reproduce
 
 1. Use a machine you can leave alone, with a local PostgreSQL 15 to 18 and `synchronous_commit = on`. Quiet other work.
@@ -339,8 +406,9 @@ This protocol was committed before any of its runs; the results were added below
 
 ## Caveats
 
-- One laptop, with PostgreSQL on the same machine: no network between the broker and the database, and the benchmark process shares the CPU with both. Figures on a server with a remote database will differ.
-- The M2 is the only hardware measured. Nothing here is a claim about other hardware.
+- Above the real-network section: one laptop, with PostgreSQL on the same machine, no network between the broker and the database, and the benchmark process sharing the CPU with both. The real-network section shows how far its throughput moved on servers with a remote database.
+- Two set-ups were measured: the M2, and the three DigitalOcean machines of the real-network section. Nothing here is a claim about other hardware.
+- The real-network runs ran once, on one day, on cloud machines with dedicated vCPUs on shared hosts; under 0.3% of their CPU time was stolen in any run. The disk of those machines was not measured beyond `pg_test_fsync` and `pgbench`.
 - The maxima are the highest rate that passed one probe, and they move by up to a factor of 1.5 between runs of the same command (E1). The latency figures are meaningful on a quiet machine and not otherwise.
 - The server flushes the WAL the way the macOS default does (see Method), which makes a commit cheaper than on a server disk that flushes on every commit, and therefore makes the notify lock cheaper than it would be there: the ceiling of about 15,000 commits per second below is not a figure for a server.
 - PostgreSQL serializes every transaction that commits a `NOTIFY` (see the section above), so a workload of many small enqueues has a ceiling of its own on any hardware; on this machine it measured about 15,000 commits per second for the enqueue statement alone, which the whole system did not reach.
@@ -364,3 +432,4 @@ Everything under `docs/benchmarks/`:
 - `run-log.txt`: every run with its command as run, the time it started and took, and the 1-minute load average before and after it.
 - `profile/`: the notify-lock profile (the statement, the scripts, the wait events, the patch of the scratch copy, and the fixed-rate runs), and for the E5 follow-up the sampler's query, the sampler's output of the three runs (`e5-*-samples.jsonl`, one line every 5 s), the autovacuum and checkpoint entries of the server log (`e5-*-autovacuum.log`), the soak results of the repeat and of the run with the setting (`e5-repeat-soak.json`, `e5-cost-delay-0-soak.json`) and the server's vacuum settings.
 - `exploratory/`: the first series of E1, which is not used (see E1).
+- `real-network/`: the real-network section. `e1-1broker-run*.json`, `e1-3brokers-run*.json`, `e3-fifo-run*.json`, `e3-drr-run*.json` and their `.stderr` summaries; `run-log.txt` (every run with its waits, loads, broker command lines and CPU shares) and `progress.txt` (one line per step); `machine-*.txt`, `postgresql-settings.txt`, `round-trips.txt`, `pg-test-fsync.txt` and `pgbench-enqueue.txt`; `build.txt`; the scripts `provision.sh` and `run.sh`; and `discarded-quiet-check/`, the first pass of R1 that is not used, with its run log and the script's output.

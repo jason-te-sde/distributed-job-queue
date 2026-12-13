@@ -1,0 +1,2 @@
+12:03:07  noisy drr: B waited p50 9.679ms, p99 187.775ms, max 254.719ms over 300 jobs; A drained in 76.9s
+noisy scheduler=drr: a_drain_seconds=76.93 a_enqueue_seconds=8.748 a_jobs=1e+05 b_jobs=300 b_late_sends=7 capacity_per_s=4000 duplicate_starts=0 p50=9.68ms p90=66.62ms p99=187.78ms p99.9=254.72ms max=254.72ms

@@ -1,0 +1,2 @@
+11:56:52  noisy fifo: B waited p50 48.824319s, p99 1m1.636607s, max 1m1.931519s over 300 jobs; A drained in 69.8s
+noisy scheduler=fifo: a_drain_seconds=69.82 a_enqueue_seconds=7.881 a_jobs=1e+05 b_jobs=300 b_late_sends=5 capacity_per_s=4000 duplicate_starts=0 p50=48.824s p90=59.31s p99=1m1.637s p99.9=1m1.932s max=1m1.932s

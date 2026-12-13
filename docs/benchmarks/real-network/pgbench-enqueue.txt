@@ -1,0 +1,19 @@
+# pgbench -n -c <clients> -j <min(clients, 4)> -T 10 -f profile/enq-notify.sql, on a migrated database
+## 1 clients, on db (local socket)
+latency average = 1.033 ms
+tps = 967.687673 (without initial connection time)
+## 1 clients, from broker over the network
+latency average = 1.446 ms
+tps = 691.371972 (without initial connection time)
+## 4 clients, on db (local socket)
+latency average = 2.564 ms
+tps = 1560.209361 (without initial connection time)
+## 4 clients, from broker over the network
+latency average = 2.593 ms
+tps = 1542.746110 (without initial connection time)
+## 16 clients, on db (local socket)
+latency average = 10.782 ms
+tps = 1483.944073 (without initial connection time)
+## 16 clients, from broker over the network
+latency average = 11.236 ms
+tps = 1424.002942 (without initial connection time)

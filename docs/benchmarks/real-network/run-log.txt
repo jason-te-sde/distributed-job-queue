@@ -1,0 +1,102 @@
+e1-1broker run 1
+  started 2026-12-12T10:48:55Z; waited 0 s for every 1-minute load to be 1.00 or lower; loads before: client 0.19, broker 0.06, db 0.18
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070 --out e1-1broker-run1.json
+  exit status 0; took 535 s; loads after: client 0.54, broker 0.91, db 2.70
+  CPU over the run: client busy 14.7% steal 0.01%; broker busy 21.1% steal 0.03%; db busy 50.6% steal 0.29%; 
+
+e1-1broker run 2
+  started 2026-12-12T10:58:58Z; waited 55 s for every 1-minute load to be 1.00 or lower; loads before: client 0.24, broker 0.30, db 0.99
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070 --out e1-1broker-run2.json
+  exit status 0; took 535 s; loads after: client 0.45, broker 0.77, db 2.78
+  CPU over the run: client busy 14.9% steal 0.01%; broker busy 20.9% steal 0.04%; db busy 50.6% steal 0.29%; 
+
+e1-1broker run 3
+  started 2026-12-12T11:09:01Z; waited 55 s for every 1-minute load to be 1.00 or lower; loads before: client 0.15, broker 0.26, db 0.94
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070 --out e1-1broker-run3.json
+  exit status 0; took 545 s; loads after: client 0.54, broker 0.97, db 2.42
+  CPU over the run: client busy 14.7% steal 0.02%; broker busy 21.0% steal 0.03%; db busy 52.8% steal 0.30%; 
+
+e1-3brokers run 1
+  started 2026-12-12T11:19:10Z; waited 50 s for every 1-minute load to be 1.00 or lower; loads before: client 0.27, broker 0.39, db 0.96
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7072 --http-addr 127.0.0.1:7073 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7074 --http-addr 127.0.0.1:7075 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070,10.120.0.3:7072,10.120.0.3:7074 --out e1-3brokers-run1.json
+  exit status 0; took 579 s; loads after: client 0.37, broker 1.04, db 3.50
+  CPU over the run: client busy 14.2% steal 0.01%; broker busy 28.5% steal 0.05%; db busy 58.3% steal 0.35%; 
+
+e1-3brokers run 2
+  started 2026-12-12T11:30:09Z; waited 65 s for every 1-minute load to be 1.00 or lower; loads before: client 0.17, broker 0.30, db 1.00
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7072 --http-addr 127.0.0.1:7073 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7074 --http-addr 127.0.0.1:7075 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070,10.120.0.3:7072,10.120.0.3:7074 --out e1-3brokers-run2.json
+  exit status 0; took 561 s; loads after: client 0.63, broker 1.01, db 3.04
+  CPU over the run: client busy 14.4% steal 0.01%; broker busy 29.4% steal 0.06%; db busy 57.5% steal 0.35%; 
+
+e1-3brokers run 3
+  started 2026-12-12T11:40:50Z; waited 65 s for every 1-minute load to be 1.00 or lower; loads before: client 0.18, broker 0.29, db 0.96
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7072 --http-addr 127.0.0.1:7073 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7074 --http-addr 127.0.0.1:7075 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench throughput --find-max --lo 500 --hi 8000 --steps 5 --duration 30s --payload-bytes 64 --concurrency 64 --broker-addrs 10.120.0.3:7070,10.120.0.3:7072,10.120.0.3:7074 --out e1-3brokers-run3.json
+  exit status 0; took 581 s; loads after: client 0.82, broker 2.20, db 3.46
+  CPU over the run: client busy 14.1% steal 0.01%; broker busy 28.5% steal 0.04%; db busy 57.7% steal 0.36%; 
+
+e3-fifo run 1
+  started 2026-12-12T11:51:56Z; waited 70 s for every 1-minute load to be 1.00 or lower; loads before: client 0.21, broker 0.53, db 0.94
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler fifo --log-level error
+  command: jobqueue-bench noisy --scheduler fifo --broker-addrs 10.120.0.3:7070 --out e3-fifo-run1.json
+  exit status 0; took 71 s; loads after: client 0.49, broker 0.47, db 1.78
+  CPU over the run: client busy 13.4% steal 0.01%; broker busy 14.6% steal 0.02%; db busy 40.1% steal 0.23%; 
+
+e3-fifo run 2
+  started 2026-12-12T11:53:46Z; waited 30 s for every 1-minute load to be 1.00 or lower; loads before: client 0.27, broker 0.34, db 0.99
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler fifo --log-level error
+  command: jobqueue-bench noisy --scheduler fifo --broker-addrs 10.120.0.3:7070 --out e3-fifo-run2.json
+  exit status 0; took 71 s; loads after: client 0.45, broker 0.70, db 1.90
+  CPU over the run: client busy 13.6% steal 0.01%; broker busy 14.9% steal 0.03%; db busy 41.9% steal 0.22%; 
+
+e3-fifo run 3
+  started 2026-12-12T11:55:42Z; waited 35 s for every 1-minute load to be 1.00 or lower; loads before: client 0.23, broker 0.42, db 0.97
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler fifo --log-level error
+  command: jobqueue-bench noisy --scheduler fifo --broker-addrs 10.120.0.3:7070 --out e3-fifo-run3.json
+  exit status 0; took 71 s; loads after: client 0.45, broker 0.39, db 2.38
+  CPU over the run: client busy 12.3% steal 0.00%; broker busy 12.3% steal 0.02%; db busy 58.0% steal 0.17%; 
+
+e3-drr run 1
+  started 2026-12-12T11:57:55Z; waited 50 s for every 1-minute load to be 1.00 or lower; loads before: client 0.23, broker 0.15, db 0.95
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench noisy --scheduler drr --broker-addrs 10.120.0.3:7070 --out e3-drr-run1.json
+  exit status 0; took 76 s; loads after: client 0.59, broker 0.59, db 1.57
+  CPU over the run: client busy 12.7% steal 0.01%; broker busy 15.3% steal 0.02%; db busy 41.7% steal 0.15%; 
+
+e3-drr run 2
+  started 2026-12-12T11:59:55Z; waited 35 s for every 1-minute load to be 1.00 or lower; loads before: client 0.30, broker 0.30, db 0.98
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench noisy --scheduler drr --broker-addrs 10.120.0.3:7070 --out e3-drr-run2.json
+  exit status 0; took 75 s; loads after: client 0.82, broker 0.46, db 1.67
+  CPU over the run: client busy 13.1% steal 0.01%; broker busy 14.7% steal 0.04%; db busy 38.8% steal 0.20%; 
+
+e3-drr run 3
+  started 2026-12-12T12:01:50Z; waited 30 s for every 1-minute load to be 1.00 or lower; loads before: client 0.46, broker 0.25, db 0.86
+  database: jobqueue_bench, created and migrated for this run
+  broker: /root/bin/jobqueue-server --insecure --grpc-addr 10.120.0.3:7070 --http-addr 127.0.0.1:7071 --database-url postgres://postgres@10.120.0.2:5432/jobqueue_bench?sslmode=disable --scheduler drr --log-level error
+  command: jobqueue-bench noisy --scheduler drr --broker-addrs 10.120.0.3:7070 --out e3-drr-run3.json
+  exit status 0; took 77 s; loads after: client 0.53, broker 0.85, db 1.49
+  CPU over the run: client busy 12.5% steal 0.01%; broker busy 13.7% steal 0.03%; db busy 40.7% steal 0.19%; 
+
