@@ -9,7 +9,7 @@ The README lists three things as not measured:
 - more than 3 brokers or 4 workers;
 - a backlog of a million jobs.
 
-The Helm chart and the KEDA scaler have run only on kind, in CI. This run moves the end-to-end suite to a managed cluster: DigitalOcean Kubernetes, three `c-4` nodes in `sfo2`. It uses the released image and adds a scale that kind in CI cannot take. Each of those claims then becomes a measurement on a real cluster.
+The Helm chart and the KEDA scaler have run only on kind, in CI. This run moves the end-to-end suite to a managed cluster: DigitalOcean Kubernetes, two `c-4` nodes in `sfo2` (three were planned; the account's limit on machines at a time left two). It uses the released image and adds a scale that kind in CI cannot take. Each of those claims then becomes a measurement on a real cluster.
 
 ## Goals
 
