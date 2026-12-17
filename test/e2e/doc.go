@@ -20,8 +20,15 @@
 //
 // The run is pinned to one cluster. It starts only when the current kubectl
 // context is a kind context (kind-...) whose API server is on a loopback
-// address, and then it names that context in every kubectl and helm command,
+// address, or is the one context that JOBQUEUE_E2E_CONTEXT names (a run on a
+// managed cluster), and then it names that context in every kubectl and helm
+// command,
 // so that a later change of the current context, by kind or by anything else
 // on the machine, cannot send an install, a pod deletion or a restart to
 // another cluster. The untagged tests of this package check that rule.
+//
+// JOBQUEUE_E2E_BROKERS, JOBQUEUE_E2E_MAX_WORKERS and JOBQUEUE_E2E_BACKLOG set
+// the scale: the broker replicas, the cap on the worker's replicas, and the
+// jobs that the last subtest, LargeBacklogDrains, enqueues at once. Their
+// defaults are those of the kind run in CI.
 package e2e

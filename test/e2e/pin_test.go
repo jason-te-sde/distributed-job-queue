@@ -209,7 +209,7 @@ func TestHelpersNameThePinnedContext(t *testing.T) {
 
 	stop := sampleReplicas(t.Context(), "deploy", time.Millisecond)
 	time.Sleep(20 * time.Millisecond)
-	if peaks := stop(); peaks != (replicaPeaks{Desired: 3, Ready: 2}) {
+	if peaks := stop(); peaks.Desired != 3 || peaks.Ready != 2 {
 		t.Fatalf("sampleReplicas peaks = %+v, want desired 3 and ready 2", peaks)
 	}
 

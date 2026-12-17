@@ -102,8 +102,12 @@ JOBQUEUE_E2E_IMAGE=jq:e2e go test -tags e2e -count=1 -timeout 40m -v ./test/e2e/
 | `JOBQUEUE_CHAOS_DURATION` | chaos | Length of the fault phase, 2m by default; the number of jobs (2000 for the default) scales with it |
 | `JOBQUEUE_E2E_IMAGE` | kubernetes | An image already loaded into the cluster, as `name:tag` (required) |
 | `JOBQUEUE_E2E_NAMESPACE` | kubernetes | Namespace of the run, `jobqueue-e2e` by default; the run refuses to start where it exists and leaves it behind for inspection |
+| `JOBQUEUE_E2E_CONTEXT` | kubernetes | The one kubectl context that the run may use when it is not a kind cluster on this machine. The run still refuses every other context, and names this one in every command. Unset, only a kind context with a loopback API server is accepted |
+| `JOBQUEUE_E2E_BROKERS` | kubernetes | Broker replicas, 2 by default; the fault subtest expects this many pods |
+| `JOBQUEUE_E2E_MAX_WORKERS` | kubernetes | The cap on the example worker's replicas (`example.keda.maxReplicas`), 5 by default |
+| `JOBQUEUE_E2E_BACKLOG` | kubernetes | Jobs that `LargeBacklogDrains` enqueues at once, 3,000 by default |
 
-A failing chaos run saves the process logs and every history file under `test/chaos/artifacts/`, and CI uploads them. The Kubernetes run pins itself to the current kubectl context and starts only on a kind cluster whose API server is on a loopback address; a failing run dumps the state of the cluster, which CI uploads.
+A failing chaos run saves the process logs and every history file under `test/chaos/artifacts/`, and CI uploads them. The Kubernetes run pins itself to the current kubectl context and starts only on a kind cluster whose API server is on a loopback address, or on the one context that `JOBQUEUE_E2E_CONTEXT` names; a failing run dumps the state of the cluster, which CI uploads.
 
 **The `pg` tag.** The PostgreSQL tests sit behind the build tag `pg`, and every test function in such a file is named `TestPG...`. Without the tag they are not compiled, so the macOS jobs run only the rest. With the tag and no `JOBQUEUE_TEST_DSN`, or a database that cannot be reached, they **fail**: there is no switch to skip them. The pg job also counts the tests that actually ran and fails if the count is below the floor in `scripts/pg-min-tests.txt`, so that a whole group accidentally excluded cannot leave the build green. The tests use a local PostgreSQL 17 on a laptop, and 15 and 18 in CI. Each test creates a private, migrated database on the server that the DSN names (`jobqueue_test_<pid>_<n>`) and drops it afterwards, so the role needs `CREATEDB`.
 

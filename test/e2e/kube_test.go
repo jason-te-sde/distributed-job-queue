@@ -435,6 +435,10 @@ type replicaPeaks struct {
 	// Desired is the most replicas the Deployment was asked for, and Ready the
 	// most that were ready at a look.
 	Desired, Ready int
+	// FirstReady is when a look first found a ready replica, and
+	// FirstDesiredPeak when a look first found Desired asked for. Both are zero
+	// if no look saw it.
+	FirstReady, FirstDesiredPeak time.Time
 }
 
 // sampleReplicas polls the replicas of a Deployment every interval, in the
@@ -444,15 +448,21 @@ type replicaPeaks struct {
 func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) (stop func() replicaPeaks) {
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
-	var desiredPeak, readyPeak atomic.Int64
+	var peaks replicaPeaks // written by the goroutine only, read after done
 	go func() {
 		defer close(done)
 		for {
 			// A failed look is skipped: the next one may succeed, and a sampler
 			// that saw nothing makes the caller's check fail.
 			if desired, ready, err := replicaCounts(deploy); err == nil {
-				desiredPeak.Store(max(desiredPeak.Load(), int64(desired)))
-				readyPeak.Store(max(readyPeak.Load(), int64(ready)))
+				now := time.Now()
+				if desired > peaks.Desired {
+					peaks.Desired, peaks.FirstDesiredPeak = desired, now
+				}
+				if ready > 0 && peaks.FirstReady.IsZero() {
+					peaks.FirstReady = now
+				}
+				peaks.Ready = max(peaks.Ready, ready)
 			}
 			select {
 			case <-ctx.Done():
@@ -464,7 +474,7 @@ func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) 
 	return func() replicaPeaks {
 		cancel()
 		<-done
-		return replicaPeaks{Desired: int(desiredPeak.Load()), Ready: int(readyPeak.Load())}
+		return peaks
 	}
 }
 
