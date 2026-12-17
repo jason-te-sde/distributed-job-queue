@@ -53,10 +53,13 @@ func (r *recorder) commands() [][]string {
 }
 
 // withFakeCluster replaces runProcess with a recorder and pins the context to
-// kind-unit, until the test ends. The tests that use it must not run in
-// parallel: both are package variables.
+// kind-unit, until the test ends. It also clears JOBQUEUE_E2E_CONTEXT, so that
+// a name exported in the developer's shell does not change which rule the
+// test sees; a test of the opt-in sets it again. The tests that use it must
+// not run in parallel: these are package variables and the environment.
 func withFakeCluster(t *testing.T) *recorder {
 	t.Helper()
+	t.Setenv(contextEnv, "")
 	r := &recorder{}
 	oldRun, oldPin := runProcess, pinnedContext
 	runProcess, pinnedContext = r.run, "kind-unit"
@@ -109,9 +112,6 @@ func TestCheckKindCluster(t *testing.T) {
 	}
 }
 
-// TestPinKindClusterNamesTheContext checks the first commands of a run: the
-// current context is read, and then the API server of that context is read by
-// name, not of whatever the current context has become in between.
 // TestCheckClusterAllowsOnlyTheNamedContext checks the opt-in for a cluster
 // that is not kind: naming a context lets the run use that context and no
 // other, and without a name the kind rule applies as before.
@@ -159,6 +159,9 @@ func TestPinUsesTheNamedContext(t *testing.T) {
 	}
 }
 
+// TestPinKindClusterNamesTheContext checks the first commands of a run: the
+// current context is read, and then the API server of that context is read by
+// name, not of whatever the current context has become in between.
 func TestPinKindClusterNamesTheContext(t *testing.T) {
 	r := withFakeCluster(t)
 	pinnedContext = ""

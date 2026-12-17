@@ -2,7 +2,7 @@
 
 What was measured, how, and what it means. Every performance figure that the README or any other document quotes comes from this file, with the command that produced it and the raw output under `docs/benchmarks/`.
 
-The measurements were taken on 2026-10-31 and 2026-11-01, and not all on one tree. E1 to E4, E6 and the first run of E5 ran on the code of commit `8f72a3c`. The follow-up of E5, which diagnosed the table's size and tested the fix, ran on main at `b747f93` (the repeat with the sampler), at `89f6323` (the run with the cost delay set by hand) and at `89f6323` with migration 0002 added (the 60-minute validation). The commits after `8f72a3c` are not documentation commits, and nothing that they changed was measured again: #65 (in `89f6323`) changed the wait that a Lease answer reports and the timeout of a heartbeat call, and #67 added migration 0002 and raised the schema version to 2. E1 to E4 and E6 were not re-run on any of them, so those figures describe `8f72a3c`. The real-network section near the end ran on 2026-12-12, on three cloud machines and a later tree, which it names. The harness is `jobqueue-bench`, in the `bench` directory, which is a Go module of its own; `jobqueue-bench <experiment> -h` lists the flags of each experiment.
+The measurements were taken on 2026-10-31 and 2026-11-01, and not all on one tree. E1 to E4, E6 and the first run of E5 ran on the code of commit `8f72a3c`. The follow-up of E5, which diagnosed the table's size and tested the fix, ran on main at `b747f93` (the repeat with the sampler), at `89f6323` (the run with the cost delay set by hand) and at `89f6323` with migration 0002 added (the 60-minute validation). The commits after `8f72a3c` are not documentation commits, and nothing that they changed was measured again: #65 (in `89f6323`) changed the wait that a Lease answer reports and the timeout of a heartbeat call, and #67 added migration 0002 and raised the schema version to 2. E1 to E4 and E6 were not re-run on any of them, so those figures describe `8f72a3c`. The real-network section near the end ran on 2026-12-12, on three cloud machines and a later tree, which it names. The Kubernetes section after it ran on 2026-12-17, on a managed cluster and the tree of `526c5c5`. The harness is `jobqueue-bench`, in the `bench` directory, which is a Go module of its own; `jobqueue-bench <experiment> -h` lists the flags of each experiment.
 
 ## Method
 
@@ -399,7 +399,7 @@ That fits a system whose rate is set by how many commits the database's disk can
 
 ## Kubernetes: the chart and KEDA on DOKS
 
-The Helm chart, the image, the example worker and the KEDA scaler have run together only on kind, in CI's k8s-e2e job, with 2 brokers, at most 5 worker replicas and backlogs of a few hundred jobs. This section runs the same suite, `test/e2e`, on a managed cluster at a scale that the README lists as not measured: more than 3 brokers, more than 4 workers, and a backlog of a million jobs.
+The Helm chart, the image, the example worker and the KEDA scaler have run together only on kind, in CI's k8s-e2e job, with 2 brokers, at most 5 worker replicas and backlogs of a few hundred jobs (3,000 in the subtest that this section adds). This section runs the same suite, `test/e2e`, on a managed cluster at a scale that the README lists as not measured: more than 3 brokers, more than 4 workers, and a backlog of a million jobs.
 
 ### Protocol
 
@@ -430,7 +430,7 @@ This protocol was committed before the cluster existed; the results go below it 
 
 ### Results
 
-The runs that count ran on 2026-12-17 from 05:43:57Z to 07:27:58Z (`doks/progress.txt`), on DOKS 1.37.2-do.3 in `sfo2`. The two `c-4` nodes each offered pods 3,890m of CPU and about 6.3 GiB of memory, on Debian 13 with containerd 2.3.6 (`doks/env.txt`). The workstation ran Go 1.27.3, Helm 4.1.3 and kubectl 1.35.3, with the suite and `run.sh` as of `526c5c5`. kubectl warned that its distance to the 1.37 server is outside the supported skew of one minor version; no command failed.
+The runs that count ran on 2026-12-17 from 05:43:57Z to 07:27:58Z (`doks/progress.txt`), on DOKS with Kubernetes 1.37.2 in `sfo2`. The version slug `1.37.2-do.3` is from the cluster's creation, not from a file here. The two `c-4` nodes each offered pods 3,890m of CPU and about 6.3 GiB of memory, on Debian 13 with containerd 2.3.6 (`doks/env.txt`). The workstation ran Go 1.27.3, Helm 4.1.3 and kubectl 1.35.3, with the suite and `run.sh` as of `526c5c5`. kubectl warned that its distance to the 1.37 server is outside the supported skew of one minor version; no command failed.
 
 **What went wrong first, and is not used.** The protocol first named the image tag `v0.1.1`, but the release publishes `0.1.1`. The migration Job's pod could not pull its image, and run 1 failed at `Install` at 05:38:34Z. Run 2 had started when the cause was found, and it was stopped. Their files are in `doks/discarded-image-tag/`. `526c5c5` corrected the tag in the script and the protocol. The two namespaces were deleted, and the three runs started again from run 1 on the same cluster.
 
@@ -451,7 +451,7 @@ The backlog:
 
 - The jobs went in calls of 64 from 16 callers, through one `kubectl port-forward` from the workstation to the brokers' Service. kubectl binds a forward to a single broker pod.
 - Workers started on the backlog during the enqueue, so the drain overlaps it.
-- The times count from the start of the enqueue. The exception is the last column: the time from the end of the drain to zero ready replicas, against a bound of 2 min.
+- The times count from the start of the enqueue, except in two columns. "From its end" counts from the end of the enqueue. "Back to zero" counts from the start of the wait for zero ready replicas, against a bound of 2 min; that wait begins after the checks of the sink and of dead jobs, about 2 s after the drain ended.
 
 The other subtests:
 
@@ -464,15 +464,15 @@ The other subtests:
 In the fault subtest, the pod was deleted at 20 to 21 s and the Deployment restarted at 40 to 41 s; the load took 59.9 s to 60 s. The kubectl of the port-forward was started 2, 3 and 3 times: a forward ends with the pod it is bound to, and the suite starts its kubectl again.
 
 **What the suite did not check: KEDA took the workers to zero during the drain.** The events of each namespace (`doks/events-run{1,2,3}.txt`) give times to the minute.
-- **The dips.** In each run, at least twice while the backlog drained, KEDA "deactivated" the worker Deployment, from 8 replicas to 0 (once from 4 to 0). It activated it again within about a minute, and the HPA took it back up to 8.
+- **The dips.** In each run, at least twice while the backlog drained, KEDA "deactivated" the worker Deployment: from 8 replicas to 0, except once from 4 to 0. Each time it activated the Deployment again in the same minute or the next; the events give minutes only. The HPA then scaled the workers up again: the next of these events, and the one when each drain ended, again starts from 8 replicas, except the one from 4.
   - In run 1 that happened about 3 and 4 minutes after the enqueue began; in run 2 about 10 and 12; in run 3 about 8 and 10. The drains took 29 to 34 minutes.
   - In each run one more such event falls in the minute in which the subtest began, and the minute does not say whether it came before the enqueue.
 - **The scaler errors.** In the same stretch KEDA reported `KEDAScalerFailed` on its calls to the broker's scaler:
   - 27, 23 and 26 events with `DeadlineExceeded`, and 2, 2 and 3 with `the client connection is closing`;
-  - one `FailedComputeMetricsReplicas` from the HPA in each run.
+  - one `FailedComputeMetricsReplicas` and one `FailedGetExternalMetric` from the HPA in each run.
 
-  An event can stand for more than one occurrence. Their last occurrences fall from about 3 minutes after the enqueue began to about 10 minutes before the drain ended, in every run.
-- **What is and is not known.** The broker answers those calls with a count of the queue's ready and leased jobs in PostgreSQL, whose cost at a large backlog is tracked in [#58](https://github.com/jason-te-sde/distributed-job-queue/issues/58). These runs did not time that count or record which of KEDA's calls failed, so they show the two together, not that one caused the other.
+  An event can stand for more than one occurrence. Their last occurrences fall from 2 to 4 minutes after the enqueue began to 9 to 12 minutes before the drain ended, in every run.
+- **What is and is not known.** The broker answers those calls with a count of the queue's ready and leased jobs in PostgreSQL, whose cost at a large backlog is tracked in [#58](https://github.com/jason-te-sde/distributed-job-queue/issues/58). While it waited for the drain, the suite also counted the jobs above its base by state, about once a second, with a `GROUP BY` over up to a million rows of the same PostgreSQL. These runs did not time either count or record which of KEDA's calls failed, so they show the errors and the dips together, not that one caused the other.
 - **Why the suite passed.** It samples the peaks of the replicas, not the dips. No job was lost: all succeeded, and none was dead. What the dips cost the drain was not measured.
 
 **The runs shared the nodes with the runs before them.** Neither the suite nor `run.sh` deletes a run's namespace. So run 2 ran beside run 1's five idle brokers and its PostgreSQL with a million finished jobs, and run 3 ran beside both. All three PostgreSQL pods ran on the node `djq-pool-3td2dd`, which also held 2 or 3 of each run's 5 brokers (`doks/pods-run{1,2,3}.txt`). Over the three runs the enqueue rate fell from 4,369 to 3,475 to 3,091 jobs per second, and the drain rate from 572 to 538 to 496. No CPU, memory or disk figures were sampled, so whether the earlier namespaces caused this was not measured.
@@ -484,7 +484,7 @@ In the fault subtest, the pod was deleted at 20 to 21 s and the Deployment resta
 - No job was lost or dead under a pod deletion and a rolling restart.
 - The worker scaled from zero to the cap and back.
 - The whole backlog drained in under 34 minutes, on two 4-vCPU nodes that every pod shared. What limits the drain rate on those nodes was not measured.
-- At that backlog the scaler was not reliable: its calls timed out, and KEDA took the workers to zero in the middle of the drain.
+- At that backlog KEDA's calls to the scaler timed out, and KEDA took the workers to zero in the middle of the drain. What made the calls time out was not measured.
 
 ## How to reproduce
 

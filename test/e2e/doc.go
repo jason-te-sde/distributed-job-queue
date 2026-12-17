@@ -3,10 +3,11 @@
 // that a cluster brings (a pod that is deleted, a rolling restart) and under
 // the autoscaler's own scaling.
 //
-// The tests need a kind cluster with KEDA installed in the namespace keda, a
-// kubectl whose current context is that cluster, helm, and the image already
-// loaded into the cluster. They do not create any of these. CI sets them up
-// in the k8s-e2e job of .github/workflows/ci.yml; a local run is
+// The tests need a cluster with KEDA installed in the namespace keda (a local
+// kind cluster, or the one cluster that JOBQUEUE_E2E_CONTEXT names), a kubectl
+// whose current context is that cluster, helm, and the image already loaded
+// into the cluster or pullable from it. They do not create any of these. CI
+// sets them up in the k8s-e2e job of .github/workflows/ci.yml; a local run is
 //
 //	kind create cluster --name jq-e2e --config deploy/kind/kind-config.yaml
 //	helm repo add kedacore https://kedacore.github.io/charts

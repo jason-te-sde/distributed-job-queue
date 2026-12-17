@@ -102,7 +102,7 @@ JOBQUEUE_E2E_IMAGE=jq:e2e go test -tags e2e -count=1 -timeout 40m -v ./test/e2e/
 | `JOBQUEUE_CHAOS_DURATION` | chaos | Length of the fault phase, 2m by default; the number of jobs (2000 for the default) scales with it |
 | `JOBQUEUE_E2E_IMAGE` | kubernetes | An image already loaded into the cluster, as `name:tag` (required) |
 | `JOBQUEUE_E2E_NAMESPACE` | kubernetes | Namespace of the run, `jobqueue-e2e` by default; the run refuses to start where it exists and leaves it behind for inspection |
-| `JOBQUEUE_E2E_CONTEXT` | kubernetes | The one kubectl context that the run may use when it is not a kind cluster on this machine. The run still refuses every other context, and names this one in every command. Unset, only a kind context with a loopback API server is accepted |
+| `JOBQUEUE_E2E_CONTEXT` | kubernetes | The one kubectl context that the run may use when it is not a kind cluster on this machine. It must also be the current context. The run still refuses every other context, and names this one in every command. Unset, only a kind context with a loopback API server is accepted |
 | `JOBQUEUE_E2E_BROKERS` | kubernetes | Broker replicas, 2 by default; the fault subtest expects this many pods |
 | `JOBQUEUE_E2E_MAX_WORKERS` | kubernetes | The cap on the example worker's replicas (`example.keda.maxReplicas`), 5 by default |
 | `JOBQUEUE_E2E_BACKLOG` | kubernetes | Jobs that `LargeBacklogDrains` enqueues at once, 3,000 by default |
