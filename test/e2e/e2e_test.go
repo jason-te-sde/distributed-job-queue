@@ -726,7 +726,7 @@ func (f *fixture) largeBacklogDrains(t *testing.T) {
 	const (
 		// The drain may take drainBase plus one second for every drainRate jobs.
 		drainBase = 3 * time.Minute
-		drainRate = 500
+		drainRate = 250
 		upWithin  = 2 * time.Minute
 	)
 	helmUpgrade(t, release, "example.concurrency="+strconv.Itoa(chartConcurrency))

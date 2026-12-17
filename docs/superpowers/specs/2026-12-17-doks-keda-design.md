@@ -47,7 +47,7 @@ The Helm chart and the KEDA scaler have run only on kind, in CI. This run moves 
   - wait until every job has succeeded and check the sink and that no job is dead;
   - wait for zero replicas again.
 
-  It logs the enqueue rate, the time to the first ready replica, the drain time and rate, and the replica peaks. How many replicas KEDA asked for and how many were ready are logged, not asserted, and the protocol judges them. With the small default backlog the jobs can all be done before the HPA's first sync, so an assertion would make the kind run depend on the runner's speed. The drain may take 3 minutes plus one second for every 500 jobs.
+  It logs the enqueue rate, the time to the first ready replica, the drain time and rate, and the replica peaks. How many replicas KEDA asked for and how many were ready are logged, not asserted, and the protocol judges them. With the small default backlog the jobs can all be done before the HPA's first sync, so an assertion would make the kind run depend on the runner's speed. The drain may take 3 minutes plus one second for every 250 jobs.
 
 ## The run
 

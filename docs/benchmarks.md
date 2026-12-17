@@ -397,6 +397,37 @@ That fits a system whose rate is set by how many commits the database's disk can
 
 **Duplicate starts.** None in the 60 results of these runs.
 
+## Kubernetes: the chart and KEDA on DOKS
+
+The Helm chart, the image, the example worker and the KEDA scaler have run together only on kind, in CI's k8s-e2e job, with 2 brokers, at most 5 worker replicas and backlogs of a few hundred jobs. This section runs the same suite, `test/e2e`, on a managed cluster at a scale that the README lists as not measured: more than 3 brokers, more than 4 workers, and a backlog of a million jobs.
+
+### Protocol
+
+This protocol was committed before the cluster existed; the results go below it afterwards.
+
+- **Cluster.** DigitalOcean Kubernetes in `sfo2`, the latest 1.x version the region offers, with a control plane that is not highly available. One node pool of three `c-4` Droplets (4 dedicated vCPUs, 8 GB of memory). No load balancer: the suite reaches the brokers through `kubectl port-forward` from the workstation, as it does on kind. Everything carries the tag `credits-2026-12`, and the cluster is deleted, with its associated resources, right after the third run.
+- **Software.**
+  - The image `ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1`, the released one, pulled from its registry. The chart has not changed since that tag. The broker has had one change since: the classification of one more connection error as retryable. The image therefore runs v0.1.1 with the chart of this commit.
+  - KEDA 2.21.0 from its Helm chart, the version CI installs, in the namespace `keda`.
+  - PostgreSQL is the suite's own pod (`deploy/kind/postgres.yaml`, PostgreSQL 18 on an `emptyDir`): fresh in each run, on whichever node the scheduler picks.
+- **Commands.** `docs/benchmarks/doks/run.sh env keda e2e-1 e2e-2 e2e-3`, from the workstation, which runs `go test -tags e2e -run '^TestE2E$' ./test/e2e/` three times, each in a new namespace (`jobqueue-doks-1` to `-3`), with:
+  - `JOBQUEUE_E2E_CONTEXT` naming the cluster's context;
+  - `JOBQUEUE_E2E_BROKERS=5`;
+  - `JOBQUEUE_E2E_MAX_WORKERS=8`;
+  - `JOBQUEUE_E2E_BACKLOG=1000000`.
+
+  Every other setting is the suite's and the chart's default. The worker's concurrency is 4, except in `KEDAScalesToZeroAndBack`, which sets 1 on purpose. Each run therefore goes through `Install`, `ProcessesJobs`, `BrokerPodDeletionAndRollingRestartUnderLoad` (40 jobs a second for a minute, one broker pod deleted at 20 s, every broker restarted at 40 s), `KEDAScalesToZeroAndBack` and `LargeBacklogDrains`.
+- **What "it holds" means, fixed before the runs.**
+  - **Faults and autoscaling.** In each of the three runs, every subtest passes. That includes every assertion the suite makes:
+    - all 2,400 jobs of the fault subtest succeeded, none is dead and none took 30 s or more;
+    - every broker pod that the run started with was replaced, and 5 are ready after the restart;
+    - the worker went from zero replicas to more than one and back to zero.
+  - **Scale.** In `LargeBacklogDrains` of each run, all 1,000,000 jobs succeeded, none is dead, and the sink holds 1,000,000 results. The log shows that KEDA asked for the cap of 8 worker replicas, and that more than 4 were ready at once.
+- **What is reported.**
+  - From each run's log: the enqueue rate of the backlog, the time from the start of the enqueue to the first ready worker and to the peak that was asked for, the drain time and rate, the replica peaks, and the scale-down times.
+  - The suite's JSON output, the pods and events of each namespace, the node list with its allocatable resources, and the client and server versions, under `docs/benchmarks/doks/`.
+  - When the cluster was created and deleted, and what it cost.
+
 ## How to reproduce
 
 1. Use a machine you can leave alone, with a local PostgreSQL 15 to 18 and `synchronous_commit = on`. Quiet other work.
