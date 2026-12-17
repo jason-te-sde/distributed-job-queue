@@ -25,6 +25,11 @@ type recorder struct {
 	// current and server answer the two commands of the pin; empty means a
 	// kind cluster on this machine.
 	current, server string
+	// replicas, if set, answers the looks at a Deployment's replicas in turn,
+	// as desired/ready, and its last answer is repeated; looks counts them.
+	// Without it every look finds 3 asked for and 2 ready.
+	replicas []string
+	looks    int
 }
 
 // run is a runProcess that records and answers with something every helper can
@@ -40,9 +45,22 @@ func (r *recorder) run(_ time.Duration, name string, args ...string) (string, er
 	case strings.Contains(line, "jsonpath={.clusters[0].cluster.server}"):
 		return cmp.Or(r.server, "https://127.0.0.1:41234"), nil
 	case strings.Contains(line, "jsonpath={.spec.replicas}/{.status.readyReplicas}"):
-		return "3/2", nil
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		r.looks++
+		if len(r.replicas) == 0 {
+			return "3/2", nil
+		}
+		return r.replicas[min(r.looks, len(r.replicas))-1], nil
 	}
 	return "1", nil
+}
+
+// replicaLooks returns how many looks at replicas the recorder has answered.
+func (r *recorder) replicaLooks() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.looks
 }
 
 // commands returns a copy of the recorded command lines.

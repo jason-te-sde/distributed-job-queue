@@ -56,3 +56,54 @@ func TestSampleReplicasRecordsWhenThePeaksCame(t *testing.T) {
 		t.Fatalf("peaks = %+v: want the times of the first ready replica and of the first look at the peak, after %s", peaks, start)
 	}
 }
+
+// sampleScript runs the sampler against a fake cluster whose looks find, in
+// turn, the replicas of script (desired/ready), until every one has been seen.
+func sampleScript(t *testing.T, script ...string) replicaPeaks {
+	t.Helper()
+	r := withFakeCluster(t)
+	r.replicas = script
+	stop := sampleReplicas(t.Context(), "worker", time.Millisecond)
+	deadline := time.Now().Add(5 * time.Second)
+	for r.replicaLooks() <= len(script) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the sampler made %d looks in 5s, want more than %d", r.replicaLooks(), len(script))
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return stop()
+}
+
+// TestSampleReplicasRecordsADropToZero checks that the sampler notices when the
+// worker is asked for no replica after it had been asked for some: on DOKS,
+// KEDA did that in the middle of a drain, and a sampler that kept only the
+// peaks passed it.
+func TestSampleReplicasRecordsADropToZero(t *testing.T) {
+	start := time.Now()
+	peaks := sampleScript(t, "0/0", "2/1", "5/4", "0/0", "5/5", "4/4")
+	if peaks.Desired != 5 || peaks.Ready != 5 {
+		t.Errorf("peaks = %+v, want 5 asked for and 5 ready", peaks)
+	}
+	if peaks.LowestAfterPeak != 0 {
+		t.Errorf("LowestAfterPeak = %d, want 0: a look after the first one at 5 found none asked for", peaks.LowestAfterPeak)
+	}
+	if peaks.FirstZeroAfterRise.Before(start) {
+		t.Errorf("FirstZeroAfterRise = %v, want the time of the look that found none asked for after some", peaks.FirstZeroAfterRise)
+	}
+}
+
+// TestSampleReplicasIgnoresZeroBeforeTheRise checks that the looks before the
+// worker is first asked for a replica are not a drop, and that the lowest count
+// after the peak is the fewest asked for after the first look at it.
+func TestSampleReplicasIgnoresZeroBeforeTheRise(t *testing.T) {
+	peaks := sampleScript(t, "0/0", "0/0", "1/0", "3/1", "3/3", "2/2")
+	if peaks.Desired != 3 {
+		t.Errorf("peaks = %+v, want 3 asked for", peaks)
+	}
+	if peaks.LowestAfterPeak != 2 {
+		t.Errorf("LowestAfterPeak = %d, want 2", peaks.LowestAfterPeak)
+	}
+	if !peaks.FirstZeroAfterRise.IsZero() {
+		t.Errorf("FirstZeroAfterRise = %v, want zero: no look found none asked for after the rise", peaks.FirstZeroAfterRise)
+	}
+}

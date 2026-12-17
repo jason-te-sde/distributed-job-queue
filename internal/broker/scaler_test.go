@@ -54,6 +54,12 @@ type scalerOpts struct {
 	// readTimeout bounds a read of the store that the cache makes; zero keeps
 	// the default.
 	readTimeout time.Duration
+	// answerWait is how long a caller that has a recent backlog waits for a
+	// read before it answers with that backlog; zero keeps the default.
+	answerWait time.Duration
+	// maxStale is the age past which a backlog is no longer answered in place
+	// of a read; zero keeps the default.
+	maxStale time.Duration
 	// wrap, if set, wraps the store the Scaler uses; the test's own handle
 	// stays the bare memstore.
 	wrap func(store.Store) store.Store
@@ -91,6 +97,12 @@ func startScalerEnv(t *testing.T, o scalerOpts) *scalerEnv {
 	}
 	if o.readTimeout > 0 {
 		env.scaler.readTimeout = o.readTimeout
+	}
+	if o.answerWait > 0 {
+		env.scaler.answerWait = o.answerWait
+	}
+	if o.maxStale > 0 {
+		env.scaler.maxStale = o.maxStale
 	}
 	env.scaler.log = slog.New(slog.NewTextHandler(env.logs, nil))
 
@@ -1160,5 +1172,208 @@ func TestScalerKeepsTheEntriesThatAreBeingRead(t *testing.T) {
 	}
 	if n := env.calls.Load(); n != 3 {
 		t.Errorf("four calls on three queues made %d store calls, want 3", n)
+	}
+}
+
+// heldStats lets every Stats through until hold is set, and from then on
+// holds each one until release is closed or its context ends.
+type heldStats struct {
+	store.Store
+	hold    *atomic.Bool
+	release chan struct{}
+	entered chan struct{} // a value for each Stats that was held
+}
+
+func (h heldStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+	if h.hold.Load() {
+		select {
+		case h.entered <- struct{}{}:
+		default:
+		}
+		select {
+		case <-h.release:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return h.Store.Stats(ctx, queue)
+}
+
+// storeHold switches the Stats of a scalerEnv's store from answering at once
+// to being held, and back.
+type storeHold struct {
+	hold    atomic.Bool
+	release chan struct{}
+	entered chan struct{}
+	once    sync.Once
+}
+
+// stop holds every Stats from now on.
+func (h *storeHold) stop() { h.hold.Store(true) }
+
+// resume lets every Stats through again, those held included.
+func (h *storeHold) resume() {
+	h.hold.Store(false)
+	h.once.Do(func() { close(h.release) })
+}
+
+// newHeldScalerEnv is a scalerEnv whose store answers until the returned
+// hold is stopped; the test's end resumes it at the latest.
+func newHeldScalerEnv(t *testing.T, o scalerOpts) (*scalerEnv, *storeHold) {
+	t.Helper()
+	h := &storeHold{release: make(chan struct{}), entered: make(chan struct{}, 16)}
+	o.wrap = func(s store.Store) store.Store {
+		return heldStats{Store: s, hold: &h.hold, release: h.release, entered: h.entered}
+	}
+	env := startScalerEnv(t, o)
+	t.Cleanup(h.resume)
+	return env, h
+}
+
+// answerWithin calls IsActive and GetMetrics on the Scaler itself, under a
+// deadline of d, and fails unless both answer: IsActive with want, GetMetrics
+// with the backlog n. A Scaler that waits for the store longer than d fails
+// here with DeadlineExceeded, which is what KEDA saw on DOKS.
+func (e *scalerEnv) answerWithin(d time.Duration, ref *externalscaler.ScaledObjectRef, want bool, n int64, what string) {
+	e.t.Helper()
+	ctx, cancel := context.WithTimeout(e.t.Context(), d)
+	defer cancel()
+	active, err := e.scaler.IsActive(ctx, ref)
+	if err != nil {
+		e.t.Fatalf("IsActive %s = %v, want %v", what, err, want)
+	}
+	if active.GetResult() != want {
+		e.t.Errorf("IsActive %s = %v, want %v", what, active.GetResult(), want)
+	}
+	metrics, err := e.scaler.GetMetrics(ctx, &externalscaler.GetMetricsRequest{ScaledObjectRef: ref})
+	if err != nil {
+		e.t.Fatalf("GetMetrics %s = %v, want %d", what, err, n)
+	}
+	if got := metrics.GetMetricValues()[0].GetMetricValue(); got != n {
+		e.t.Errorf("GetMetrics %s = %d, want %d", what, got, n)
+	}
+}
+
+func TestScalerAnswersFromTheLastBacklogWhenAReadTimesOut(t *testing.T) {
+	// On DOKS, at a backlog of a million jobs, the count took longer than the
+	// limit of a read, and every call of KEDA failed with DeadlineExceeded for
+	// minutes; KEDA then took the workers to zero in the middle of the drain.
+	// A read that runs out its limit must not turn a backlog that was read a
+	// moment ago into an error.
+	env, h := newHeldScalerEnv(t, scalerOpts{
+		cacheTTL: 50 * time.Millisecond, readTimeout: 100 * time.Millisecond,
+		answerWait: time.Hour, maxStale: time.Hour, // only the failed read may end the wait
+	})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	h.stop()
+	time.Sleep(100 * time.Millisecond) // the backlog read above is now stale
+	env.answerWithin(5*time.Second, ref, true, 3, "after a read ran out its limit")
+}
+
+func TestScalerAnswersFromTheLastBacklogWhenTheStoreFails(t *testing.T) {
+	// A failed read is answered from the backlog read last, as long as it is
+	// recent, by a call and by a stream alike: an error is what KEDA can lose
+	// on its way to a decision (see the Scaler's doc).
+	var fail atomic.Bool
+	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: time.Hour, wrap: func(s store.Store) store.Store {
+		return failingStats{Store: s, fail: &fail}
+	}})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	s := env.openStream(ref)
+	if !s.next(t, 5*time.Second, "the current state") {
+		t.Fatal("the stream said false with jobs waiting, want true")
+	}
+
+	fail.Store(true)
+	time.Sleep(100 * time.Millisecond) // the backlog read so far is now stale
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store failing")
+	s.silent(t, 10*scalerPush, "the store failed, and the backlog read last still says true")
+}
+
+func TestScalerAnswersFromTheLastBacklogWhileTheStoreIsSlow(t *testing.T) {
+	// A read that is still under way after answerWait is not waited for any
+	// longer: the caller gets the backlog read last. The read goes on, and its
+	// count is the answer once it comes.
+	env, h := newHeldScalerEnv(t, scalerOpts{
+		cacheTTL: 50 * time.Millisecond, readTimeout: time.Hour,
+		answerWait: 50 * time.Millisecond, maxStale: time.Hour,
+	})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	h.stop()
+	time.Sleep(100 * time.Millisecond) // the backlog read above is now stale
+	env.answerWithin(5*time.Second, ref, true, 3, "while a read is held in the store")
+	select {
+	case <-h.entered:
+	default:
+		t.Fatal("no read reached the store: a stale backlog must still start one")
+	}
+
+	env.add("q", "t", 4)
+	h.resume()
+	waitFor(t, "the count of the read to replace the old backlog", 5*time.Second, func() bool {
+		resp, err := env.scaler.GetMetrics(t.Context(), &externalscaler.GetMetricsRequest{ScaledObjectRef: ref})
+		return err == nil && resp.GetMetricValues()[0].GetMetricValue() == 7
+	})
+}
+
+func TestScalerDrainAnswersFromTheLastBacklog(t *testing.T) {
+	// After Drain a call that finds the backlog stale starts no read, and is
+	// answered from the backlog read last if it is recent.
+	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: time.Hour})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "before Drain")
+	before := env.calls.Load()
+
+	env.scaler.Drain()
+	time.Sleep(100 * time.Millisecond) // the backlog read above is now stale
+	env.answerWithin(5*time.Second, ref, true, 3, "after Drain")
+	if n := env.calls.Load(); n != before {
+		t.Errorf("the calls after Drain made %d store calls, want none", n-before)
+	}
+}
+
+func TestScalerDoesNotAnswerFromAnOldBacklog(t *testing.T) {
+	// A backlog read longer than maxStale ago says nothing about the queue any
+	// more: a failed read is the error of the store again.
+	var fail atomic.Bool
+	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: 200 * time.Millisecond, wrap: func(s store.Store) store.Store {
+		return failingStats{Store: s, fail: &fail}
+	}})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	fail.Store(true)
+	time.Sleep(300 * time.Millisecond) // the backlog read above is now older than maxStale
+	if _, err := env.scaler.IsActive(t.Context(), ref); status.Code(err) != codes.Unavailable {
+		t.Errorf("IsActive with the store failing and an old backlog = %v, want Unavailable", err)
+	}
+}
+
+func TestScalerWaitsForTheReadWithAnOldBacklog(t *testing.T) {
+	// A caller whose backlog is old waits for the read as long as its own
+	// deadline allows, and is not answered with the old backlog.
+	env, h := newHeldScalerEnv(t, scalerOpts{
+		cacheTTL: 50 * time.Millisecond, readTimeout: time.Hour,
+		answerWait: 50 * time.Millisecond, maxStale: 100 * time.Millisecond,
+	})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	h.stop()
+	time.Sleep(200 * time.Millisecond) // the backlog read above is now older than maxStale
+	ctx, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
+	defer cancel()
+	if _, err := env.scaler.IsActive(ctx, ref); status.Code(err) != codes.DeadlineExceeded {
+		t.Errorf("IsActive with the read held and an old backlog = %v, want DeadlineExceeded at the caller's own deadline", err)
 	}
 }

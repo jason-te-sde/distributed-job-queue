@@ -430,7 +430,8 @@ func readyReplicas(deploy string) (int, error) {
 	return ready, err
 }
 
-// replicaPeaks are the largest counts that sampleReplicas saw.
+// replicaPeaks are the largest counts that sampleReplicas saw, and how far the
+// count asked for fell after it had risen.
 type replicaPeaks struct {
 	// Desired is the most replicas the Deployment was asked for, and Ready the
 	// most that were ready at a look.
@@ -439,11 +440,18 @@ type replicaPeaks struct {
 	// FirstDesiredPeak when a look first found Desired asked for. Both are zero
 	// if no look saw it.
 	FirstReady, FirstDesiredPeak time.Time
+	// LowestAfterPeak is the fewest replicas asked for at a look after the
+	// first look at Desired, or Desired if no later look found fewer.
+	LowestAfterPeak int
+	// FirstZeroAfterRise is when a look first found no replica asked for after
+	// an earlier look had found some; zero if none did. While jobs are waiting
+	// that is the autoscaler taking the worker away from them.
+	FirstZeroAfterRise time.Time
 }
 
 // sampleReplicas polls the replicas of a Deployment every interval, in the
-// background, so that a peak between two looks of the test is not missed. The
-// returned function stops the sampling and returns the largest counts it saw.
+// background, so that a peak or a drop between two looks of the test is not
+// missed. The returned function stops the sampling and returns what it saw.
 // Sampling also stops when ctx ends.
 func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) (stop func() replicaPeaks) {
 	ctx, cancel := context.WithCancel(ctx)
@@ -456,9 +464,14 @@ func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) 
 			// that saw nothing makes the caller's check fail.
 			if desired, ready, err := replicaCounts(deploy); err == nil {
 				now := time.Now()
+				if desired == 0 && peaks.Desired > 0 && peaks.FirstZeroAfterRise.IsZero() {
+					peaks.FirstZeroAfterRise = now
+				}
 				if desired > peaks.Desired {
 					peaks.Desired, peaks.FirstDesiredPeak = desired, now
+					peaks.LowestAfterPeak = desired
 				}
+				peaks.LowestAfterPeak = min(peaks.LowestAfterPeak, desired)
 				if ready > 0 && peaks.FirstReady.IsZero() {
 					peaks.FirstReady = now
 				}

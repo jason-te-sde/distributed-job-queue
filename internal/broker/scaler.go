@@ -31,7 +31,18 @@ const (
 	// defaultReadTimeout bounds a read of the store that the cache makes. The
 	// read belongs to every caller that waits for it and not to the one that
 	// started it, so it has a limit of its own and not that caller's deadline.
-	defaultReadTimeout = 5 * time.Second
+	// It is long because a caller with a recent backlog does not wait for the
+	// whole read (see defaultAnswerWait): the limit is what a slow count may
+	// take and still refresh that backlog.
+	defaultReadTimeout = 30 * time.Second
+	// defaultAnswerWait is how long a caller that has a recent backlog waits
+	// for a read before it is answered with that backlog.
+	defaultAnswerWait = time.Second
+	// defaultMaxStale is the age past which a backlog is no longer answered in
+	// place of a read that fails or is slow. It is longer than
+	// defaultReadTimeout, so that reads that take nearly their whole limit
+	// still keep a backlog recent.
+	defaultMaxStale = time.Minute
 	// maxCachedQueues is the most queues the backlog cache holds. The port is
 	// open to whoever the network policy admits, and a queue name is theirs to
 	// choose, so the cache cannot be allowed to grow with them.
@@ -64,7 +75,8 @@ const (
 // run them yet; they join the backlog when they fall due. For the same reason
 // the Scaler is active whenever a job is leased, whatever activationBacklog
 // is, and otherwise when the backlog exceeds activationBacklog. A store that
-// cannot answer is an error and never an empty backlog.
+// cannot answer is never an empty backlog: it is the backlog read last, if
+// that is recent, and otherwise an error.
 //
 // A backlog that was read from the store is reused for half a second by every
 // stream and call that asks about the queue meanwhile, so that the number of
@@ -72,6 +84,18 @@ const (
 // share one read of the store, which runs under a limit of its own. Each of
 // them stops waiting when its own context ends or when Drain is called, and
 // none is held by another's.
+//
+// A read that fails, or is still under way after a second, does not fail the
+// callers that have a recent backlog, one read less than a minute ago: they
+// are answered with it. The read goes on, up to its limit of 30 seconds, and
+// its count replaces the old one when it comes. Only a caller without a recent
+// backlog gets the error of the store. KEDA can lose an error on its way to a
+// decision: an error that lasts longer than the cooldown period may reach it
+// as an inactive scaler, and KEDA 2.21 then scales the workers to zero,
+// whatever the backlog. On a managed cluster with a backlog of a million jobs,
+// counting the queue took longer than the 5 seconds the read was then allowed,
+// and KEDA took the workers to zero in the middle of the drain. Answering with
+// an older backlog costs less: scaling follows the queue a few seconds late.
 //
 // The Scaler is served on a gRPC server of its own, without UnaryAuth: KEDA
 // cannot send bearer tokens. What protects the port is the network policy of
@@ -89,11 +113,15 @@ type Scaler struct {
 	log *slog.Logger
 
 	// cacheTTL is how long a backlog is reused, maxCached the most queues the
-	// cache holds, and readTimeout the limit of one read of the store. They
-	// are fields so that a test can change them before the Scaler serves.
+	// cache holds, and readTimeout the limit of one read of the store.
+	// answerWait is how long a caller with a recent backlog waits for a read,
+	// and maxStale the age up to which a backlog is recent. They are fields so
+	// that a test can change them before the Scaler serves.
 	cacheTTL    time.Duration
 	maxCached   int
 	readTimeout time.Duration
+	answerWait  time.Duration
+	maxStale    time.Duration
 	// cacheMu guards the map and every field of the entries in it.
 	cacheMu sync.Mutex
 	cache   map[string]*backlogEntry
@@ -117,11 +145,16 @@ func (c backlogCount) total() int64 { return c.ready + c.leased }
 // backlogEntry is the cached backlog of one queue. The Scaler's cacheMu
 // guards all of it.
 type backlogEntry struct {
-	val backlogCount
-	// at is when the read that gave val completed; zero until one has.
-	at time.Time
+	last lastRead
 	// flight is the read under way, or nil.
 	flight *backlogFlight
+}
+
+// lastRead is the backlog that a read of the store gave, and when that read
+// completed; at is zero until one has.
+type lastRead struct {
+	val backlogCount
+	at  time.Time
 }
 
 // backlogFlight is one read of the store that any number of callers wait for.
@@ -143,6 +176,7 @@ func NewScaler(st store.Store, push time.Duration) *Scaler {
 		readCtx: readCtx, cancelReads: cancelReads,
 		st: st, push: push, log: slog.New(slog.DiscardHandler),
 		cacheTTL: defaultBacklogTTL, maxCached: maxCachedQueues, readTimeout: defaultReadTimeout,
+		answerWait: defaultAnswerWait, maxStale: defaultMaxStale,
 		cache:   make(map[string]*backlogEntry),
 		drained: make(chan struct{}),
 	}
@@ -156,9 +190,10 @@ func NewScaler(st store.Store, push time.Duration) *Scaler {
 // It also releases the calls that wait for a read of the store, with
 // Unavailable, and cancels the reads under way: nobody waits for them any more,
 // and a read stuck in the database would keep the connection that the shutdown
-// has to close. After Drain a call is answered from the backlog the Scaler
-// already has, or refused with Unavailable; it does not start a read. Drain
-// may be called more than once.
+// has to close; a caller with a recent backlog is answered with it instead.
+// After Drain a call is answered from the backlog the Scaler already has, if
+// it is fresh or recent, or refused with Unavailable; it does not start a
+// read. Drain may be called more than once.
 func (s *Scaler) Drain() {
 	s.drainOnce.Do(func() {
 		close(s.drained)
@@ -236,21 +271,35 @@ func (s *Scaler) read(ctx context.Context, queue string) (backlogCount, error) {
 //
 // A caller that finds the backlog stale waits for a read of the store, which
 // it starts if none is under way. The wait ends with the caller's own context
-// and with Drain, whatever becomes of the read.
+// and with Drain, whatever becomes of the read. A caller whose backlog is
+// recent, read less than maxStale ago, waits for the read at most answerWait,
+// and is answered with that backlog when the read is slower or fails, or when
+// Drain ends the wait.
 func (s *Scaler) counts(ctx context.Context, queue string) (backlogCount, error) {
 	if s.cacheTTL <= 0 {
 		return s.read(ctx, queue)
 	}
-	flight, val, fresh := s.join(queue)
+	flight, last, fresh := s.join(queue)
 	if fresh {
-		return val, nil
+		return last.val, nil
 	}
 	if flight == nil { // the cache is full of fresh entries
 		return s.read(ctx, queue)
 	}
+	var patience <-chan time.Time // nil, and so never ready, without a recent backlog
+	if s.recent(last) {
+		timer := time.NewTimer(s.answerWait)
+		defer timer.Stop()
+		patience = timer.C
+	}
 	select {
 	case <-flight.done:
-		return flight.val, flight.err
+		if flight.err == nil {
+			return flight.val, nil
+		}
+		return s.orLast(last, flight.err)
+	case <-patience: // the read is slow; it goes on, and refreshes the backlog when it ends
+		return last.val, nil
 	case <-ctx.Done():
 		return backlogCount{}, status.FromContextError(ctx.Err()).Err()
 	case <-s.drained:
@@ -261,8 +310,22 @@ func (s *Scaler) counts(ctx context.Context, queue string) (backlogCount, error)
 			}
 		default:
 		}
-		return backlogCount{}, errScalerDraining
+		return s.orLast(last, errScalerDraining)
 	}
+}
+
+// recent says whether a read gave the backlog less than maxStale ago.
+func (s *Scaler) recent(r lastRead) bool {
+	return !r.at.IsZero() && time.Since(r.at) < s.maxStale
+}
+
+// orLast answers a read that failed with err: with the backlog of r if it is
+// recent, and with err otherwise.
+func (s *Scaler) orLast(r lastRead, err error) (backlogCount, error) {
+	if s.recent(r) {
+		return r.val, nil
+	}
+	return backlogCount{}, err
 }
 
 // errScalerDraining is what a call that waited for a read gets when Drain
@@ -277,30 +340,31 @@ var refused = func() *backlogFlight {
 	return f
 }()
 
-// join returns what a caller asking about the queue should do. If the cached
-// backlog is fresh it returns it, with fresh set. Otherwise it returns the
-// read to wait for, starting one if none is under way, or nil if the cache has
-// no room for the queue and the caller must read for itself.
-func (s *Scaler) join(queue string) (flight *backlogFlight, val backlogCount, fresh bool) {
+// join returns what a caller asking about the queue should do, and the
+// backlog the cache holds for it. If that backlog is fresh it sets fresh.
+// Otherwise it returns the read to wait for, starting one if none is under
+// way, or nil if the cache has no room for the queue and the caller must read
+// for itself.
+func (s *Scaler) join(queue string) (flight *backlogFlight, last lastRead, fresh bool) {
 	s.cacheMu.Lock()
 	defer s.cacheMu.Unlock()
 	e := s.entryLocked(queue)
 	if e == nil {
-		return nil, backlogCount{}, false
+		return nil, lastRead{}, false
 	}
-	if !e.at.IsZero() && time.Since(e.at) < s.cacheTTL {
-		return nil, e.val, true
+	if !e.last.at.IsZero() && time.Since(e.last.at) < s.cacheTTL {
+		return nil, e.last, true
 	}
 	if e.flight == nil {
 		select {
 		case <-s.drained:
-			return refused, backlogCount{}, false
+			return refused, e.last, false
 		default:
 		}
 		e.flight = &backlogFlight{done: make(chan struct{})}
 		go s.fill(queue, e, e.flight)
 	}
-	return e.flight, backlogCount{}, false
+	return e.flight, e.last, false
 }
 
 // fill carries out the read of a flight and publishes it. It runs under a
@@ -323,7 +387,7 @@ func (s *Scaler) fill(queue string, e *backlogEntry, f *backlogFlight) {
 
 	s.cacheMu.Lock()
 	if f.err == nil {
-		e.val, e.at = f.val, time.Now()
+		e.last = lastRead{val: f.val, at: time.Now()}
 	}
 	e.flight = nil
 	s.cacheMu.Unlock()
@@ -341,7 +405,7 @@ func (s *Scaler) entryLocked(queue string) *backlogEntry {
 	}
 	if len(s.cache) >= s.maxCached {
 		for q, e := range s.cache {
-			if e.flight == nil && (e.at.IsZero() || time.Since(e.at) >= s.cacheTTL) {
+			if e.flight == nil && (e.last.at.IsZero() || time.Since(e.last.at) >= s.cacheTTL) {
 				delete(s.cache, q)
 			}
 		}
