@@ -2,6 +2,7 @@ package broker
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"strconv"
 	"sync"
@@ -93,8 +94,9 @@ const (
 // decision: an error that lasts longer than the cooldown period may reach it
 // as an inactive scaler, and KEDA 2.21 then scales the workers to zero,
 // whatever the backlog. On a managed cluster with a backlog of a million jobs,
-// counting the queue took longer than the 5 seconds the read was then allowed,
-// and KEDA took the workers to zero in the middle of the drain. Answering with
+// the read, a database connection and then the count, did not finish within
+// the 5 seconds it was then allowed, and KEDA took the workers to zero in the
+// middle of the drain. Answering with
 // an older backlog costs less: scaling follows the queue a few seconds late.
 //
 // The Scaler is served on a gRPC server of its own, without UnaryAuth: KEDA
@@ -373,7 +375,12 @@ func (s *Scaler) join(queue string) (flight *backlogFlight, last lastRead, fresh
 // leaving must not fail the rest.
 // The entry is stamped when the read completes, so that a slow read is still
 // shared by the callers that come right after it.
+//
+// A read that fails is logged, unless Drain cancelled it: a caller with a
+// recent backlog is answered with it, so KEDA does not see the error, and the
+// log is where it shows.
 func (s *Scaler) fill(queue string, e *backlogEntry, f *backlogFlight) {
+	start := time.Now()
 	ctx, cancel := context.WithTimeout(s.readCtx, s.readTimeout)
 	defer cancel()
 	f.val, f.err = s.read(ctx, queue)
@@ -389,33 +396,52 @@ func (s *Scaler) fill(queue string, e *backlogEntry, f *backlogFlight) {
 	if f.err == nil {
 		e.last = lastRead{val: f.val, at: time.Now()}
 	}
+	withLast := s.recent(e.last)
 	e.flight = nil
 	s.cacheMu.Unlock()
+
+	// Logged before the callers are released, so that the line comes before
+	// any answer that the failure gave.
+	if f.err != nil && !errors.Is(f.err, errScalerDraining) {
+		s.log.Warn("scaler backlog read failed", slog.String("queue", queue), slog.Any("err", f.err),
+			slog.Duration("took", time.Since(start)), slog.Bool("answered_with_last", withLast))
+	}
 	close(f.done)
 }
 
 // entryLocked returns the cache entry of the queue, making it if there is
-// none. It returns nil if there is none and no room for one: a full cache
-// first drops the entries that have gone stale and are not being read, and if
-// none can go the new queue is read through without being kept. The caller
-// holds cacheMu.
+// none. It returns nil if there is none and no room for one. A full cache
+// first drops the entries, not being read, whose backlog is no longer recent;
+// if that frees no room, those whose backlog has gone stale; and if none can
+// go, the new queue is read through without being kept. A recent backlog is
+// kept as long as possible because a failed read is answered with it. The
+// caller holds cacheMu.
 func (s *Scaler) entryLocked(queue string) *backlogEntry {
 	if e, ok := s.cache[queue]; ok {
 		return e
 	}
 	if len(s.cache) >= s.maxCached {
-		for q, e := range s.cache {
-			if e.flight == nil && (e.last.at.IsZero() || time.Since(e.last.at) >= s.cacheTTL) {
-				delete(s.cache, q)
-			}
-		}
-		if len(s.cache) >= s.maxCached {
-			return nil
-		}
+		s.dropLocked(func(e *backlogEntry) bool { return !s.recent(e.last) })
+	}
+	if len(s.cache) >= s.maxCached {
+		s.dropLocked(func(e *backlogEntry) bool { return e.last.at.IsZero() || time.Since(e.last.at) >= s.cacheTTL })
+	}
+	if len(s.cache) >= s.maxCached {
+		return nil
 	}
 	e := &backlogEntry{}
 	s.cache[queue] = e
 	return e
+}
+
+// dropLocked removes from the cache the entries that are not being read and
+// that match. The caller holds cacheMu.
+func (s *Scaler) dropLocked(match func(*backlogEntry) bool) {
+	for q, e := range s.cache {
+		if e.flight == nil && match(e) {
+			delete(s.cache, q)
+		}
+	}
 }
 
 // cachedQueues returns the number of queues in the cache.
@@ -459,8 +485,8 @@ func (s *Scaler) IsActive(ctx context.Context, ref *externalscaler.ScaledObjectR
 // opens, and then again whenever the answer differs from the one last sent,
 // looking at the backlog every push interval, through the cache that every
 // other stream and call shares. It ends when the client goes away, when Drain
-// is called, or with the error of a store that cannot answer; KEDA opens a new
-// stream after any of them.
+// is called, or with the error of a store that cannot answer when there is no
+// recent backlog to answer with; KEDA opens a new stream after any of them.
 func (s *Scaler) StreamIsActive(ref *externalscaler.ScaledObjectRef, stream externalscaler.ExternalScaler_StreamIsActiveServer) error {
 	p, err := parseScalerRef(ref)
 	if err != nil {

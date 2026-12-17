@@ -681,20 +681,23 @@ func requireNoDropToZero(t *testing.T, peaks replicaPeaks, start time.Time, what
 	}
 }
 
-// waitWorkerAtZero waits until the example worker has no ready replica, within
-// the cooldown of its ScaledObject plus downSlack, and logs how long it took.
+// waitWorkerAtZero waits until the example worker is asked for no replica and
+// has none ready, within the cooldown of its ScaledObject plus downSlack, and
+// logs how long it took. Both counts matter: a sampler started after it must
+// not find the worker still asked for some, which would make the drop to zero
+// that follows look like one in the middle of a drain.
 func waitWorkerAtZero(t *testing.T, what string) {
 	t.Helper()
 	settle := cooldownPeriod(t) + downSlack
 	start := time.Now()
 	eventually(t, settle, 2*time.Second, what, func() (bool, string) {
-		n, err := readyReplicas(workerDeploy)
+		desired, ready, err := replicaCounts(workerDeploy)
 		if err != nil {
 			t.Fatalf("%v", err)
 		}
-		return n == 0, fmt.Sprintf("%d ready replicas", n)
+		return desired == 0 && ready == 0, fmt.Sprintf("%d replicas asked for, %d ready", desired, ready)
 	})
-	t.Logf("%s: zero ready replicas after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
+	t.Logf("%s: no replica asked for or ready after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
 }
 
 // enqueueConcurrently enqueues the jobs with the seeds 0 to n-1 through p,

@@ -415,7 +415,8 @@ fi
 # an idle queue, and then takes the worker to zero after the cooldown, whatever
 # the backlog. A fallback makes KEDA keep the replicas it has, and at least one,
 # once the scaler has failed failureThreshold times in a row. Its replicas must
-# be at least 1: with 0, KEDA 2.21 scales to zero on the error path as before.
+# be at least 1: with 0, KEDA 2.21 takes the worker to zero when the scaler
+# fails and the cooldown has passed, which it does not do without a fallback.
 keda_values="example.enabled=true,example.keda.enabled=true,$example_token"
 if render "ScaledObject fallback" --set "$keda_values" --show-only templates/scaledobject.yaml; then
   expect_block "the ScaledObject to keep the worker's replicas while the scaler fails" "failureThreshold: 3

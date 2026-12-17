@@ -1311,8 +1311,8 @@ func TestScalerAnswersFromTheLastBacklogWhileTheStoreIsSlow(t *testing.T) {
 	env.answerWithin(5*time.Second, ref, true, 3, "while a read is held in the store")
 	select {
 	case <-h.entered:
-	default:
-		t.Fatal("no read reached the store: a stale backlog must still start one")
+	case <-time.After(5 * time.Second):
+		t.Fatal("no read reached the store within 5s: a stale backlog must still start one")
 	}
 
 	env.add("q", "t", 4)
@@ -1376,4 +1376,112 @@ func TestScalerWaitsForTheReadWithAnOldBacklog(t *testing.T) {
 	if _, err := env.scaler.IsActive(ctx, ref); status.Code(err) != codes.DeadlineExceeded {
 		t.Errorf("IsActive with the read held and an old backlog = %v, want DeadlineExceeded at the caller's own deadline", err)
 	}
+}
+
+func TestScalerFullCacheKeepsARecentBacklog(t *testing.T) {
+	// A full cache drops the entries whose backlog is no longer recent before
+	// those that a failed read would still be answered with.
+	var fail atomic.Bool
+	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxCached: 2, maxStale: time.Second, wrap: func(s store.Store) store.Store {
+		return failingStats{Store: s, fail: &fail}
+	}})
+	env.add("old", "t", 1)
+	env.add("q", "t", 3)
+	env.answerWithin(5*time.Second, scaledRef("queue", "old"), true, 1, "on the queue read first")
+	time.Sleep(1100 * time.Millisecond) // the backlog of "old" is no longer recent
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+	time.Sleep(100 * time.Millisecond) // the backlog of "q" is stale but recent, and the cache is full
+	env.isActive(scaledRef("queue", "new"))
+
+	fail.Store(true)
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store failing, after a third queue filled the cache")
+}
+
+func TestScalerLogsAFailedRead(t *testing.T) {
+	// A read that fails is logged, with the queue and whether the callers were
+	// answered with an older backlog, because KEDA no longer sees the error.
+	var fail atomic.Bool
+	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: time.Hour, wrap: func(s store.Store) store.Store {
+		return failingStats{Store: s, fail: &fail}
+	}})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	fail.Store(true)
+	time.Sleep(100 * time.Millisecond) // the backlog read above is now stale
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store failing")
+	logged := env.logs.String()
+	for _, want := range []string{"scaler backlog read failed", "queue=q", "store unavailable", "answered_with_last=true"} {
+		if !strings.Contains(logged, want) {
+			t.Errorf("the log = %q, want it to contain %q", logged, want)
+		}
+	}
+}
+
+// stuckStats holds every Stats until release is closed, whatever its context
+// says, as a database call that does not notice its cancellation would.
+type stuckStats struct {
+	store.Store
+	release chan struct{}
+	entered chan struct{}
+}
+
+func (s stuckStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+	s.entered <- struct{}{}
+	<-s.release
+	return s.Store.Stats(ctx, queue)
+}
+
+func TestScalerDrainAnswersAWaiterFromTheLastBacklog(t *testing.T) {
+	// A caller that waits for a read when Drain is called is answered with a
+	// recent backlog. The read here does not end when Drain cancels it, so
+	// only Drain can end the wait.
+	release, entered := make(chan struct{}), make(chan struct{}, 16)
+	t.Cleanup(func() { close(release) })
+	var stuck atomic.Bool
+	env := startScalerEnv(t, scalerOpts{
+		cacheTTL: 50 * time.Millisecond, answerWait: time.Hour, maxStale: time.Hour,
+		wrap: func(s store.Store) store.Store {
+			return switchStats{Store: s, stuck: &stuck, alt: stuckStats{Store: s, release: release, entered: entered}}
+		},
+	})
+	env.add("q", "t", 3)
+	ref := scaledRef("queue", "q")
+	env.answerWithin(5*time.Second, ref, true, 3, "with the store answering")
+
+	stuck.Store(true)
+	time.Sleep(100 * time.Millisecond) // the backlog read above is now stale
+	call := env.isActiveAsync(t.Context(), ref)
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no read reached the store within 5s")
+	}
+	stillHeld(t, call, "the caller")
+	env.scaler.Drain()
+	select {
+	case err := <-call:
+		if err != nil {
+			t.Errorf("the caller that Drain released ended with %v, want the backlog read last", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the caller was still waiting 5s after Drain")
+	}
+}
+
+// switchStats sends Stats to alt while stuck is set, and to the store it
+// wraps otherwise.
+type switchStats struct {
+	store.Store
+	stuck *atomic.Bool
+	alt   store.Store
+}
+
+func (s switchStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+	if s.stuck.Load() {
+		return s.alt.Stats(ctx, queue)
+	}
+	return s.Store.Stats(ctx, queue)
 }
