@@ -428,6 +428,64 @@ This protocol was committed before the cluster existed; the results go below it 
   - The suite's JSON output, the pods and events of each namespace, the node list with its allocatable resources, and the client and server versions, under `docs/benchmarks/doks/`.
   - When the cluster was created and deleted, and what it cost.
 
+### Results
+
+The runs that count ran on 2026-12-17 from 05:43:57Z to 07:27:58Z (`doks/progress.txt`), on DOKS 1.37.2-do.3 in `sfo2`. The two `c-4` nodes each offered pods 3,890m of CPU and about 6.3 GiB of memory, on Debian 13 with containerd 2.3.6 (`doks/env.txt`). The workstation ran Go 1.27.3, Helm 4.1.3 and kubectl 1.35.3, with the suite and `run.sh` as of `526c5c5`. kubectl warned that its distance to the 1.37 server is outside the supported skew of one minor version; no command failed.
+
+**What went wrong first, and is not used.** The protocol first named the image tag `v0.1.1`, but the release publishes `0.1.1`. The migration Job's pod could not pull its image, and run 1 failed at `Install` at 05:38:34Z. Run 2 had started when the cause was found, and it was stopped. Their files are in `doks/discarded-image-tag/`. `526c5c5` corrected the tag in the script and the protocol. The two namespaces were deleted, and the three runs started again from run 1 on the same cluster.
+
+**Against the criteria fixed before the runs.**
+- **Faults and autoscaling hold.** Every subtest passed in all three runs (`doks/e2e-run{1,2,3}.json`).
+  - In the fault subtest, all 2,400 jobs succeeded within 1 s of the end of the load and none was dead. The slowest took 5.71, 5.78 and 8.42 s from enqueue to finish, against the bound of 30 s.
+  - Every broker pod was replaced, and 5 were ready after the restart.
+  - The worker went from zero to four replicas and back to zero in each run.
+- **Scale holds.** In each run, all 1,000,000 jobs of `LargeBacklogDrains` succeeded, none was dead, and the sink held 1,000,000 results. KEDA asked for the cap of 8 worker replicas, and 8 were ready at once.
+
+The backlog:
+
+| Run | Enqueue of 1,000,000 jobs | First worker ready | Cap of 8 first asked for | All succeeded, from the start of the enqueue | From its end | Peak asked for / ready | Back to zero |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| run 1 | 3 min 48.9 s (4,369 jobs/s) | 6.4 s | 27 s | 29 min 8 s (572 jobs/s) | 25 min 19 s | 8 / 8 | 33 s |
+| run 2 | 4 min 47.7 s (3,475 jobs/s) | 5.4 s | 24.7 s | 30 min 57 s (538 jobs/s) | 26 min 10 s | 8 / 8 | 33 s |
+| run 3 | 5 min 23.5 s (3,091 jobs/s) | 6 s | 26.5 s | 33 min 35 s (496 jobs/s) | 28 min 12 s | 8 / 8 | 27 s |
+
+- The jobs went in calls of 64 from 16 callers, through one `kubectl port-forward` from the workstation to the brokers' Service. kubectl binds a forward to a single broker pod.
+- Workers started on the backlog during the enqueue, so the drain overlaps it.
+- The times count from the start of the enqueue. The exception is the last column: the time from the end of the drain to zero ready replicas, against a bound of 2 min.
+
+The other subtests:
+
+| Run | `ProcessesJobs`, 300 jobs: first ready, all done | Fault subtest: last job after the load, slowest job | `KEDAScalesToZeroAndBack`, 500 jobs at concurrency 1: first ready, all done, peak asked for / ready, back to zero |
+| --- | --- | --- | --- |
+| run 1 | 3 s, 7 s | 1 s, 5.71 s | 3 s, 20 s, 4 / 4, 27 s |
+| run 2 | 5 s, 10 s | 0 s, 5.78 s | 6 s, 29 s, 4 / 4, 25 s |
+| run 3 | 3 s, 9 s | 1 s, 8.42 s | 5 s, 23 s, 4 / 4, 25 s |
+
+In the fault subtest, the pod was deleted at 20 to 21 s and the Deployment restarted at 40 to 41 s; the load took 59.9 s to 60 s. The kubectl of the port-forward was started 2, 3 and 3 times: a forward ends with the pod it is bound to, and the suite starts its kubectl again.
+
+**What the suite did not check: KEDA took the workers to zero during the drain.** The events of each namespace (`doks/events-run{1,2,3}.txt`) give times to the minute.
+- **The dips.** In each run, at least twice while the backlog drained, KEDA "deactivated" the worker Deployment, from 8 replicas to 0 (once from 4 to 0). It activated it again within about a minute, and the HPA took it back up to 8.
+  - In run 1 that happened about 3 and 4 minutes after the enqueue began; in run 2 about 10 and 12; in run 3 about 8 and 10. The drains took 29 to 34 minutes.
+  - In each run one more such event falls in the minute in which the subtest began, and the minute does not say whether it came before the enqueue.
+- **The scaler errors.** In the same stretch KEDA reported `KEDAScalerFailed` on its calls to the broker's scaler:
+  - 27, 23 and 26 events with `DeadlineExceeded`, and 2, 2 and 3 with `the client connection is closing`;
+  - one `FailedComputeMetricsReplicas` from the HPA in each run.
+
+  An event can stand for more than one occurrence. Their last occurrences fall from about 3 minutes after the enqueue began to about 10 minutes before the drain ended, in every run.
+- **What is and is not known.** The broker answers those calls with a count of the queue's ready and leased jobs in PostgreSQL, whose cost at a large backlog is tracked in [#58](https://github.com/jason-te-sde/distributed-job-queue/issues/58). These runs did not time that count or record which of KEDA's calls failed, so they show the two together, not that one caused the other.
+- **Why the suite passed.** It samples the peaks of the replicas, not the dips. No job was lost: all succeeded, and none was dead. What the dips cost the drain was not measured.
+
+**The runs shared the nodes with the runs before them.** Neither the suite nor `run.sh` deletes a run's namespace. So run 2 ran beside run 1's five idle brokers and its PostgreSQL with a million finished jobs, and run 3 ran beside both. All three PostgreSQL pods ran on the node `djq-pool-3td2dd`, which also held 2 or 3 of each run's 5 brokers (`doks/pods-run{1,2,3}.txt`). Over the three runs the enqueue rate fell from 4,369 to 3,475 to 3,091 jobs per second, and the drain rate from 572 to 538 to 496. No CPU, memory or disk figures were sampled, so whether the earlier namespaces caused this was not measured.
+
+**What it cost.** The cluster was created at 05:23:55Z and deleted at about 07:28:15Z. Its two nodes were gone by 07:29:56Z, when the Droplet, cluster and volume lists showed nothing of it. That is about 2 h 6 min of two `c-4` nodes at $0.125 an hour each: about $0.53 at list price. The control plane of a cluster that is not highly available is free.
+
+**What the figures say.**
+- The chart, the image and the scaler ran unchanged on a managed cluster, with 5 brokers, a worker cap of 8 and a backlog of a million jobs.
+- No job was lost or dead under a pod deletion and a rolling restart.
+- The worker scaled from zero to the cap and back.
+- The whole backlog drained in under 34 minutes, on two 4-vCPU nodes that every pod shared. What limits the drain rate on those nodes was not measured.
+- At that backlog the scaler was not reliable: its calls timed out, and KEDA took the workers to zero in the middle of the drain.
+
 ## How to reproduce
 
 1. Use a machine you can leave alone, with a local PostgreSQL 15 to 18 and `synchronous_commit = on`. Quiet other work.
@@ -439,7 +497,8 @@ This protocol was committed before the cluster existed; the results go below it 
 ## Caveats
 
 - Above the real-network section: one laptop, with PostgreSQL on the same machine, no network between the broker and the database, and the benchmark process sharing the CPU with both. The real-network section shows how far its throughput moved on servers with a remote database.
-- Two set-ups were measured: the M2, and the three DigitalOcean machines of the real-network section. Nothing here is a claim about other hardware.
+- Three set-ups were measured: the M2, the three DigitalOcean machines of the real-network section, and the two-node DOKS cluster of the Kubernetes section. Nothing here is a claim about other hardware.
+- The DOKS runs ran once each, on one day, on two nodes that every pod shared, beside the namespaces of the runs before them. No CPU, memory or disk figures were sampled there.
 - The real-network runs ran once, on one day, on cloud machines with dedicated vCPUs on shared hosts; at most 0.36% of their CPU time was stolen in any run. The disk of those machines was not measured beyond `pg_test_fsync` and `pgbench`.
 - The maxima are the highest rate that passed one probe, and they move by up to a factor of 1.5 between runs of the same command (E1). The latency figures are meaningful on a quiet machine and not otherwise.
 - The server flushes the WAL the way the macOS default does (see Method), which makes a commit cheaper than on a server disk that flushes on every commit, and therefore makes the notify lock cheaper than it would be there: the ceiling of about 15,000 commits per second below is not a figure for a server.
@@ -464,4 +523,5 @@ Everything under `docs/benchmarks/`:
 - `run-log.txt`: every run with its command as run, the time it started and took, and the 1-minute load average before and after it.
 - `profile/`: the notify-lock profile (the statement, the scripts, the wait events, the patch of the scratch copy, and the fixed-rate runs), and for the E5 follow-up the sampler's query, the sampler's output of the three runs (`e5-*-samples.jsonl`, one line every 5 s), the autovacuum and checkpoint entries of the server log (`e5-*-autovacuum.log`), the soak results of the repeat and of the run with the setting (`e5-repeat-soak.json`, `e5-cost-delay-0-soak.json`) and the server's vacuum settings.
 - `exploratory/`: the first series of E1, which is not used (see E1).
+- `doks/`: the Kubernetes section. `e2e-run{1,2,3}.json`, the suite's `go test -json` output, with their empty `.stderr` and their exit statuses in `done-{1,2,3}`; `pods-run*.txt` and `events-run*.txt`, each namespace's pods and events right after its run; `env.txt` (the tools' versions and the nodes) and `keda-pods.txt`; `progress.txt` (one line per step); the script `run.sh`; and `discarded-image-tag/`, the first attempt that is not used.
 - `real-network/`: the real-network section. `e1-1broker-run*.json`, `e1-3brokers-run*.json`, `e3-fifo-run*.json`, `e3-drr-run*.json` and their `.stderr` summaries; `run-log.txt` (every run with its waits, loads, broker command lines and CPU shares) and `progress.txt` (one line per step); `machine-*.txt`, `postgresql-settings.txt`, `round-trips.txt`, `pg-test-fsync.txt` and `pgbench-enqueue.txt`; `build.txt`; the scripts `provision.sh` and `run.sh`; and `discarded-quiet-check/`, the first pass of R1 that is not used, with its run log and the script's output.
