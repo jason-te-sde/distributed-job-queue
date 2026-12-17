@@ -5,6 +5,10 @@
 {{- if not .Values.scaler.enabled }}
 {{- fail "example.keda.enabled requires scaler.enabled: KEDA reads the backlog from the broker's scaler endpoint" }}
 {{- end }}
+{{- $fallback := .Values.example.keda.fallback }}
+{{- if and $fallback.enabled (lt (int $fallback.replicas) 1) }}
+{{- fail "example.keda.fallback.replicas must be at least 1: with 0, KEDA scales the worker to zero while the scaler fails" }}
+{{- end }}
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
@@ -18,6 +22,15 @@ spec:
   maxReplicaCount: {{ .Values.example.keda.maxReplicas }}
   pollingInterval: {{ .Values.example.keda.pollingInterval }}
   cooldownPeriod: {{ .Values.example.keda.cooldownPeriod }}
+  {{- if $fallback.enabled }}
+  # While the scaler fails, keep the replicas the worker has, and at least
+  # fallback.replicas. Without it KEDA can read a failing scaler as an idle
+  # queue and take the worker to zero after the cooldown, whatever the backlog.
+  fallback:
+    failureThreshold: {{ $fallback.failureThreshold }}
+    replicas: {{ $fallback.replicas }}
+    behavior: currentReplicasIfHigher
+  {{- end }}
   triggers:
     - type: external
       metadata:

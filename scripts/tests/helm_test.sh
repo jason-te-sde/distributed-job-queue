@@ -264,3 +264,20 @@ broken_case migrate-timeout-ignores-value-fails "the timeout of migrations.timeo
   sub templates/migrate-job.yaml 's/printf "--timeout=%s" .Values.migrations.timeout/printf "--timeout=%s" "4m"/'
 broken_case migrate-timeout-default-drifts-fails "with a timeout of 4m" \
   sub values.yaml 's/^  timeout: 4m$/  timeout: 10s/'
+
+# (ab) While the scaler fails, KEDA keeps the worker's replicas, and at least
+# one. Each case breaks one link: no fallback, a fallback that falls back to a
+# fixed count, one that ignores the values, one that cannot be turned off, a
+# guard that lets zero replicas through, and a default that drifts.
+broken_case fallback-missing-fails "the ScaledObject to keep the worker's replicas while the scaler fails" \
+  sub templates/scaledobject.yaml 's/{{- if $fallback.enabled }}/{{- if false }}/'
+broken_case fallback-static-fails "the ScaledObject to keep the worker's replicas while the scaler fails" \
+  sub templates/scaledobject.yaml 's/behavior: currentReplicasIfHigher/behavior: static/'
+broken_case fallback-ignores-values-fails "the fallback to follow example.keda.fallback" \
+  sub templates/scaledobject.yaml 's/replicas: {{ $fallback.replicas }}/replicas: 1/'
+broken_case fallback-always-on-fails "no fallback when example.keda.fallback.enabled is false" \
+  sub templates/scaledobject.yaml 's/{{- if $fallback.enabled }}/{{- if true }}/'
+broken_case fallback-zero-replicas-allowed-fails "example.keda.fallback.replicas must be at least 1" \
+  sub templates/scaledobject.yaml 's/{{- if and $fallback.enabled (lt (int $fallback.replicas) 1) }}/{{- if false }}/'
+broken_case fallback-default-drifts-fails "the ScaledObject to keep the worker's replicas while the scaler fails" \
+  sub values.yaml 's/^      failureThreshold: 3$/      failureThreshold: 10/'

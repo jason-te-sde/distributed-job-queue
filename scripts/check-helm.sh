@@ -411,6 +411,29 @@ $worker_selector" selector:
   fi
 fi
 
+# KEDA can lose an error of the scaler on its way to a decision and read it as
+# an idle queue, and then takes the worker to zero after the cooldown, whatever
+# the backlog. A fallback makes KEDA keep the replicas it has, and at least one,
+# once the scaler has failed failureThreshold times in a row. Its replicas must
+# be at least 1: with 0, KEDA 2.21 takes the worker to zero when the scaler
+# fails and the cooldown has passed, which it does not do without a fallback.
+keda_values="example.enabled=true,example.keda.enabled=true,$example_token"
+if render "ScaledObject fallback" --set "$keda_values" --show-only templates/scaledobject.yaml; then
+  expect_block "the ScaledObject to keep the worker's replicas while the scaler fails" "failureThreshold: 3
+replicas: 1
+behavior: currentReplicasIfHigher" spec: fallback:
+fi
+if render "ScaledObject fallback from the values" --set "$keda_values,example.keda.fallback.failureThreshold=5,example.keda.fallback.replicas=2" --show-only templates/scaledobject.yaml; then
+  expect_block "the fallback to follow example.keda.fallback" "failureThreshold: 5
+replicas: 2
+behavior: currentReplicasIfHigher" spec: fallback:
+fi
+if render "ScaledObject without a fallback" --set "$keda_values,example.keda.fallback.enabled=false" --show-only templates/scaledobject.yaml; then
+  expect_no_text "no fallback when example.keda.fallback.enabled is false" "fallback:"
+fi
+expect_render_error "a fallback of zero replicas" "example.keda.fallback.replicas must be at least 1" \
+  --set "$keda_values,example.keda.fallback.replicas=0"
+
 # Services, Jobs and the rest are DNS labels of at most 63 characters, and the
 # templates add suffixes to the release name. Helm allows 53 characters in a
 # release name, so check the longest one.

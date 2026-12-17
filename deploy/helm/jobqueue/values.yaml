@@ -93,6 +93,18 @@ example:
     targetBacklog: 10
     pollingInterval: 5
     cooldownPeriod: 30
+    # What KEDA does while the broker's scaler fails. After failureThreshold
+    # failures in a row it keeps the replicas the worker has, and at least
+    # replicas (1 or more), until the scaler answers again; at zero replicas
+    # that wakes one worker. Without a fallback, KEDA 2.21 can read a failing
+    # scaler as an idle queue and take the worker to zero once cooldownPeriod
+    # has passed, in the middle of a backlog (see docs/operations.md). The
+    # fallback's behavior field needs KEDA 2.17 or later: set enabled to false
+    # for an older KEDA.
+    fallback:
+      enabled: true
+      failureThreshold: 3
+      replicas: 1
 
 # Run "jobqueuectl migrate" as a pre-install and pre-upgrade hook.
 migrations:

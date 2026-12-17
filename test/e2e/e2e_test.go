@@ -653,6 +653,7 @@ func (f *fixture) kedaScalesToZeroAndBack(t *testing.T) {
 	peaks := stopSampling()
 	t.Logf("all %d jobs succeeded %s after they were enqueued; the Deployment was asked for at most %d replicas and at most %d were ready",
 		jobs, time.Since(enqueued).Round(time.Second), peaks.Desired, peaks.Ready)
+	requireNoDropToZero(t, peaks, enqueued, "the jobs were enqueued")
 	if peaks.Ready <= 1 {
 		why := "the autoscaler never asked for a second replica"
 		if peaks.Desired > 1 {
@@ -666,20 +667,37 @@ func (f *fixture) kedaScalesToZeroAndBack(t *testing.T) {
 	waitWorkerAtZero(t, "the worker has no backlog again and scales to zero")
 }
 
-// waitWorkerAtZero waits until the example worker has no ready replica, within
-// the cooldown of its ScaledObject plus downSlack, and logs how long it took.
+// requireNoDropToZero fails the test if the sampler of peaks found the worker
+// asked for no replica after it had been asked for some. The caller stops the
+// sampling when the last job has succeeded, so every look was made while jobs
+// were waiting, and the autoscaler must not take the worker away from them:
+// on DOKS, KEDA did, twice in each drain of a million jobs, and the suite
+// passed. start and what say what the time of the drop is counted from.
+func requireNoDropToZero(t *testing.T, peaks replicaPeaks, start time.Time, what string) {
+	t.Helper()
+	if !peaks.FirstZeroAfterRise.IsZero() {
+		t.Errorf("the worker was asked for zero replicas %s after %s, while jobs were still waiting: the autoscaler took it away from them",
+			peaks.FirstZeroAfterRise.Sub(start).Round(100*time.Millisecond), what)
+	}
+}
+
+// waitWorkerAtZero waits until the example worker is asked for no replica and
+// has none ready, within the cooldown of its ScaledObject plus downSlack, and
+// logs how long it took. Both counts matter: a sampler started after it must
+// not find the worker still asked for some, which would make the drop to zero
+// that follows look like one in the middle of a drain.
 func waitWorkerAtZero(t *testing.T, what string) {
 	t.Helper()
 	settle := cooldownPeriod(t) + downSlack
 	start := time.Now()
 	eventually(t, settle, 2*time.Second, what, func() (bool, string) {
-		n, err := readyReplicas(workerDeploy)
+		desired, ready, err := replicaCounts(workerDeploy)
 		if err != nil {
 			t.Fatalf("%v", err)
 		}
-		return n == 0, fmt.Sprintf("%d ready replicas", n)
+		return desired == 0 && ready == 0, fmt.Sprintf("%d replicas asked for, %d ready", desired, ready)
 	})
-	t.Logf("%s: zero ready replicas after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
+	t.Logf("%s: no replica asked for or ready after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
 }
 
 // enqueueConcurrently enqueues the jobs with the seeds 0 to n-1 through p,
@@ -721,7 +739,9 @@ func enqueueConcurrently(t *testing.T, p *jobqueue.Producer, n, size, callers in
 // that were ready, and the rates, are logged rather than asserted: with the
 // small default backlog the jobs can be done before the HPA's first sync, 15 s
 // in, so the replicas depend on the speed of the machine, and the protocol of
-// a run at scale judges them.
+// a run at scale judges them. One thing about them is asserted, at any scale:
+// once the worker has been asked for a replica, it is not asked for zero
+// again before the last job has succeeded.
 func (f *fixture) largeBacklogDrains(t *testing.T) {
 	const (
 		// The drain may take drainBase plus one second for every drainRate jobs.
@@ -762,8 +782,9 @@ func (f *fixture) largeBacklogDrains(t *testing.T) {
 		}
 		return at.Sub(start).Round(100 * time.Millisecond).String()
 	}
-	t.Logf("worker replicas: the first was ready %s after the enqueue began; at most %d were asked for (first at %s) and at most %d were ready, with a cap of %d",
-		since(peaks.FirstReady), peaks.Desired, since(peaks.FirstDesiredPeak), peaks.Ready, f.maxWorkers)
+	t.Logf("worker replicas: the first was ready %s after the enqueue began; at most %d were asked for (first at %s) and at most %d were ready, with a cap of %d; after that peak, at least %d were asked for",
+		since(peaks.FirstReady), peaks.Desired, since(peaks.FirstDesiredPeak), peaks.Ready, f.maxWorkers, peaks.LowestAfterPeak)
+	requireNoDropToZero(t, peaks, start, "the enqueue began")
 	requireThumbnails(t, base, f.backlog)
 	requireNoDeadJobs(t)
 
