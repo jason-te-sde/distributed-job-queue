@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"math"
 	"strconv"
 	"sync"
 	"time"
@@ -44,9 +45,10 @@ const (
 	// defaultReadTimeout, so that reads that take nearly their whole limit
 	// still keep a backlog recent.
 	defaultMaxStale = time.Minute
-	// maxCachedQueues is the most queues the backlog cache holds. The port is
-	// open to whoever the network policy admits, and a queue name is theirs to
-	// choose, so the cache cannot be allowed to grow with them.
+	// maxCachedQueues is the most queues the backlog cache holds, a queue
+	// counting once for each limit it is counted up to. The port is open to
+	// whoever the network policy admits, and a queue name is theirs to choose,
+	// so the cache cannot be allowed to grow with them.
 	maxCachedQueues = 1024
 )
 
@@ -56,6 +58,7 @@ const (
 	metaQueue             = "queue"
 	metaTargetBacklog     = "targetBacklog"
 	metaActivationBacklog = "activationBacklog"
+	metaMaxReplicaCount   = "maxReplicaCount"
 )
 
 // Scaler answers KEDA's external scaler protocol from the backlog of a queue,
@@ -66,12 +69,18 @@ const (
 // metadata: "queue" is required and is a queue name; "targetBacklog" is the
 // backlog one replica should carry, an integer of at least 1, default 10;
 // "activationBacklog" is the backlog that must be exceeded for the scaler to
-// be active, an integer of at least 0, default 0. Every call checks all three,
-// so that a ScaledObject with a typo is refused by every call. Other keys are
+// be active, an integer of at least 0, default 0; "maxReplicaCount" is the
+// ScaledObject's own maxReplicaCount, an integer of at least 1, with no
+// default (KEDA does not send it otherwise). Every call checks all four, so
+// that a ScaledObject with a typo is refused by every call. Other keys are
 // ignored.
 //
 // The backlog of a queue is the number of its ready and leased jobs, summed
-// over its tenants. Leased jobs count so that KEDA does not scale the workers
+// over its tenants. With maxReplicaCount it is counted only up to
+// maxReplicaCount times targetBacklog, and at least one past
+// activationBacklog: a larger backlog would not change what KEDA decides (see
+// countLimit), and the count then costs the same at any backlog. Without it
+// the count has no limit, and its cost grows with the backlog. Leased jobs count so that KEDA does not scale the workers
 // that hold them to zero, and scheduled jobs do not, because nothing can
 // run them yet; they join the backlog when they fall due. For the same reason
 // the Scaler is active whenever a job is leased, whatever activationBacklog
@@ -126,7 +135,7 @@ type Scaler struct {
 	maxStale    time.Duration
 	// cacheMu guards the map and every field of the entries in it.
 	cacheMu sync.Mutex
-	cache   map[string]*backlogEntry
+	cache   map[backlogKey]*backlogEntry
 
 	drainOnce sync.Once
 	drained   chan struct{}
@@ -134,6 +143,13 @@ type Scaler struct {
 	// Drain cancels it.
 	readCtx     context.Context
 	cancelReads context.CancelFunc
+}
+
+// backlogKey names a backlog in the cache: a queue, and the limit it is counted
+// up to.
+type backlogKey struct {
+	queue string
+	limit int
 }
 
 // backlogCount is what the Scaler reads from the store about one queue.
@@ -179,7 +195,7 @@ func NewScaler(st store.Store, push time.Duration) *Scaler {
 		st: st, push: push, log: slog.New(slog.DiscardHandler),
 		cacheTTL: defaultBacklogTTL, maxCached: maxCachedQueues, readTimeout: defaultReadTimeout,
 		answerWait: defaultAnswerWait, maxStale: defaultMaxStale,
-		cache:   make(map[string]*backlogEntry),
+		cache:   make(map[backlogKey]*backlogEntry),
 		drained: make(chan struct{}),
 	}
 }
@@ -208,7 +224,12 @@ type scalerSpec struct {
 	queue      string
 	target     int64
 	activation int64
+	// limit is what the backlog is counted up to; see countLimit.
+	limit int
 }
+
+// key is the cache entry of the backlog that the spec asks about.
+func (p scalerSpec) key() backlogKey { return backlogKey{queue: p.queue, limit: p.limit} }
 
 // metricName is the name of the one metric of the queue. KEDA prefixes it with
 // the index of the trigger.
@@ -233,7 +254,44 @@ func parseScalerRef(ref *externalscaler.ScaledObjectRef) (scalerSpec, error) {
 	if err != nil {
 		return scalerSpec{}, err
 	}
-	return scalerSpec{queue: queue, target: target, activation: activation}, nil
+	maxReplicas, err := metaCount(md, metaMaxReplicaCount, 0, 1) // 0: not given
+	if err != nil {
+		return scalerSpec{}, err
+	}
+	return scalerSpec{
+		queue: queue, target: target, activation: activation,
+		limit: countLimit(maxReplicas, target, activation),
+	}, nil
+}
+
+// countLimit returns what the backlog of a ScaledObject is counted up to:
+// maxReplicas times target, raised to one past activation if it is not
+// already past it. A maxReplicas of 0, which means that the ScaledObject did
+// not give one, and a limit that does not fit in an int are math.MaxInt, no
+// limit.
+//
+// A backlog of maxReplicas times target asks KEDA for every replica the
+// ScaledObject allows, and a larger one cannot ask for more, so counting no
+// further changes no decision. The HPA that KEDA makes wants ceil(backlog /
+// target) replicas, or with the metric type Value ceil(replicas * backlog /
+// target), and keeps them at most maxReplicas: from that backlog on, both are
+// maxReplicas. Below it the count is exact. The scaler is active when the
+// backlog exceeds activation, so the limit must exceed activation as well, or
+// a backlog past both would read as inactive. A lease activates it whatever
+// the limit, because the store counts leases up to the limit too, which is at
+// least 1.
+func countLimit(maxReplicas, target, activation int64) int {
+	if maxReplicas == 0 || maxReplicas > math.MaxInt64/target {
+		return math.MaxInt
+	}
+	limit := maxReplicas * target
+	if activation >= limit {
+		if activation == math.MaxInt64 {
+			return math.MaxInt
+		}
+		limit = activation + 1
+	}
+	return int(min(limit, int64(math.MaxInt)))
 }
 
 // metaCount reads the integer that md holds under key, which must be at least
@@ -252,23 +310,19 @@ func metaCount(md map[string]string, key string, def, least int64) (int64, error
 	return n, nil
 }
 
-// read asks the store for the ready and leased jobs of the queue, over all
-// tenants. Its errors are statuses, and the internal ones are logged.
-func (s *Scaler) read(ctx context.Context, queue string) (backlogCount, error) {
-	stats, err := s.st.Stats(ctx, queue)
+// read asks the store for the ready and leased jobs of the queue of k, over
+// all tenants, each up to the limit of k. Its errors are statuses, and the
+// internal ones are logged.
+func (s *Scaler) read(ctx context.Context, k backlogKey) (backlogCount, error) {
+	c, err := s.st.Backlog(ctx, k.queue, k.limit)
 	if err != nil {
 		return backlogCount{}, toStatusLogged(s.log, "scaler_backlog", err)
 	}
-	var c backlogCount
-	for _, t := range stats {
-		c.ready += t.Ready
-		c.leased += t.Leased
-	}
-	return c, nil
+	return backlogCount{ready: c.Ready, leased: c.Leased}, nil
 }
 
-// counts returns the backlog of the queue: what the store says, unless it said
-// so less than cacheTTL ago to someone else. Only an answer is kept; an error
+// counts returns the backlog of k: what the store says, unless it said so
+// less than cacheTTL ago to someone else. Only an answer is kept; an error
 // is not, so a store that is down is asked again by the next caller.
 //
 // A caller that finds the backlog stale waits for a read of the store, which
@@ -277,16 +331,16 @@ func (s *Scaler) read(ctx context.Context, queue string) (backlogCount, error) {
 // recent, read less than maxStale ago, waits for the read at most answerWait,
 // and is answered with that backlog when the read is slower or fails, or when
 // Drain ends the wait.
-func (s *Scaler) counts(ctx context.Context, queue string) (backlogCount, error) {
+func (s *Scaler) counts(ctx context.Context, k backlogKey) (backlogCount, error) {
 	if s.cacheTTL <= 0 {
-		return s.read(ctx, queue)
+		return s.read(ctx, k)
 	}
-	flight, last, fresh := s.join(queue)
+	flight, last, fresh := s.join(k)
 	if fresh {
 		return last.val, nil
 	}
 	if flight == nil { // the cache is full of fresh entries
-		return s.read(ctx, queue)
+		return s.read(ctx, k)
 	}
 	var patience <-chan time.Time // nil, and so never ready, without a recent backlog
 	if s.recent(last) {
@@ -342,15 +396,15 @@ var refused = func() *backlogFlight {
 	return f
 }()
 
-// join returns what a caller asking about the queue should do, and the
+// join returns what a caller asking about the backlog of k should do, and the
 // backlog the cache holds for it. If that backlog is fresh it sets fresh.
 // Otherwise it returns the read to wait for, starting one if none is under
-// way, or nil if the cache has no room for the queue and the caller must read
-// for itself.
-func (s *Scaler) join(queue string) (flight *backlogFlight, last lastRead, fresh bool) {
+// way, or nil if the cache has no room for k and the caller must read for
+// itself.
+func (s *Scaler) join(k backlogKey) (flight *backlogFlight, last lastRead, fresh bool) {
 	s.cacheMu.Lock()
 	defer s.cacheMu.Unlock()
-	e := s.entryLocked(queue)
+	e := s.entryLocked(k)
 	if e == nil {
 		return nil, lastRead{}, false
 	}
@@ -364,7 +418,7 @@ func (s *Scaler) join(queue string) (flight *backlogFlight, last lastRead, fresh
 		default:
 		}
 		e.flight = &backlogFlight{done: make(chan struct{})}
-		go s.fill(queue, e, e.flight)
+		go s.fill(k, e, e.flight)
 	}
 	return e.flight, e.last, false
 }
@@ -379,11 +433,11 @@ func (s *Scaler) join(queue string) (flight *backlogFlight, last lastRead, fresh
 // A read that fails is logged, unless Drain cancelled it: a caller with a
 // recent backlog is answered with it, so KEDA does not see the error, and the
 // log is where it shows.
-func (s *Scaler) fill(queue string, e *backlogEntry, f *backlogFlight) {
+func (s *Scaler) fill(k backlogKey, e *backlogEntry, f *backlogFlight) {
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(s.readCtx, s.readTimeout)
 	defer cancel()
-	f.val, f.err = s.read(ctx, queue)
+	f.val, f.err = s.read(ctx, k)
 	if f.err != nil {
 		select {
 		case <-s.drained:
@@ -403,21 +457,21 @@ func (s *Scaler) fill(queue string, e *backlogEntry, f *backlogFlight) {
 	// Logged before the callers are released, so that the line comes before
 	// any answer that the failure gave.
 	if f.err != nil && !errors.Is(f.err, errScalerDraining) {
-		s.log.Warn("scaler backlog read failed", slog.String("queue", queue), slog.Any("err", f.err),
+		s.log.Warn("scaler backlog read failed", slog.String("queue", k.queue), slog.Any("err", f.err),
 			slog.Duration("took", time.Since(start)), slog.Bool("answered_with_last", withLast))
 	}
 	close(f.done)
 }
 
-// entryLocked returns the cache entry of the queue, making it if there is
-// none. It returns nil if there is none and no room for one. A full cache
-// first drops the entries, not being read, whose backlog is no longer recent;
-// if that frees no room, those whose backlog has gone stale; and if none can
-// go, the new queue is read through without being kept. A recent backlog is
-// kept as long as possible because a failed read is answered with it. The
-// caller holds cacheMu.
-func (s *Scaler) entryLocked(queue string) *backlogEntry {
-	if e, ok := s.cache[queue]; ok {
+// entryLocked returns the cache entry of k, making it if there is none. It
+// returns nil if there is none and no room for one. A full cache first drops
+// the entries, not being read, whose backlog is no longer recent; if that
+// frees no room, those whose backlog has gone stale; and if none can go, the
+// new backlog is read through without being kept. A recent backlog is kept as
+// long as possible because a failed read is answered with it. The caller
+// holds cacheMu.
+func (s *Scaler) entryLocked(k backlogKey) *backlogEntry {
+	if e, ok := s.cache[k]; ok {
 		return e
 	}
 	if len(s.cache) >= s.maxCached {
@@ -430,37 +484,41 @@ func (s *Scaler) entryLocked(queue string) *backlogEntry {
 		return nil
 	}
 	e := &backlogEntry{}
-	s.cache[queue] = e
+	s.cache[k] = e
 	return e
 }
 
 // dropLocked removes from the cache the entries that are not being read and
 // that match. The caller holds cacheMu.
 func (s *Scaler) dropLocked(match func(*backlogEntry) bool) {
-	for q, e := range s.cache {
+	for k, e := range s.cache {
 		if e.flight == nil && match(e) {
-			delete(s.cache, q)
+			delete(s.cache, k)
 		}
 	}
 }
 
-// cachedQueues returns the number of queues in the cache.
+// cachedQueues returns the number of entries in the cache.
 func (s *Scaler) cachedQueues() int {
 	s.cacheMu.Lock()
 	defer s.cacheMu.Unlock()
 	return len(s.cache)
 }
 
-// backlog returns the number of ready and leased jobs of the queue.
-func (s *Scaler) backlog(ctx context.Context, queue string) (int64, error) {
-	c, err := s.counts(ctx, queue)
-	return c.total(), err
+// backlog returns the number of ready and leased jobs of the queue, up to the
+// limit of p. The store counts each of the two up to the limit, so their sum
+// can pass it, and is cut back to it.
+func (s *Scaler) backlog(ctx context.Context, p scalerSpec) (int64, error) {
+	c, err := s.counts(ctx, p.key())
+	return min(c.total(), int64(p.limit)), err
 }
 
 // active says whether a job of the queue is leased, or the backlog exceeds the
-// activation backlog.
+// activation backlog. The limit exceeds the activation backlog, so a backlog
+// counted up to it exceeds the activation backlog exactly when the whole one
+// does.
 func (s *Scaler) active(ctx context.Context, p scalerSpec) (bool, error) {
-	c, err := s.counts(ctx, p.queue)
+	c, err := s.counts(ctx, p.key())
 	if err != nil {
 		return false, err
 	}
@@ -542,15 +600,16 @@ func (s *Scaler) GetMetricSpec(_ context.Context, ref *externalscaler.ScaledObje
 	}}}, nil
 }
 
-// GetMetrics returns the backlog of the queue as the value of its one metric.
-// The metric name in the request is not consulted: the ScaledObject names one
-// queue, so there is only one metric to return.
+// GetMetrics returns the backlog of the queue, up to the limit that
+// maxReplicaCount sets, as the value of its one metric. The metric name in the
+// request is not consulted: the ScaledObject names one queue, so there is only
+// one metric to return.
 func (s *Scaler) GetMetrics(ctx context.Context, req *externalscaler.GetMetricsRequest) (*externalscaler.GetMetricsResponse, error) {
 	p, err := parseScalerRef(req.GetScaledObjectRef())
 	if err != nil {
 		return nil, err
 	}
-	n, err := s.backlog(ctx, p.queue)
+	n, err := s.backlog(ctx, p)
 	if err != nil {
 		return nil, err
 	}
