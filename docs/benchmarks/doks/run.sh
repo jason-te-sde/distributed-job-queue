@@ -19,7 +19,7 @@ set -euo pipefail
 : "${KUBECONFIG:?set KUBECONFIG to the kubeconfig of the cluster}"
 : "${CONTEXT:?set CONTEXT to the kubectl context of the cluster}"
 OUT="${OUT:-docs/benchmarks/doks}"
-IMAGE=ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1
+IMAGE=ghcr.io/jason-te-sde/distributed-job-queue:0.1.1
 KEDA_VERSION=2.21.0
 BROKERS=5
 MAX_WORKERS=8

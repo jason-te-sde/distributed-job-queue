@@ -1,0 +1,16 @@
+LAST SEEN   TYPE      REASON              OBJECT                         MESSAGE
+5m2s        Normal    Scheduled           pod/jobqueue-migrate-bfrsq     Successfully assigned jobqueue-doks-1/jobqueue-migrate-bfrsq to djq-pool-3td2dd
+5m22s       Normal    Scheduled           pod/postgres-dc885d46-zk2jm    Successfully assigned jobqueue-doks-1/postgres-dc885d46-zk2jm to djq-pool-3td2dd
+5m23s       Normal    ScalingReplicaSet   deployment/postgres            Scaled up replica set postgres-dc885d46 from 0 to 1
+5m23s       Normal    SuccessfulCreate    replicaset/postgres-dc885d46   Created pod: postgres-dc885d46-zk2jm
+5m22s       Normal    Pulling             pod/postgres-dc885d46-zk2jm    Pulling image "postgres:18"
+5m11s       Normal    Pulled              pod/postgres-dc885d46-zk2jm    Successfully pulled image "postgres:18" in 11.041s (11.041s including waiting). Image size: 177811558 bytes.
+5m11s       Normal    Started             pod/postgres-dc885d46-zk2jm    Container started
+5m11s       Normal    Created             pod/postgres-dc885d46-zk2jm    Container created
+5m10s       Warning   Unhealthy           pod/postgres-dc885d46-zk2jm    Readiness probe failed: /var/run/postgresql:5432 - no response
+5m3s        Normal    SuccessfulCreate    job/jobqueue-migrate           Created pod: jobqueue-migrate-bfrsq
+118s        Warning   Failed              pod/jobqueue-migrate-bfrsq     Error: ErrImagePull
+118s        Warning   Failed              pod/jobqueue-migrate-bfrsq     Failed to pull image "ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1": failed to resolve image: ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1: not found
+118s        Normal    Pulling             pod/jobqueue-migrate-bfrsq     Pulling image "ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1"
+51s         Warning   Failed              pod/jobqueue-migrate-bfrsq     Error: ImagePullBackOff
+2s          Normal    BackOff             pod/jobqueue-migrate-bfrsq     Back-off pulling image "ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1"

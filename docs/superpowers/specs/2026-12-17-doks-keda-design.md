@@ -52,7 +52,7 @@ The Helm chart and the KEDA scaler have run only on kind, in CI. This run moves 
 ## The run
 
 The run is a protocol in `docs/benchmarks.md`, committed before it starts:
-- **Image:** `ghcr.io/jason-te-sde/distributed-job-queue:v0.1.1`. The chart has not changed since that tag, and the broker has had one error-classification change.
+- **Image:** `ghcr.io/jason-te-sde/distributed-job-queue:0.1.1`. The chart has not changed since that tag, and the broker has had one error-classification change.
 - **Database:** the suite's own PostgreSQL pod, on an `emptyDir`, fresh in each run.
 - **KEDA:** 2.21.0, the version CI installs.
 - **Repetitions:** three runs of `TestE2E`, each in a new namespace, with 5 brokers, a cap of 8 and a backlog of 1,000,000.
