@@ -434,6 +434,15 @@ fi
 expect_render_error "a fallback of zero replicas" "example.keda.fallback.replicas must be at least 1" \
   --set "$keda_values,example.keda.fallback.replicas=0"
 
+# The scaler counts the backlog only up to maxReplicaCount times targetBacklog
+# when the trigger's metadata gives the ScaledObject's maxReplicaCount, which
+# KEDA does not send it. The two must be the same number: a smaller one in the
+# metadata would cap the replicas that KEDA asks for.
+if render "ScaledObject maxReplicaCount" --set "$keda_values,example.keda.maxReplicas=7" --show-only templates/scaledobject.yaml; then
+  expect_block_has "the ScaledObject to allow example.keda.maxReplicas replicas" "maxReplicaCount: 7" spec:
+  expect_block_has "the KEDA trigger to give the scaler the ScaledObject's maxReplicaCount" 'maxReplicaCount: "7"' triggers: metadata:
+fi
+
 # Services, Jobs and the rest are DNS labels of at most 63 characters, and the
 # templates add suffixes to the release name. Helm allows 53 characters in a
 # release name, so check the longest one.
