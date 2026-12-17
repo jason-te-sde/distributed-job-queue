@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -66,7 +67,24 @@ const (
 	// uses it so that a backlog of 500 jobs lasts longer than the autoscaler
 	// needs to act on it.
 	sizeHeavy = 2048
+	// sizeMin is the smallest edge the worker accepts (thumbnail.MinSize).
+	// LargeBacklogDrains uses it, so that a large backlog measures the queue
+	// more than the drawing.
+	sizeMin = 64
 )
+
+// backlogCallers is how many calls enqueue the backlog of LargeBacklogDrains
+// at once, each with batches of 64 jobs.
+const backlogCallers = 16
+
+// The chart's concurrency of the example worker, which KEDAScalesToZeroAndBack
+// lowers and LargeBacklogDrains restores.
+const chartConcurrency = 4
+
+// downSlack is what a scale-down to zero may take beyond the ScaledObject's
+// cooldown: KEDA's polling, the termination of the pods, and the
+// controller's own delay.
+const downSlack = 90 * time.Second
 
 // scalingConcurrency is how many jobs a worker pod runs at once in the scaling
 // subtest, which sets it with helm upgrade before it starts; the other
@@ -83,6 +101,10 @@ const scalingConcurrency = 1
 type fixture struct {
 	// producerToken is the bearer token of the producer for tenant e2e.
 	producerToken string
+	// brokers is the number of broker replicas, maxWorkers the cap on the
+	// example worker's replicas, and backlog the size of LargeBacklogDrains:
+	// the scale of the run (see intSetting).
+	brokers, maxWorkers, backlog int
 }
 
 // TestE2E installs the stack once and runs the subtests in order: each builds
@@ -105,6 +127,20 @@ func TestE2E(t *testing.T) {
 	})
 
 	f := &fixture{}
+	for _, s := range []struct {
+		dst  *int
+		name string
+		def  int
+	}{
+		{&f.brokers, brokersEnv, defaultBrokers},
+		{&f.maxWorkers, maxWorkersEnv, defaultMaxWorkers},
+		{&f.backlog, backlogEnv, defaultBacklog},
+	} {
+		if *s.dst, err = intSetting(s.name, s.def); err != nil {
+			t.Fatalf("%v", err)
+		}
+	}
+	t.Logf("scale: %d brokers, at most %d worker replicas, a backlog of %d jobs", f.brokers, f.maxWorkers, f.backlog)
 	steps := []struct {
 		name string
 		run  func(*testing.T)
@@ -113,6 +149,7 @@ func TestE2E(t *testing.T) {
 		{"ProcessesJobs", f.processesJobs},
 		{"BrokerPodDeletionAndRollingRestartUnderLoad", f.brokerPodDeletionAndRollingRestartUnderLoad},
 		{"KEDAScalesToZeroAndBack", f.kedaScalesToZeroAndBack},
+		{"LargeBacklogDrains", f.largeBacklogDrains},
 	}
 	for _, s := range steps {
 		if !t.Run(s.name, s.run) {
@@ -162,6 +199,8 @@ func (f *fixture) install(t *testing.T, repository, tag string) {
 	helmInstall(t, release,
 		"image.repository="+repository,
 		"image.tag="+tag,
+		"replicas="+strconv.Itoa(f.brokers),
+		"example.keda.maxReplicas="+strconv.Itoa(f.maxWorkers),
 		"insecure=true",
 		"tokens.secretName="+tokensSecret,
 		"scaler.enabled=true",
@@ -455,8 +494,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 		maxLatency = 30 * time.Second
 	)
 	before := brokerPods(t)
-	if len(before) != 2 {
-		t.Fatalf("want 2 broker pods before the faults, have %v", before)
+	if len(before) != f.brokers {
+		t.Fatalf("want %d broker pods before the faults, have %v", f.brokers, before)
 	}
 	victim := before[0]
 	base := maxJobID(t)
@@ -525,8 +564,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 	// whole again.
 	waitRollout(t, brokerDeploy, 2*time.Minute)
 	after := brokerPods(t)
-	if len(after) != 2 {
-		t.Fatalf("want 2 broker pods after the restart, have %v", after)
+	if len(after) != f.brokers {
+		t.Fatalf("want %d broker pods after the restart, have %v", f.brokers, after)
 	}
 	for _, name := range after {
 		for _, old := range before {
@@ -535,8 +574,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 			}
 		}
 	}
-	if n := replicas(t, brokerDeploy); n != 2 {
-		t.Fatalf("%d broker replicas are ready after the restart, want 2", n)
+	if n := replicas(t, brokerDeploy); n != f.brokers {
+		t.Fatalf("%d broker replicas are ready after the restart, want %d", n, f.brokers)
 	}
 }
 
@@ -577,29 +616,12 @@ func (f *fixture) kedaScalesToZeroAndBack(t *testing.T) {
 		jobs = 500
 		// upWithin is how long the first replica may take to become ready.
 		upWithin = 60 * time.Second
-		// downSlack is what the scale-down may take beyond the cooldown: KEDA's
-		// polling, the termination of the pods, and the controller's own delay.
-		downSlack = 90 * time.Second
 		// processWithin is how long the 500 jobs may take, from the enqueue to
 		// the last one. The brief gives no bound for it; this one is the 180s of
 		// ProcessesJobs, and the jobs took between 12s and 20s in the local runs.
 		processWithin = 180 * time.Second
 	)
-	settle := cooldownPeriod(t) + downSlack
-
-	toZero := func(what string) {
-		t.Helper()
-		start := time.Now()
-		eventually(t, settle, 2*time.Second, what, func() (bool, string) {
-			n, err := readyReplicas(workerDeploy)
-			if err != nil {
-				t.Fatalf("%v", err)
-			}
-			return n == 0, fmt.Sprintf("%d ready replicas", n)
-		})
-		t.Logf("%s: zero ready replicas after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
-	}
-	toZero("the worker has no backlog and scales to zero")
+	waitWorkerAtZero(t, "the worker has no backlog and scales to zero")
 
 	// Only this subtest needs the worker to be slow (see scalingConcurrency).
 	// The worker is at zero replicas, so the upgrade has no pod to restart; the
@@ -641,7 +663,111 @@ func (f *fixture) kedaScalesToZeroAndBack(t *testing.T) {
 	}
 	requireThumbnails(t, base, jobs)
 
-	toZero("the worker has no backlog again and scales to zero")
+	waitWorkerAtZero(t, "the worker has no backlog again and scales to zero")
+}
+
+// waitWorkerAtZero waits until the example worker has no ready replica, within
+// the cooldown of its ScaledObject plus downSlack, and logs how long it took.
+func waitWorkerAtZero(t *testing.T, what string) {
+	t.Helper()
+	settle := cooldownPeriod(t) + downSlack
+	start := time.Now()
+	eventually(t, settle, 2*time.Second, what, func() (bool, string) {
+		n, err := readyReplicas(workerDeploy)
+		if err != nil {
+			t.Fatalf("%v", err)
+		}
+		return n == 0, fmt.Sprintf("%d ready replicas", n)
+	})
+	t.Logf("%s: zero ready replicas after %s (bound %s)", what, time.Since(start).Round(time.Second), settle)
+}
+
+// enqueueConcurrently enqueues the jobs with the seeds 0 to n-1 through p,
+// with callers calls at once, each taking the next span of batchSpans. It
+// fails the test if a call fails, after the calls in flight have ended.
+func enqueueConcurrently(t *testing.T, p *jobqueue.Producer, n, size, callers int) {
+	t.Helper()
+	spans := batchSpans(n, 64)
+	var next atomic.Int64
+	errs := make(chan error, callers)
+	var wg sync.WaitGroup
+	for range callers {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1) - 1)
+				if i >= len(spans) {
+					return
+				}
+				sp := spans[i]
+				if err := enqueueBatch(t.Context(), p, sp.from, sp.n, size); err != nil {
+					next.Store(int64(len(spans))) // the others stop at their next span
+					errs <- fmt.Errorf("enqueue jobs %d..%d: %w", sp.from, sp.from+sp.n-1, err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	if err := <-errs; err != nil {
+		t.Fatalf("%v", err)
+	}
+}
+
+// largeBacklogDrains enqueues f.backlog jobs of the smallest size as fast as
+// backlogCallers calls can, and waits for the worker to run them all. Every
+// job must succeed with its result in the sink, none may be dead, and the
+// worker must return to zero afterwards. The replicas that KEDA asked for and
+// that were ready, and the rates, are logged rather than asserted: with the
+// small default backlog the jobs can be done before the HPA's first sync, 15 s
+// in, so the replicas depend on the speed of the machine, and the protocol of
+// a run at scale judges them.
+func (f *fixture) largeBacklogDrains(t *testing.T) {
+	const (
+		// The drain may take drainBase plus one second for every drainRate jobs.
+		drainBase = 3 * time.Minute
+		drainRate = 250
+		upWithin  = 2 * time.Minute
+	)
+	helmUpgrade(t, release, "example.concurrency="+strconv.Itoa(chartConcurrency))
+	requireWorkerConcurrency(t, chartConcurrency)
+	waitWorkerAtZero(t, "the worker is idle before the backlog")
+
+	base := maxJobID(t)
+	p := f.connect(t)
+	stopSampling := sampleReplicas(t.Context(), workerDeploy, 250*time.Millisecond)
+	start := time.Now()
+	enqueueConcurrently(t, p, f.backlog, sizeMin, backlogCallers)
+	enqueued := time.Now()
+	took := enqueued.Sub(start)
+	t.Logf("enqueued %d jobs in %s (%.0f jobs/s) with %d callers", f.backlog, took.Round(100*time.Millisecond),
+		float64(f.backlog)/took.Seconds(), backlogCallers)
+
+	eventually(t, upWithin, 500*time.Millisecond, "the backlog scales the worker up", func() (bool, string) {
+		n, err := readyReplicas(workerDeploy)
+		if err != nil {
+			t.Fatalf("%v", err)
+		}
+		return n >= 1, fmt.Sprintf("%d ready replicas", n)
+	})
+	waitSucceeded(t, base, f.backlog, drainBase+time.Duration(f.backlog/drainRate)*time.Second)
+	drained := time.Now()
+	peaks := stopSampling()
+	t.Logf("all %d jobs succeeded %s after the enqueue began (%.0f jobs/s) and %s after it ended",
+		f.backlog, drained.Sub(start).Round(time.Second), float64(f.backlog)/drained.Sub(start).Seconds(),
+		drained.Sub(enqueued).Round(time.Second))
+	since := func(at time.Time) string {
+		if at.IsZero() {
+			return "never"
+		}
+		return at.Sub(start).Round(100 * time.Millisecond).String()
+	}
+	t.Logf("worker replicas: the first was ready %s after the enqueue began; at most %d were asked for (first at %s) and at most %d were ready, with a cap of %d",
+		since(peaks.FirstReady), peaks.Desired, since(peaks.FirstDesiredPeak), peaks.Ready, f.maxWorkers)
+	requireThumbnails(t, base, f.backlog)
+	requireNoDeadJobs(t)
+
+	waitWorkerAtZero(t, "the worker has drained the backlog and scales to zero")
 }
 
 // dumpCluster logs what the cluster looked like when a test failed: the

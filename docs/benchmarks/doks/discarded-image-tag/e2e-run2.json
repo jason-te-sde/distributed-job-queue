@@ -1,0 +1,7 @@
+{"Time":"2026-12-16T21:38:35.961843-08:00","Action":"start","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e"}
+{"Time":"2026-12-16T21:38:36.389985-08:00","Action":"run","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E"}
+{"Time":"2026-12-16T21:38:36.390057-08:00","Action":"output","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E","Output":"=== RUN   TestE2E\n","OutputType":"frame"}
+{"Time":"2026-12-16T21:38:36.450017-08:00","Action":"output","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E","Output":"    e2e_test.go:121: pinned to kubectl context do-sfo2-djq-doks (API server https://71a1f5c3-19a8-48b6-8fa8-498edf73bbc2.k8s.ondigitalocean.com; named by JOBQUEUE_E2E_CONTEXT)\n"}
+{"Time":"2026-12-16T21:38:36.750501-08:00","Action":"output","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E","Output":"    e2e_test.go:143: scale: 5 brokers, at most 8 worker replicas, a backlog of 1000000 jobs\n"}
+{"Time":"2026-12-16T21:38:36.750624-08:00","Action":"run","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E/Install"}
+{"Time":"2026-12-16T21:38:36.750661-08:00","Action":"output","Package":"github.com/jason-te-sde/distributed-job-queue/test/e2e","Test":"TestE2E/Install","Output":"=== RUN   TestE2E/Install\n","OutputType":"frame"}

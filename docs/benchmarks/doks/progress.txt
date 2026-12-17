@@ -1,0 +1,13 @@
+2026-12-17T05:32:23Z env recorded
+2026-12-17T05:33:07Z keda 2.21.0 installed
+2026-12-17T05:33:07Z e2e run 1: started in jobqueue-doks-1
+2026-12-17T05:38:34Z e2e run 1: exit status 1
+2026-12-17T05:38:34Z e2e run 2: started in jobqueue-doks-2
+2026-12-17T05:43:18Z e2e runs 1-2 stopped: the image tag v0.1.1 does not exist (the release publishes 0.1.1); moved to discarded-image-tag/
+2026-12-17T05:43:57Z e2e run 1: started in jobqueue-doks-1
+2026-12-17T06:16:22Z e2e run 1: exit status 0
+2026-12-17T06:16:22Z e2e run 2: started in jobqueue-doks-2
+2026-12-17T06:50:46Z e2e run 2: exit status 0
+2026-12-17T06:50:46Z e2e run 3: started in jobqueue-doks-3
+2026-12-17T07:27:58Z e2e run 3: exit status 0
+2026-12-17T07:27:58Z all done: e2e-1 e2e-2 e2e-3

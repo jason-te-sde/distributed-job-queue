@@ -1,0 +1,4 @@
+NAME                                               READY   STATUS    RESTARTS      AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+keda-admission-webhooks-6c974699d8-ltthd           1/1     Running   0             40s   10.121.0.228   djq-pool-3td2dd   <none>           <none>
+keda-operator-577d8b5b4b-4z8hg                     1/1     Running   1 (31s ago)   40s   10.121.0.226   djq-pool-3td2dd   <none>           <none>
+keda-operator-metrics-apiserver-6d56b644bb-kj4bt   1/1     Running   0             40s   10.121.0.232   djq-pool-3td2dd   <none>           <none>

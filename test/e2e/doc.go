@@ -3,10 +3,11 @@
 // that a cluster brings (a pod that is deleted, a rolling restart) and under
 // the autoscaler's own scaling.
 //
-// The tests need a kind cluster with KEDA installed in the namespace keda, a
-// kubectl whose current context is that cluster, helm, and the image already
-// loaded into the cluster. They do not create any of these. CI sets them up
-// in the k8s-e2e job of .github/workflows/ci.yml; a local run is
+// The tests need a cluster with KEDA installed in the namespace keda (a local
+// kind cluster, or the one cluster that JOBQUEUE_E2E_CONTEXT names), a kubectl
+// whose current context is that cluster, helm, and the image already loaded
+// into the cluster or pullable from it. They do not create any of these. CI
+// sets them up in the k8s-e2e job of .github/workflows/ci.yml; a local run is
 //
 //	kind create cluster --name jq-e2e --config deploy/kind/kind-config.yaml
 //	helm repo add kedacore https://kedacore.github.io/charts
@@ -20,8 +21,15 @@
 //
 // The run is pinned to one cluster. It starts only when the current kubectl
 // context is a kind context (kind-...) whose API server is on a loopback
-// address, and then it names that context in every kubectl and helm command,
+// address, or is the one context that JOBQUEUE_E2E_CONTEXT names (a run on a
+// managed cluster), and then it names that context in every kubectl and helm
+// command,
 // so that a later change of the current context, by kind or by anything else
 // on the machine, cannot send an install, a pod deletion or a restart to
 // another cluster. The untagged tests of this package check that rule.
+//
+// JOBQUEUE_E2E_BROKERS, JOBQUEUE_E2E_MAX_WORKERS and JOBQUEUE_E2E_BACKLOG set
+// the scale: the broker replicas, the cap on the worker's replicas, and the
+// jobs that the last subtest, LargeBacklogDrains, enqueues at once. Their
+// defaults are those of the kind run in CI.
 package e2e

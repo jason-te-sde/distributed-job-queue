@@ -27,6 +27,22 @@ const (
 	namespaceEnv     = "JOBQUEUE_E2E_NAMESPACE"
 	defaultNamespace = "jobqueue-e2e"
 
+	// contextEnv names the one kubectl context that the run may use when it is
+	// not a kind cluster on this machine. It is an explicit opt-in: the run
+	// still refuses every other context, and still names this one in every
+	// command.
+	contextEnv = "JOBQUEUE_E2E_CONTEXT"
+
+	// The scale of a run. The defaults are those of the kind run in CI: the
+	// chart's two brokers, the chart's cap of five worker replicas, and a
+	// backlog small enough for a CI runner.
+	brokersEnv        = "JOBQUEUE_E2E_BROKERS"
+	defaultBrokers    = 2
+	maxWorkersEnv     = "JOBQUEUE_E2E_MAX_WORKERS"
+	defaultMaxWorkers = 5
+	backlogEnv        = "JOBQUEUE_E2E_BACKLOG"
+	defaultBacklog    = 3000
+
 	chartDir         = "../../deploy/helm/jobqueue"
 	postgresManifest = "../../deploy/kind/postgres.yaml"
 
@@ -39,6 +55,20 @@ const (
 	kubectlBin = "kubectl"
 	helmBin    = "helm"
 )
+
+// intSetting reads a positive integer from the environment variable name, or
+// returns def when the variable is unset or empty.
+func intSetting(name string, def int) (int, error) {
+	v := os.Getenv(name)
+	if v == "" {
+		return def, nil
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n <= 0 {
+		return 0, fmt.Errorf("%s=%q: want a positive integer", name, v)
+	}
+	return n, nil
+}
 
 // namespace is the Kubernetes namespace of the run.
 func namespace() string {
@@ -149,8 +179,23 @@ func checkKindCluster(contextName, server string) error {
 	return nil
 }
 
+// checkCluster says whether the run may touch a cluster. With allowed empty
+// it is checkKindCluster. With allowed set, the context must be that one, and
+// then its address does not matter: whoever set the variable named the
+// cluster on purpose.
+func checkCluster(contextName, server, allowed string) error {
+	if allowed == "" {
+		return checkKindCluster(contextName, server)
+	}
+	if contextName != allowed {
+		return fmt.Errorf("the current kubectl context is %q, but %s names %q", contextName, contextEnv, allowed)
+	}
+	return nil
+}
+
 // pinKindCluster reads the current kubectl context, fails the test unless it
-// belongs to a kind cluster on this machine, and pins the run to it: from here
+// belongs to a kind cluster on this machine or is the one context that
+// JOBQUEUE_E2E_CONTEXT names, and pins the run to it: from here
 // on every kubectl command names the context, and every helm command names it
 // too. The run installs a release and deletes pods, and that must never reach a
 // cluster that somebody cares about, not even after the current context
@@ -166,11 +211,16 @@ func pinKindCluster(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read the API server of context %q: %v", name, err)
 	}
-	if err := checkKindCluster(name, server); err != nil {
+	allowed := os.Getenv(contextEnv)
+	if err := checkCluster(name, server, allowed); err != nil {
 		t.Fatalf("%v: the run installs and deletes things, so it refuses to run elsewhere", err)
 	}
 	pinnedContext = name
-	t.Logf("pinned to kubectl context %s (API server %s)", name, server)
+	rule := "a kind cluster on this machine"
+	if allowed != "" {
+		rule = "named by " + contextEnv
+	}
+	t.Logf("pinned to kubectl context %s (API server %s; %s)", name, server, rule)
 }
 
 // requireKEDA fails unless the KEDA custom resources exist: the chart's
@@ -385,6 +435,10 @@ type replicaPeaks struct {
 	// Desired is the most replicas the Deployment was asked for, and Ready the
 	// most that were ready at a look.
 	Desired, Ready int
+	// FirstReady is when a look first found a ready replica, and
+	// FirstDesiredPeak when a look first found Desired asked for. Both are zero
+	// if no look saw it.
+	FirstReady, FirstDesiredPeak time.Time
 }
 
 // sampleReplicas polls the replicas of a Deployment every interval, in the
@@ -394,15 +448,21 @@ type replicaPeaks struct {
 func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) (stop func() replicaPeaks) {
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
-	var desiredPeak, readyPeak atomic.Int64
+	var peaks replicaPeaks // written by the goroutine only, read after done
 	go func() {
 		defer close(done)
 		for {
 			// A failed look is skipped: the next one may succeed, and a sampler
 			// that saw nothing makes the caller's check fail.
 			if desired, ready, err := replicaCounts(deploy); err == nil {
-				desiredPeak.Store(max(desiredPeak.Load(), int64(desired)))
-				readyPeak.Store(max(readyPeak.Load(), int64(ready)))
+				now := time.Now()
+				if desired > peaks.Desired {
+					peaks.Desired, peaks.FirstDesiredPeak = desired, now
+				}
+				if ready > 0 && peaks.FirstReady.IsZero() {
+					peaks.FirstReady = now
+				}
+				peaks.Ready = max(peaks.Ready, ready)
 			}
 			select {
 			case <-ctx.Done():
@@ -414,7 +474,7 @@ func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) 
 	return func() replicaPeaks {
 		cancel()
 		<-done
-		return replicaPeaks{Desired: int(desiredPeak.Load()), Ready: int(readyPeak.Load())}
+		return peaks
 	}
 }
 

@@ -1,0 +1,396 @@
+LAST SEEN   TYPE      REASON                         OBJECT                                                     MESSAGE
+22m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-hbrbr               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-hbrbr to djq-pool-3td2dd
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-w4lhh               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-w4lhh to djq-pool-3td2dv
+36m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Started scalers watch
+36m         Normal    ScaledObjectReady              scaledobject/jobqueue-example-worker                       ScaledObject is ready for scaling
+36m         Normal    Scheduled                      pod/jobqueue-678b8574f-br6jr                               Successfully assigned jobqueue-doks-3/jobqueue-678b8574f-br6jr to djq-pool-3td2dd
+36m         Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 1 to 0
+23m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-vz6r8               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-vz6r8 to djq-pool-3td2dv
+36m         Normal    KEDAScaleTargetActivated       scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+35m         Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 1 to 0
+36m         Normal    Scheduled                      pod/jobqueue-678b8574f-bxpqk                               Successfully assigned jobqueue-doks-3/jobqueue-678b8574f-bxpqk to djq-pool-3td2dd
+35m         Normal    KEDAScaleTargetActivated       scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+22m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-tx55z               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-tx55z to djq-pool-3td2dd
+36m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-tthbk               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-tthbk to djq-pool-3td2dd
+34m         Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 8 to 0
+36m         Normal    Scheduled                      pod/jobqueue-678b8574f-lpp27                               Successfully assigned jobqueue-doks-3/jobqueue-678b8574f-lpp27 to djq-pool-3td2dv
+34m         Normal    KEDAScaleTargetActivated       scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+23m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-r7j2d               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-r7j2d to djq-pool-3td2dv
+31m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+31m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    Scheduled                      pod/jobqueue-678b8574f-qn6nf                               Successfully assigned jobqueue-doks-3/jobqueue-678b8574f-qn6nf to djq-pool-3td2dv
+31m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+31m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = Canceled desc = grpc: the client connection is closing
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-r78zz               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-r78zz to djq-pool-3td2dd
+30m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+25m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+25m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+25m         Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 8 to 0
+23m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-r4f2g               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-r4f2g to djq-pool-3td2dd
+25m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-6gfwp                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-6gfwp to djq-pool-3td2dd
+25m         Normal    KEDAScaleTargetActivated       scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+24m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+24m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-qkdvh               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-qkdvh to djq-pool-3td2dv
+24m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-9fhbz                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-9fhbz to djq-pool-3td2dd
+24m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = Canceled desc = grpc: the client connection is closing
+23m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+23m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+19m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+23m         Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 4 to 0
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-bb4d8                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-bb4d8 to djq-pool-3td2dv
+23m         Normal    KEDAScaleTargetActivated       scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+22m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+22m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-k7mdp               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-k7mdp to djq-pool-3td2dd
+22m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-lb5rh                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-lb5rh to djq-pool-3td2dv
+21m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+21m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+21m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-jl8l7               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-jl8l7 to djq-pool-3td2dd
+21m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-sh84g                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-sh84g to djq-pool-3td2dd
+21m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+20m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+20m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+23m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-j5zmx               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-j5zmx to djq-pool-3td2dd
+20m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+36m         Normal    Scheduled                      pod/jobqueue-74d86f98db-x47bg                              Successfully assigned jobqueue-doks-3/jobqueue-74d86f98db-x47bg to djq-pool-3td2dv
+19m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+35m         Normal    Scheduled                      pod/jobqueue-migrate-cktg4                                 Successfully assigned jobqueue-doks-3/jobqueue-migrate-cktg4 to djq-pool-3td2dd
+19m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-njtzr               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-njtzr to djq-pool-3td2dd
+19m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+19m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+18m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+18m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+22m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-f7nbk               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-f7nbk to djq-pool-3td2dv
+18m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+18m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+18m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+18m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+25m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-dzzwr               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-dzzwr to djq-pool-3td2dd
+17m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+17m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-b7f9j               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-b7f9j to djq-pool-3td2dd
+17m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+16m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+24m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-c4dql               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-c4dql to djq-pool-3td2dd
+37m         Normal    Scheduled                      pod/jobqueue-migrate-s7dtg                                 Successfully assigned jobqueue-doks-3/jobqueue-migrate-s7dtg to djq-pool-3td2dd
+35m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-bmd8b               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-bmd8b to djq-pool-3td2dd
+16m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+15m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+15m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+34m         Normal    Scheduled                      pod/jobqueue-migrate-blnfh                                 Successfully assigned jobqueue-doks-3/jobqueue-migrate-blnfh to djq-pool-3td2dd
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-bvtzf               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-bvtzf to djq-pool-3td2dv
+14m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-btkdt               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-btkdt to djq-pool-3td2dv
+15m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+33m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-62hl4               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-62hl4 to djq-pool-3td2dv
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-qdn5t               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-qdn5t to djq-pool-3td2dd
+1s          Normal    KEDAScaleTargetDeactivated     scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks-3/jobqueue-example-worker from 8 to 0
+10m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+10m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+37m         Normal    Scheduled                      pod/postgres-dc885d46-zf64b                                Successfully assigned jobqueue-doks-3/postgres-dc885d46-zf64b to djq-pool-3td2dd
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-rqzq5               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-rqzq5 to djq-pool-3td2dd
+36m         Normal    Scheduled                      pod/jobqueue-678b8574f-8bmbw                               Successfully assigned jobqueue-doks-3/jobqueue-678b8574f-8bmbw to djq-pool-3td2dv
+14m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+14m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = Canceled desc = grpc: the client connection is closing
+14m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-sbmts               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-sbmts to djq-pool-3td2dv
+22m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-8xfnc               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-8xfnc to djq-pool-3td2dv
+36m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-6w7fn               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-6w7fn to djq-pool-3td2dd
+13m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+14m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-tf7dq               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-tf7dq to djq-pool-3td2dv
+13m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+13m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+24m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-6dxgg               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-6dxgg to djq-pool-3td2dv
+13m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+34m         Normal    Scheduled                      pod/jobqueue-example-worker-5bd4cbff78-zh6sd               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-5bd4cbff78-zh6sd to djq-pool-3td2dv
+13m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+12m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+12m         Warning   KEDAScalerFailed               scaledobject/jobqueue-example-worker                       rpc error: code = DeadlineExceeded desc = deadline exceeded
+24m         Normal    Scheduled                      pod/jobqueue-example-worker-678c5c9c45-6blsl               Successfully assigned jobqueue-doks-3/jobqueue-example-worker-678c5c9c45-6blsl to djq-pool-3td2dv
+12m         Normal    KEDAScalersStarted             scaledobject/jobqueue-example-worker                       Scaler external is built
+37m         Normal    Pulled                         pod/postgres-dc885d46-zf64b                                Container image "postgres:18" already present on machine and can be accessed by the pod
+37m         Normal    Created                        pod/postgres-dc885d46-zf64b                                Container created
+37m         Normal    Started                        pod/postgres-dc885d46-zf64b                                Container started
+37m         Normal    SuccessfulCreate               replicaset/postgres-dc885d46                               Created pod: postgres-dc885d46-zf64b
+37m         Normal    ScalingReplicaSet              deployment/postgres                                        Scaled up replica set postgres-dc885d46 from 0 to 1
+37m         Warning   Unhealthy                      pod/postgres-dc885d46-zf64b                                Readiness probe failed: /var/run/postgresql:5432 - no response
+37m         Normal    SuccessfulCreate               job/jobqueue-migrate                                       Created pod: jobqueue-migrate-s7dtg
+37m         Normal    Started                        pod/jobqueue-migrate-s7dtg                                 Container started
+37m         Normal    Created                        pod/jobqueue-migrate-s7dtg                                 Container created
+37m         Normal    Pulled                         pod/jobqueue-migrate-s7dtg                                 Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-x47bg                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-bb4d8
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-6w7fn
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-lb5rh                              Readiness probe failed: Get "http://10.121.0.60:7071/readyz": dial tcp 10.121.0.60:7071: connect: connection refused
+36m         Normal    Completed                      job/jobqueue-migrate                                       Job completed
+36m         Normal    Started                        pod/jobqueue-74d86f98db-lb5rh                              Container started
+36m         Normal    Created                        pod/jobqueue-74d86f98db-lb5rh                              Container created
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-lb5rh                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-x47bg                              Readiness probe failed: Get "http://10.121.0.13:7071/readyz": dial tcp 10.121.0.13:7071: connect: connection refused
+36m         Normal    Created                        pod/jobqueue-74d86f98db-x47bg                              Container created
+36m         Normal    Created                        pod/jobqueue-74d86f98db-bb4d8                              Container created
+36m         Normal    NoPods                         poddisruptionbudget/jobqueue                               No matching pods found
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled up replica set jobqueue-74d86f98db from 0 to 5
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-lb5rh
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-x47bg
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-sh84g
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-bb4d8                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-6gfwp
+36m         Normal    Started                        pod/jobqueue-74d86f98db-x47bg                              Container started
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-6gfwp                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Started                        pod/jobqueue-74d86f98db-bb4d8                              Container started
+36m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-6w7fn               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-6w7fn               Container created
+36m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-6w7fn               Container started
+36m         Normal    Started                        pod/jobqueue-74d86f98db-sh84g                              Container started
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-6gfwp                              Readiness probe failed: Get "http://10.121.0.195:7071/readyz": dial tcp 10.121.0.195:7071: connect: connection refused
+36m         Normal    Started                        pod/jobqueue-74d86f98db-6gfwp                              Container started
+36m         Normal    Created                        pod/jobqueue-74d86f98db-sh84g                              Container created
+36m         Normal    Created                        pod/jobqueue-74d86f98db-6gfwp                              Container created
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-sh84g                              Readiness probe failed: Get "http://10.121.0.138:7071/readyz": dial tcp 10.121.0.138:7071: connect: connection refused
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-sh84g                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-bb4d8                              Readiness probe failed: Get "http://10.121.0.35:7071/readyz": dial tcp 10.121.0.35:7071: connect: connection refused
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-6w7fn
+36m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-6w7fn               Stopping container worker
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-tthbk
+36m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-tthbk               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-tthbk               Container created
+36m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-tthbk               Container started
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-6gfwp                              Stopping container broker
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-74d86f98db                             Created pod: jobqueue-74d86f98db-9fhbz
+36m         Normal    Created                        pod/jobqueue-74d86f98db-9fhbz                              Container created
+36m         Warning   Unhealthy                      pod/jobqueue-74d86f98db-9fhbz                              Readiness probe failed: Get "http://10.121.0.219:7071/readyz": dial tcp 10.121.0.219:7071: connect: connection refused
+36m         Normal    Started                        pod/jobqueue-74d86f98db-9fhbz                              Container started
+36m         Normal    Pulled                         pod/jobqueue-74d86f98db-9fhbz                              Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-lb5rh                              Stopping container broker
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-74d86f98db                             Deleted pod: jobqueue-74d86f98db-lb5rh
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled up replica set jobqueue-678b8574f from 2 to 3
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled down replica set jobqueue-74d86f98db from 5 to 4
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled up replica set jobqueue-678b8574f from 0 to 2
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-678b8574f                              Created pod: jobqueue-678b8574f-br6jr
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-678b8574f                              Created pod: jobqueue-678b8574f-lpp27
+36m         Normal    Started                        pod/jobqueue-678b8574f-qn6nf                               Container started
+36m         Warning   Unhealthy                      pod/jobqueue-678b8574f-lpp27                               Readiness probe failed: Get "http://10.121.0.62:7071/readyz": dial tcp 10.121.0.62:7071: connect: connection refused
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-74d86f98db                             Deleted pod: jobqueue-74d86f98db-x47bg
+36m         Warning   Unhealthy                      pod/jobqueue-678b8574f-br6jr                               Readiness probe failed: Get "http://10.121.0.221:7071/readyz": dial tcp 10.121.0.221:7071: connect: connection refused
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-74d86f98db                             Deleted pod: jobqueue-74d86f98db-9fhbz
+36m         Normal    Started                        pod/jobqueue-678b8574f-br6jr                               Container started
+36m         Normal    Pulled                         pod/jobqueue-678b8574f-lpp27                               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Created                        pod/jobqueue-678b8574f-lpp27                               Container created
+36m         Normal    Started                        pod/jobqueue-678b8574f-lpp27                               Container started
+36m         Normal    Pulled                         pod/jobqueue-678b8574f-qn6nf                               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Created                        pod/jobqueue-678b8574f-qn6nf                               Container created
+36m         Warning   Unhealthy                      pod/jobqueue-678b8574f-qn6nf                               Readiness probe failed: Get "http://10.121.0.37:7071/readyz": dial tcp 10.121.0.37:7071: connect: connection refused
+36m         Normal    Created                        pod/jobqueue-678b8574f-br6jr                               Container created
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-678b8574f                              Created pod: jobqueue-678b8574f-qn6nf
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-678b8574f                              Created pod: jobqueue-678b8574f-bxpqk
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-x47bg                              Stopping container broker
+36m         Normal    SuccessfulCreate               replicaset/jobqueue-678b8574f                              Created pod: jobqueue-678b8574f-8bmbw
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled down replica set jobqueue-74d86f98db from 4 to 3
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-9fhbz                              Stopping container broker
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled up replica set jobqueue-678b8574f from 3 to 4
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled up replica set jobqueue-678b8574f from 4 to 5
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled down replica set jobqueue-74d86f98db from 3 to 2
+36m         Normal    Pulled                         pod/jobqueue-678b8574f-br6jr                               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Warning   Unhealthy                      pod/jobqueue-678b8574f-bxpqk                               Readiness probe failed: Get "http://10.121.0.203:7071/readyz": dial tcp 10.121.0.203:7071: connect: connection refused
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-bb4d8                              Stopping container broker
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        Scaled down replica set jobqueue-74d86f98db from 2 to 1
+36m         Normal    ScalingReplicaSet              deployment/jobqueue                                        (combined from similar events): Scaled down replica set jobqueue-74d86f98db from 1 to 0
+36m         Normal    Created                        pod/jobqueue-678b8574f-bxpqk                               Container created
+36m         Normal    Created                        pod/jobqueue-678b8574f-8bmbw                               Container created
+36m         Normal    Pulled                         pod/jobqueue-678b8574f-8bmbw                               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-74d86f98db                             Deleted pod: jobqueue-74d86f98db-sh84g
+36m         Normal    Killing                        pod/jobqueue-74d86f98db-sh84g                              Stopping container broker
+36m         Normal    SuccessfulDelete               replicaset/jobqueue-74d86f98db                             Deleted pod: jobqueue-74d86f98db-bb4d8
+36m         Normal    Started                        pod/jobqueue-678b8574f-bxpqk                               Container started
+36m         Normal    Pulled                         pod/jobqueue-678b8574f-bxpqk                               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+36m         Normal    Started                        pod/jobqueue-678b8574f-8bmbw                               Container started
+36m         Warning   Unhealthy                      pod/jobqueue-678b8574f-8bmbw                               Readiness probe failed: Get "http://10.121.0.2:7071/readyz": dial tcp 10.121.0.2:7071: connect: connection refused
+35m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-678c5c9c45 from 1 to 0
+35m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-tthbk               Stopping container worker
+35m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-tthbk
+35m         Normal    Pulled                         pod/jobqueue-migrate-cktg4                                 Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+35m         Normal    Created                        pod/jobqueue-migrate-cktg4                                 Container created
+35m         Normal    SuccessfulCreate               job/jobqueue-migrate                                       Created pod: jobqueue-migrate-cktg4
+35m         Normal    Started                        pod/jobqueue-migrate-cktg4                                 Container started
+35m         Normal    Completed                      job/jobqueue-migrate                                       Job completed
+35m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5bd4cbff78 from 0 to 1
+35m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-bmd8b
+35m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-bmd8b               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+35m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-bmd8b               Container created
+35m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-bmd8b               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-bvtzf               Container created
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-bvtzf
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-b7f9j
+34m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5bd4cbff78 from 1 to 4
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-sbmts
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-sbmts               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-sbmts               Container created
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-sbmts               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-bvtzf               Container started
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-bvtzf               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-b7f9j               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-b7f9j               Container created
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-b7f9j               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-rqzq5               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-zh6sd
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-tf7dq               Container started
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-zh6sd               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-zh6sd               Container created
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-zh6sd               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-tf7dq               Container created
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-tf7dq               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5bd4cbff78 from 4 to 8
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-rqzq5               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-rqzq5               Container created
+34m         Normal    SuccessfulRescale              horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 8; reason: All metrics below target
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-rqzq5
+34m         Normal    Started                        pod/jobqueue-example-worker-5bd4cbff78-qdn5t               Container started
+34m         Normal    Created                        pod/jobqueue-example-worker-5bd4cbff78-qdn5t               Container created
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-tf7dq
+34m         Normal    Pulled                         pod/jobqueue-example-worker-5bd4cbff78-qdn5t               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-5bd4cbff78              Created pod: jobqueue-example-worker-5bd4cbff78-qdn5t
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-sbmts               Stopping container worker
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-qdn5t               Stopping container worker
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-qdn5t
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-bmd8b
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-bvtzf
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-b7f9j               Stopping container worker
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-bmd8b               Stopping container worker
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-sbmts
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-bvtzf               Stopping container worker
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-tf7dq
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-rqzq5
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-tf7dq               Stopping container worker
+34m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-5bd4cbff78 from 8 to 0
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-b7f9j
+34m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-5bd4cbff78              Deleted pod: jobqueue-example-worker-5bd4cbff78-zh6sd
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-rqzq5               Stopping container worker
+34m         Normal    Killing                        pod/jobqueue-example-worker-5bd4cbff78-zh6sd               Stopping container worker
+34m         Normal    Pulled                         pod/jobqueue-migrate-blnfh                                 Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+34m         Normal    SuccessfulCreate               job/jobqueue-migrate                                       Created pod: jobqueue-migrate-blnfh
+34m         Normal    Created                        pod/jobqueue-migrate-blnfh                                 Container created
+34m         Normal    Started                        pod/jobqueue-migrate-blnfh                                 Container started
+34m         Normal    Completed                      job/jobqueue-migrate                                       Job completed
+34m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-jl8l7               Container created
+34m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-jl8l7
+34m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-jl8l7               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-jl8l7               Container started
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-62hl4               Container started
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-62hl4
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-w4lhh               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-w4lhh               Container created
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-w4lhh
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-w4lhh               Container started
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-k7mdp
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-62hl4               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-62hl4               Container created
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-k7mdp               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-k7mdp               Container created
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-k7mdp               Container started
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-qkdvh               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-btkdt               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-btkdt               Container started
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-njtzr
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-qkdvh               Container created
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-btkdt
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-btkdt               Container created
+33m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              Created pod: jobqueue-example-worker-678c5c9c45-r78zz
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-qkdvh               Container started
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-njtzr               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-njtzr               Container created
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-njtzr               Container started
+33m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-r78zz               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+33m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-r78zz               Container created
+33m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-r78zz               Container started
+32m         Warning   Unhealthy                      pod/postgres-dc885d46-zf64b                                Readiness probe failed: command timed out: "pg_isready --username=postgres --dbname=postgres" timed out after 1s
+28m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   invalid metrics (1 invalid out of 1), first error is: failed to get s0-jobqueue-thumbnails-backlog external metric value: failed to get s0-jobqueue-thumbnails-backlog external metric: unable to get external metric jobqueue-doks-3/s0-jobqueue-thumbnails-backlog/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: rpc error: code = Unknown desc = error when getting metric values metric:s0-jobqueue-thumbnails-backlog encountered error
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-r78zz               Stopping container worker
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-r78zz
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-w4lhh               Stopping container worker
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-njtzr
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-btkdt               Stopping container worker
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-62hl4               Stopping container worker
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-qkdvh
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-jl8l7
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-k7mdp
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-btkdt
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-62hl4
+25m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-w4lhh
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-jl8l7               Stopping container worker
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-qkdvh               Stopping container worker
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-k7mdp               Stopping container worker
+25m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-njtzr               Stopping container worker
+25m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-dzzwr               Container created
+25m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-dzzwr               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+25m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-dzzwr               Container started
+24m         Normal    SuccessfulCreate               replicaset/jobqueue-example-worker-678c5c9c45              (combined from similar events): Created pod: jobqueue-example-worker-678c5c9c45-6blsl
+24m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-6dxgg               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+24m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-c4dql               Container created
+24m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-c4dql               Container started
+24m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-c4dql               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+24m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-6blsl               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+24m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-6blsl               Container created
+24m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-6blsl               Container started
+24m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-6dxgg               Container started
+24m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-6dxgg               Container created
+23m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-dzzwr               Stopping container worker
+23m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-6blsl               Stopping container worker
+23m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-6dxgg               Stopping container worker
+23m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              (combined from similar events): Deleted pod: jobqueue-example-worker-678c5c9c45-c4dql
+23m         Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-6dxgg
+23m         Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-c4dql               Stopping container worker
+23m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         (combined from similar events): Scaled down replica set jobqueue-example-worker-678c5c9c45 from 4 to 0
+23m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-678c5c9c45 from 0 to 1
+23m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-r4f2g               Container started
+23m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-r4f2g               Container created
+23m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-r4f2g               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+23m         Normal    SuccessfulRescale              horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 4; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+23m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-678c5c9c45 from 1 to 4
+23m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-r7j2d               Container started
+23m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-j5zmx               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+23m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-vz6r8               Container started
+23m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-vz6r8               Container created
+23m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-vz6r8               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+23m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-r7j2d               Container created
+23m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-r7j2d               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+23m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-j5zmx               Container started
+23m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-j5zmx               Container created
+22m         Normal    SuccessfulRescale              horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 8; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+22m         Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-678c5c9c45 from 4 to 8
+22m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-hbrbr               Container created
+22m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-8xfnc               Container started
+22m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-hbrbr               Container started
+22m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-8xfnc               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+22m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-hbrbr               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+22m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-8xfnc               Container created
+22m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-f7nbk               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+22m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-tx55z               Container started
+22m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-tx55z               Container created
+22m         Normal    Started                        pod/jobqueue-example-worker-678c5c9c45-f7nbk               Container started
+22m         Normal    Created                        pod/jobqueue-example-worker-678c5c9c45-f7nbk               Container created
+22m         Normal    Pulled                         pod/jobqueue-example-worker-678c5c9c45-tx55z               Container image "ghcr.io/jason-te-sde/distributed-job-queue:0.1.1" already present on machine and can be accessed by the pod
+10m         Warning   FailedGetExternalMetric        horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   unable to get external metric jobqueue-doks-3/s0-jobqueue-thumbnails-backlog/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: rpc error: code = Unknown desc = error when getting metric values metric:s0-jobqueue-thumbnails-backlog encountered error
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-8xfnc               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-j5zmx               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-tx55z               Stopping container worker
+2s          Normal    ScalingReplicaSet              deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-678c5c9c45 from 8 to 0
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-f7nbk               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-r7j2d               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-hbrbr               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-r4f2g               Stopping container worker
+2s          Normal    Killing                        pod/jobqueue-example-worker-678c5c9c45-vz6r8               Stopping container worker
+2s          Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-f7nbk
+2s          Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-r7j2d
+2s          Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-8xfnc
+2s          Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-hbrbr
+2s          Normal    SuccessfulDelete               replicaset/jobqueue-example-worker-678c5c9c45              Deleted pod: jobqueue-example-worker-678c5c9c45-tx55z

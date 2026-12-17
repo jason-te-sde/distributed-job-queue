@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"cmp"
 	"go/ast"
 	"go/parser"
 	gotoken "go/token"
@@ -21,6 +22,9 @@ import (
 type recorder struct {
 	mu   sync.Mutex
 	cmds [][]string // each is the program followed by its arguments
+	// current and server answer the two commands of the pin; empty means a
+	// kind cluster on this machine.
+	current, server string
 }
 
 // run is a runProcess that records and answers with something every helper can
@@ -32,9 +36,9 @@ func (r *recorder) run(_ time.Duration, name string, args ...string) (string, er
 	line := strings.Join(args, " ")
 	switch {
 	case strings.Contains(line, "config current-context"):
-		return "kind-unit", nil
+		return cmp.Or(r.current, "kind-unit"), nil
 	case strings.Contains(line, "jsonpath={.clusters[0].cluster.server}"):
-		return "https://127.0.0.1:41234", nil
+		return cmp.Or(r.server, "https://127.0.0.1:41234"), nil
 	case strings.Contains(line, "jsonpath={.spec.replicas}/{.status.readyReplicas}"):
 		return "3/2", nil
 	}
@@ -49,10 +53,13 @@ func (r *recorder) commands() [][]string {
 }
 
 // withFakeCluster replaces runProcess with a recorder and pins the context to
-// kind-unit, until the test ends. The tests that use it must not run in
-// parallel: both are package variables.
+// kind-unit, until the test ends. It also clears JOBQUEUE_E2E_CONTEXT, so that
+// a name exported in the developer's shell does not change which rule the
+// test sees; a test of the opt-in sets it again. The tests that use it must
+// not run in parallel: these are package variables and the environment.
 func withFakeCluster(t *testing.T) *recorder {
 	t.Helper()
+	t.Setenv(contextEnv, "")
 	r := &recorder{}
 	oldRun, oldPin := runProcess, pinnedContext
 	runProcess, pinnedContext = r.run, "kind-unit"
@@ -102,6 +109,53 @@ func TestCheckKindCluster(t *testing.T) {
 				t.Fatalf("checkKindCluster(%q, %q) = %q, want it to contain %q", tc.context, tc.server, err, tc.wantErr)
 			}
 		})
+	}
+}
+
+// TestCheckClusterAllowsOnlyTheNamedContext checks the opt-in for a cluster
+// that is not kind: naming a context lets the run use that context and no
+// other, and without a name the kind rule applies as before.
+func TestCheckClusterAllowsOnlyTheNamedContext(t *testing.T) {
+	for _, tc := range []struct {
+		context, server, allowed string
+		wantErr                  []string // each must appear in the error; nil means accepted
+	}{
+		{"do-sfo2-x", "https://1.2.3.4", "do-sfo2-x", nil},
+		{"do-sfo2-y", "https://1.2.3.4", "do-sfo2-x", []string{"do-sfo2-y", "do-sfo2-x"}},
+		{"kind-a", "https://127.0.0.1:1", "", nil},
+		{"do-sfo2-x", "https://1.2.3.4", "", []string{"not a kind cluster"}},
+	} {
+		err := checkCluster(tc.context, tc.server, tc.allowed)
+		if tc.wantErr == nil {
+			if err != nil {
+				t.Errorf("checkCluster(%q, %q, %q) = %v, want it accepted", tc.context, tc.server, tc.allowed, err)
+			}
+			continue
+		}
+		if err == nil {
+			t.Errorf("checkCluster(%q, %q, %q) accepted, want an error", tc.context, tc.server, tc.allowed)
+			continue
+		}
+		for _, want := range tc.wantErr {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("checkCluster(%q, %q, %q) = %q, want it to contain %q", tc.context, tc.server, tc.allowed, err, want)
+			}
+		}
+	}
+}
+
+// TestPinUsesTheNamedContext checks that pinKindCluster honours the opt-in:
+// with JOBQUEUE_E2E_CONTEXT naming the current context, a context that is not
+// kind is pinned.
+func TestPinUsesTheNamedContext(t *testing.T) {
+	r := withFakeCluster(t)
+	r.current = "do-sfo2-x"
+	r.server = "https://1.2.3.4"
+	t.Setenv(contextEnv, "do-sfo2-x")
+	pinnedContext = ""
+	pinKindCluster(t)
+	if pinnedContext != "do-sfo2-x" {
+		t.Fatalf("pinned context = %q, want do-sfo2-x", pinnedContext)
 	}
 }
 
@@ -158,7 +212,7 @@ func TestHelpersNameThePinnedContext(t *testing.T) {
 
 	stop := sampleReplicas(t.Context(), "deploy", time.Millisecond)
 	time.Sleep(20 * time.Millisecond)
-	if peaks := stop(); peaks != (replicaPeaks{Desired: 3, Ready: 2}) {
+	if peaks := stop(); peaks.Desired != 3 || peaks.Ready != 2 {
 		t.Fatalf("sampleReplicas peaks = %+v, want desired 3 and ready 2", peaks)
 	}
 
@@ -338,4 +392,34 @@ func TestForwardLogKeepsTheLastLine(t *testing.T) {
 		}
 	}()
 	wg.Wait()
+}
+
+// TestIntSetting checks how the scale of a run is read from the environment:
+// unset or empty is the default, a positive integer is taken, and anything
+// else fails with the variable's name in the error.
+func TestIntSetting(t *testing.T) {
+	const name = "JOBQUEUE_E2E_UNIT_SETTING"
+	for _, tc := range []struct {
+		value   string
+		want    int
+		wantErr bool
+	}{
+		{"", 7, false},
+		{"5", 5, false},
+		{"1000000", 1000000, false},
+		{"0", 0, true},
+		{"-1", 0, true},
+		{"abc", 0, true},
+	} {
+		t.Setenv(name, tc.value)
+		got, err := intSetting(name, 7)
+		switch {
+		case tc.wantErr && err == nil:
+			t.Errorf("%s=%q: got %d, want an error", name, tc.value, got)
+		case tc.wantErr && !strings.Contains(err.Error(), name):
+			t.Errorf("%s=%q: error %q does not name the variable", name, tc.value, err)
+		case !tc.wantErr && (err != nil || got != tc.want):
+			t.Errorf("%s=%q: got %d, %v; want %d", name, tc.value, got, err, tc.want)
+		}
+	}
 }
