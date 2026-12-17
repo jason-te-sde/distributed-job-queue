@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"cmp"
 	"go/ast"
 	"go/parser"
 	gotoken "go/token"
@@ -21,6 +22,9 @@ import (
 type recorder struct {
 	mu   sync.Mutex
 	cmds [][]string // each is the program followed by its arguments
+	// current and server answer the two commands of the pin; empty means a
+	// kind cluster on this machine.
+	current, server string
 }
 
 // run is a runProcess that records and answers with something every helper can
@@ -32,9 +36,9 @@ func (r *recorder) run(_ time.Duration, name string, args ...string) (string, er
 	line := strings.Join(args, " ")
 	switch {
 	case strings.Contains(line, "config current-context"):
-		return "kind-unit", nil
+		return cmp.Or(r.current, "kind-unit"), nil
 	case strings.Contains(line, "jsonpath={.clusters[0].cluster.server}"):
-		return "https://127.0.0.1:41234", nil
+		return cmp.Or(r.server, "https://127.0.0.1:41234"), nil
 	case strings.Contains(line, "jsonpath={.spec.replicas}/{.status.readyReplicas}"):
 		return "3/2", nil
 	}
@@ -108,6 +112,53 @@ func TestCheckKindCluster(t *testing.T) {
 // TestPinKindClusterNamesTheContext checks the first commands of a run: the
 // current context is read, and then the API server of that context is read by
 // name, not of whatever the current context has become in between.
+// TestCheckClusterAllowsOnlyTheNamedContext checks the opt-in for a cluster
+// that is not kind: naming a context lets the run use that context and no
+// other, and without a name the kind rule applies as before.
+func TestCheckClusterAllowsOnlyTheNamedContext(t *testing.T) {
+	for _, tc := range []struct {
+		context, server, allowed string
+		wantErr                  []string // each must appear in the error; nil means accepted
+	}{
+		{"do-sfo2-x", "https://1.2.3.4", "do-sfo2-x", nil},
+		{"do-sfo2-y", "https://1.2.3.4", "do-sfo2-x", []string{"do-sfo2-y", "do-sfo2-x"}},
+		{"kind-a", "https://127.0.0.1:1", "", nil},
+		{"do-sfo2-x", "https://1.2.3.4", "", []string{"not a kind cluster"}},
+	} {
+		err := checkCluster(tc.context, tc.server, tc.allowed)
+		if tc.wantErr == nil {
+			if err != nil {
+				t.Errorf("checkCluster(%q, %q, %q) = %v, want it accepted", tc.context, tc.server, tc.allowed, err)
+			}
+			continue
+		}
+		if err == nil {
+			t.Errorf("checkCluster(%q, %q, %q) accepted, want an error", tc.context, tc.server, tc.allowed)
+			continue
+		}
+		for _, want := range tc.wantErr {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("checkCluster(%q, %q, %q) = %q, want it to contain %q", tc.context, tc.server, tc.allowed, err, want)
+			}
+		}
+	}
+}
+
+// TestPinUsesTheNamedContext checks that pinKindCluster honours the opt-in:
+// with JOBQUEUE_E2E_CONTEXT naming the current context, a context that is not
+// kind is pinned.
+func TestPinUsesTheNamedContext(t *testing.T) {
+	r := withFakeCluster(t)
+	r.current = "do-sfo2-x"
+	r.server = "https://1.2.3.4"
+	t.Setenv(contextEnv, "do-sfo2-x")
+	pinnedContext = ""
+	pinKindCluster(t)
+	if pinnedContext != "do-sfo2-x" {
+		t.Fatalf("pinned context = %q, want do-sfo2-x", pinnedContext)
+	}
+}
+
 func TestPinKindClusterNamesTheContext(t *testing.T) {
 	r := withFakeCluster(t)
 	pinnedContext = ""

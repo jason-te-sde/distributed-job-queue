@@ -27,6 +27,12 @@ const (
 	namespaceEnv     = "JOBQUEUE_E2E_NAMESPACE"
 	defaultNamespace = "jobqueue-e2e"
 
+	// contextEnv names the one kubectl context that the run may use when it is
+	// not a kind cluster on this machine. It is an explicit opt-in: the run
+	// still refuses every other context, and still names this one in every
+	// command.
+	contextEnv = "JOBQUEUE_E2E_CONTEXT"
+
 	chartDir         = "../../deploy/helm/jobqueue"
 	postgresManifest = "../../deploy/kind/postgres.yaml"
 
@@ -149,8 +155,23 @@ func checkKindCluster(contextName, server string) error {
 	return nil
 }
 
+// checkCluster says whether the run may touch a cluster. With allowed empty
+// it is checkKindCluster. With allowed set, the context must be that one, and
+// then its address does not matter: whoever set the variable named the
+// cluster on purpose.
+func checkCluster(contextName, server, allowed string) error {
+	if allowed == "" {
+		return checkKindCluster(contextName, server)
+	}
+	if contextName != allowed {
+		return fmt.Errorf("the current kubectl context is %q, but %s names %q", contextName, contextEnv, allowed)
+	}
+	return nil
+}
+
 // pinKindCluster reads the current kubectl context, fails the test unless it
-// belongs to a kind cluster on this machine, and pins the run to it: from here
+// belongs to a kind cluster on this machine or is the one context that
+// JOBQUEUE_E2E_CONTEXT names, and pins the run to it: from here
 // on every kubectl command names the context, and every helm command names it
 // too. The run installs a release and deletes pods, and that must never reach a
 // cluster that somebody cares about, not even after the current context
@@ -166,11 +187,16 @@ func pinKindCluster(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read the API server of context %q: %v", name, err)
 	}
-	if err := checkKindCluster(name, server); err != nil {
+	allowed := os.Getenv(contextEnv)
+	if err := checkCluster(name, server, allowed); err != nil {
 		t.Fatalf("%v: the run installs and deletes things, so it refuses to run elsewhere", err)
 	}
 	pinnedContext = name
-	t.Logf("pinned to kubectl context %s (API server %s)", name, server)
+	rule := "a kind cluster on this machine"
+	if allowed != "" {
+		rule = "named by " + contextEnv
+	}
+	t.Logf("pinned to kubectl context %s (API server %s; %s)", name, server, rule)
 }
 
 // requireKEDA fails unless the KEDA custom resources exist: the chart's
