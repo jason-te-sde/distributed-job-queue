@@ -7,4 +7,5 @@ var (
 	ReapSelectSQL  = reapSelectSQL
 	PruneSQL       = pruneSQL
 	ActivitySQL    = activitySQL
+	BacklogSQL     = backlogSQL
 )

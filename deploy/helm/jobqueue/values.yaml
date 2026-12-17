@@ -89,6 +89,8 @@ example:
   keda:
     enabled: false
     minReplicas: 0
+    # The broker's scaler is given it too, and counts the backlog up to twice
+    # maxReplicas times targetBacklog.
     maxReplicas: 5
     targetBacklog: 10
     pollingInterval: 5

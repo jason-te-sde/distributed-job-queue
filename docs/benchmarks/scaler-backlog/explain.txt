@@ -1,0 +1,584 @@
+-- psql -X -e -v ON_ERROR_STOP=1 -d djq_explain -f docs/benchmarks/scaler-backlog/explain.sql
+-- 2026-12-17T18:28:03Z, Apple M2, 16 GiB
+SELECT version();
+                                                            version                                                             
+--------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.10 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+(1 row)
+
+SHOW shared_buffers;
+ shared_buffers 
+----------------
+ 128MB
+(1 row)
+
+CREATE SCHEMA jobqueue;
+CREATE SCHEMA
+CREATE FUNCTION jobqueue.now() RETURNS timestamptz LANGUAGE sql VOLATILE AS $$ SELECT clock_timestamp() $$;
+CREATE FUNCTION
+CREATE TABLE jobqueue.jobs (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    queue text NOT NULL,
+    tenant text NOT NULL,
+    state text NOT NULL CHECK (state IN ('ready', 'leased', 'succeeded', 'dead', 'cancelled')),
+    -- 262144 bytes (256 KiB): the payload limit, enforced again here so that no
+    -- writer can bypass it.
+    payload bytea NOT NULL CHECK (octet_length(payload) <= 262144),
+    run_at timestamptz NOT NULL,
+    attempts int NOT NULL CHECK (attempts >= 0),
+    max_attempts int NOT NULL CHECK (max_attempts BETWEEN 1 AND 100),
+    -- The fencing token: it grows by one on every lease and never repeats.
+    lease_epoch bigint NOT NULL DEFAULT 0,
+    lease_expires_at timestamptz,
+    leased_by text,
+    idempotency_key text,
+    last_error text,
+    -- 65536 bytes (64 KiB): the result limit.
+    result bytea CHECK (result IS NULL OR octet_length(result) <= 65536),
+    created_at timestamptz NOT NULL,
+    finished_at timestamptz,
+    CONSTRAINT jobs_attempts_within_max CHECK (attempts <= max_attempts),
+    -- A lease exists exactly while the job is leased.
+    CONSTRAINT jobs_leased_iff_lease_set
+        CHECK ((state = 'leased') = (lease_expires_at IS NOT NULL AND leased_by IS NOT NULL)),
+    -- The two lease columns are set together or not at all, in every state. The
+    -- check above ties them to the leased state only through their conjunction,
+    -- so without this a ready row could carry leased_by and no expiry.
+    CONSTRAINT jobs_lease_fields_paired CHECK ((lease_expires_at IS NULL) = (leased_by IS NULL)),
+    -- finished_at is set exactly in the three terminal states.
+    CONSTRAINT jobs_finished_iff_terminal
+        CHECK ((state IN ('succeeded', 'dead', 'cancelled')) = (finished_at IS NOT NULL))
+) WITH (
+    -- fillfactor 85 (default 100). Every transition on the hot path (lease,
+    -- heartbeat, complete, fail) changes state, lease_expires_at or run_at, each
+    -- a key or predicate column of a partial index below, so none of them can be a
+    -- HOT update; measured on PostgreSQL 17, 0 of 1500 such updates were HOT. The
+    -- headroom therefore does not buy HOT chains. It keeps a row's next version on
+    -- its predecessor's page and makes opportunistic page pruning start earlier
+    -- (it runs once a page has less free space than the headroom), which reclaims
+    -- dead versions between vacuums. Measured on PostgreSQL 17 with a vacuum every
+    -- 5 rounds of lease, 2 heartbeats, complete and delete over 5000 live rows,
+    -- the heap settled at 3191 pages with fillfactor 100, 2704 with 85 and 1851
+    -- with 70. 85 rather than 70, because finished rows stay for hours or days and
+    -- every page holding them keeps the headroom unused. The soak (E5) ran with 85
+    -- only and measures whether the table's size stays level, not which fillfactor
+    -- is best; 70 and 100 were not run under the real mix.
+    fillfactor = 85,
+    -- Autovacuum: every job leaves at least two dead row versions (one when it
+    -- is leased, one when it completes) plus one per heartbeat, so dead tuples
+    -- accumulate faster than rows. The defaults (20% of the table plus 50 rows)
+    -- would let a table of millions of retained rows carry hundreds of thousands
+    -- of dead tuples, bloating the partial indexes that lease scans.
+    -- autovacuum_naptime is a server-wide setting that bounds how soon a due
+    -- vacuum can start; no per-table value changes it.
+    autovacuum_vacuum_scale_factor = 0.02,
+    -- A base of 1000 rows keeps a nearly empty table, which the scale factor alone
+    -- would vacuum after a handful of updates, from being vacuumed on every pass.
+    autovacuum_vacuum_threshold = 1000,
+    -- The planner's choice between the ready indexes and a scan depends on how
+    -- many rows are ready, which swings from a burst to a drained queue within
+    -- seconds; analyze after 2% of the rows changed so the statistics follow.
+    autovacuum_analyze_scale_factor = 0.02,
+    -- Payloads up to 256 KiB live in the TOAST table and are freed only when prune
+    -- deletes the row. At the default 20% a table of large payloads would hold a
+    -- fifth of its size as dead space before vacuum touches it.
+    toast.autovacuum_vacuum_scale_factor = 0.05
+);
+CREATE TABLE
+CREATE INDEX jobs_ready_tenant ON jobqueue.jobs (queue, tenant, run_at, id) WHERE state = 'ready';
+CREATE INDEX
+CREATE INDEX jobs_ready_fifo ON jobqueue.jobs (queue, run_at, id) WHERE state = 'ready';
+CREATE INDEX
+CREATE INDEX jobs_leased_expiry ON jobqueue.jobs (lease_expires_at, id) WHERE state = 'leased';
+CREATE INDEX
+CREATE UNIQUE INDEX jobs_idempotency ON jobqueue.jobs (tenant, queue, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+CREATE INDEX
+CREATE INDEX jobs_finished ON jobqueue.jobs (finished_at, id) WHERE finished_at IS NOT NULL;
+CREATE INDEX
+CREATE INDEX jobs_dead ON jobqueue.jobs (queue, id) WHERE state = 'dead';
+CREATE INDEX
+ALTER TABLE jobqueue.jobs SET (autovacuum_vacuum_cost_delay = 0);
+ALTER TABLE
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, created_at)
+SELECT 'thumbnails', 't' || (g % 4), 'ready', ''::bytea, now() - interval '1 hour' + g * interval '1 millisecond', 0, 25, now()
+FROM generate_series(1, 1000000) g;
+INSERT 0 1000000
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, created_at)
+SELECT 'thumbnails', 't' || (g % 4), 'ready', ''::bytea, now() + interval '1 day' + g * interval '1 second', 0, 25, now()
+FROM generate_series(1, 10000) g;
+INSERT 0 10000
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, lease_epoch, lease_expires_at, leased_by, created_at)
+SELECT CASE WHEN g <= 128 THEN 'thumbnails' ELSE 'emails' END, 't' || (g % 4), 'leased', ''::bytea, now(), 1, 25, 1,
+       now() + interval '30 seconds', 'w', now()
+FROM generate_series(1, 528) g;
+INSERT 0 528
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, created_at, finished_at)
+SELECT 'thumbnails', 't' || (g % 4), CASE WHEN g % 4 = 0 THEN 'dead' ELSE 'succeeded' END, ''::bytea, now(), 1, 25, now(),
+       now() - interval '1 hour'
+FROM generate_series(1, 1000000) g;
+INSERT 0 1000000
+ANALYZE jobqueue.jobs;
+ANALYZE
+SELECT state, count(*) FROM jobqueue.jobs GROUP BY state ORDER BY state;
+   state   |  count  
+-----------+---------
+ dead      |  250000
+ leased    |     528
+ ready     | 1010000
+ succeeded |  750000
+(4 rows)
+
+PREPARE backlog(text, int8) AS
+WITH clock AS MATERIALIZED (SELECT jobqueue.now() AS now)
+SELECT
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'ready' AND j.run_at <= (SELECT now FROM clock)
+        ORDER BY j.run_at, j.id
+        LIMIT $2::int8) due),
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'leased'
+        ORDER BY j.lease_expires_at, j.id
+        LIMIT $2::int8) leased);
+PREPARE
+PREPARE stats(text) AS
+WITH clock AS MATERIALIZED (SELECT jobqueue.now() AS now),
+live AS (
+    SELECT j.tenant, j.state, j.run_at FROM jobqueue.jobs j WHERE j.queue = $1 AND j.state = 'ready'
+    UNION ALL
+    SELECT j.tenant, j.state, j.run_at FROM jobqueue.jobs j WHERE j.queue = $1 AND j.state = 'leased'
+    UNION ALL
+    SELECT j.tenant, j.state, j.run_at FROM jobqueue.jobs j WHERE j.queue = $1 AND j.state = 'dead'
+)
+SELECT live.tenant,
+       count(*) FILTER (WHERE live.state = 'ready' AND live.run_at <= clock.now),
+       count(*) FILTER (WHERE live.state = 'ready' AND live.run_at > clock.now),
+       count(*) FILTER (WHERE live.state = 'leased'),
+       count(*) FILTER (WHERE live.state = 'dead'),
+       min(live.run_at) FILTER (WHERE live.state = 'ready' AND live.run_at <= clock.now),
+       clock.now
+FROM live, clock
+GROUP BY live.tenant, clock.now;
+PREPARE
+SET plan_cache_mode = force_custom_plan;
+SET
+EXECUTE backlog('thumbnails', 100);
+ count | count 
+-------+-------
+   100 |   100
+(1 row)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 100);
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=198.14..198.15 rows=1 width=16) (actual time=0.042..0.042 rows=1 loops=1)
+   Buffers: shared hit=9
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=15.32..15.33 rows=1 width=8) (actual time=0.020..0.020 rows=1 loops=1)
+           Buffers: shared hit=4
+           ->  Limit  (cost=0.45..14.07 rows=100 width=20) (actual time=0.010..0.017 rows=100 loops=1)
+                 Buffers: shared hit=4
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.001 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..45607.70 rows=334665 width=20) (actual time=0.009..0.013 rows=100 loops=1)
+                       Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=4
+   InitPlan 4
+     ->  Aggregate  (cost=182.78..182.79 rows=1 width=8) (actual time=0.021..0.022 rows=1 loops=1)
+           Buffers: shared hit=5
+           ->  Limit  (cost=0.27..181.53 rows=100 width=20) (actual time=0.003..0.019 rows=100 loops=1)
+                 Buffers: shared hit=5
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=402 width=20) (actual time=0.003..0.015 rows=100 loops=1)
+                       Filter: (queue = 'thumbnails'::text)
+                       Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.067 ms
+ Execution Time: 0.050 ms
+(27 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 160);
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=316.57..316.58 rows=1 width=16) (actual time=0.091..0.092 rows=1 loops=1)
+   Buffers: shared hit=9 read=8
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=24.25..24.26 rows=1 width=8) (actual time=0.025..0.025 rows=1 loops=1)
+           Buffers: shared hit=4
+           ->  Limit  (cost=0.45..22.25 rows=160 width=20) (actual time=0.009..0.021 rows=160 loops=1)
+                 Buffers: shared hit=4
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..45607.70 rows=334665 width=20) (actual time=0.009..0.014 rows=160 loops=1)
+                       Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=4
+   InitPlan 4
+     ->  Aggregate  (cost=292.29..292.30 rows=1 width=8) (actual time=0.066..0.066 rows=1 loops=1)
+           Buffers: shared hit=5 read=8
+           ->  Limit  (cost=0.27..290.29 rows=160 width=20) (actual time=0.003..0.063 rows=128 loops=1)
+                 Buffers: shared hit=5 read=8
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=402 width=20) (actual time=0.003..0.058 rows=128 loops=1)
+                       Filter: (queue = 'thumbnails'::text)
+                       Rows Removed by Filter: 400
+                       Buffers: shared hit=5 read=8
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.064 ms
+ Execution Time: 0.098 ms
+(28 rows)
+
+SET plan_cache_mode = force_generic_plan;
+SET
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 100);
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=4022.54..4022.55 rows=1 width=16) (actual time=0.041..0.041 rows=1 loops=1)
+   Buffers: shared hit=9
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=3949.48..3949.49 rows=1 width=8) (actual time=0.020..0.020 rows=1 loops=1)
+           Buffers: shared hit=4
+           ->  Limit  (cost=0.45..3740.28 rows=16736 width=20) (actual time=0.009..0.017 rows=100 loops=1)
+                 Buffers: shared hit=4
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..37397.63 rows=167355 width=20) (actual time=0.009..0.013 rows=100 loops=1)
+                       Index Cond: ((queue = $1) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=4
+   InitPlan 4
+     ->  Aggregate  (cost=73.03..73.04 rows=1 width=8) (actual time=0.021..0.021 rows=1 loops=1)
+           Buffers: shared hit=5
+           ->  Limit  (cost=0.27..72.78 rows=20 width=20) (actual time=0.003..0.019 rows=100 loops=1)
+                 Buffers: shared hit=5
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=201 width=20) (actual time=0.003..0.014 rows=100 loops=1)
+                       Filter: (queue = $1)
+                       Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.064 ms
+ Execution Time: 0.048 ms
+(27 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('emails', 100);
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=4022.54..4022.55 rows=1 width=16) (actual time=0.036..0.036 rows=1 loops=1)
+   Buffers: shared hit=10
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=3949.48..3949.49 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=1)
+           Buffers: shared hit=3
+           ->  Limit  (cost=0.45..3740.28 rows=16736 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+                 Buffers: shared hit=3
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..37397.63 rows=167355 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+                       Index Cond: ((queue = $1) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=3
+   InitPlan 4
+     ->  Aggregate  (cost=73.03..73.04 rows=1 width=8) (actual time=0.029..0.029 rows=1 loops=1)
+           Buffers: shared hit=7
+           ->  Limit  (cost=0.27..72.78 rows=20 width=20) (actual time=0.010..0.026 rows=100 loops=1)
+                 Buffers: shared hit=7
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=201 width=20) (actual time=0.010..0.022 rows=100 loops=1)
+                       Filter: (queue = $1)
+                       Rows Removed by Filter: 128
+                       Buffers: shared hit=7
+ Planning Time: 0.003 ms
+ Execution Time: 0.042 ms
+(26 rows)
+
+SET plan_cache_mode = force_custom_plan;
+SET
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 9223372036854775807);
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=50525.02..50525.03 rows=1 width=16) (actual time=155.486..155.487 rows=1 loops=1)
+   Buffers: shared hit=17 read=6024 written=5950
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=49791.03..49791.04 rows=1 width=8) (actual time=155.424..155.425 rows=1 loops=1)
+           Buffers: shared hit=4 read=6024 written=5950
+           ->  Limit  (cost=0.45..45607.72 rows=334665 width=20) (actual time=0.010..131.811 rows=1000000 loops=1)
+                 Buffers: shared hit=4 read=6024 written=5950
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..45607.70 rows=334665 width=20) (actual time=0.010..94.260 rows=1000000 loops=1)
+                       Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=4 read=6024 written=5950
+   InitPlan 4
+     ->  Aggregate  (cost=733.96..733.97 rows=1 width=8) (actual time=0.060..0.060 rows=1 loops=1)
+           Buffers: shared hit=13
+           ->  Limit  (cost=0.27..728.93 rows=402 width=20) (actual time=0.007..0.055 rows=128 loops=1)
+                 Buffers: shared hit=13
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=402 width=20) (actual time=0.007..0.050 rows=128 loops=1)
+                       Filter: (queue = 'thumbnails'::text)
+                       Rows Removed by Filter: 400
+                       Buffers: shared hit=13
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.079 ms
+ Execution Time: 155.496 ms
+(28 rows)
+
+SET plan_cache_mode = force_generic_plan;
+SET
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 9223372036854775807);
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=4022.54..4022.55 rows=1 width=16) (actual time=110.733..110.734 rows=1 loops=1)
+   Buffers: shared hit=6041
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=3949.48..3949.49 rows=1 width=8) (actual time=110.671..110.672 rows=1 loops=1)
+           Buffers: shared hit=6028
+           ->  Limit  (cost=0.45..3740.28 rows=16736 width=20) (actual time=0.012..87.221 rows=1000000 loops=1)
+                 Buffers: shared hit=6028
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..37397.63 rows=167355 width=20) (actual time=0.012..49.787 rows=1000000 loops=1)
+                       Index Cond: ((queue = $1) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 0
+                       Buffers: shared hit=6028
+   InitPlan 4
+     ->  Aggregate  (cost=73.03..73.04 rows=1 width=8) (actual time=0.059..0.060 rows=1 loops=1)
+           Buffers: shared hit=13
+           ->  Limit  (cost=0.27..72.78 rows=20 width=20) (actual time=0.007..0.055 rows=128 loops=1)
+                 Buffers: shared hit=13
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=201 width=20) (actual time=0.007..0.050 rows=128 loops=1)
+                       Filter: (queue = $1)
+                       Rows Removed by Filter: 400
+                       Buffers: shared hit=13
+ Planning Time: 0.006 ms
+ Execution Time: 110.747 ms
+(26 rows)
+
+SET plan_cache_mode = force_custom_plan;
+SET
+EXECUTE stats('thumbnails');
+ tenant | count  | count | count | count  |              min              |             now              
+--------+--------+-------+-------+--------+-------------------------------+------------------------------
+ t0     | 250000 |  2500 |    32 | 250000 | 2026-12-17 09:28:03.417153-08 | 2026-12-17 10:29:24.81216-08
+ t3     | 250000 |  2500 |    32 |      0 | 2026-12-17 09:28:03.416153-08 | 2026-12-17 10:29:24.81216-08
+ t2     | 250000 |  2500 |    32 |      0 | 2026-12-17 09:28:03.415153-08 | 2026-12-17 10:29:24.81216-08
+ t1     | 250000 |  2500 |    32 |      0 | 2026-12-17 09:28:03.414153-08 | 2026-12-17 10:29:24.81216-08
+(4 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE stats('thumbnails');
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=169815.70..169817.70 rows=200 width=51) (actual time=537.029..537.032 rows=4 loops=1)
+   Group Key: j.tenant, clock.now
+   Batches: 1  Memory Usage: 40kB
+   Buffers: shared hit=28912 read=20317 written=2507
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1 loops=1)
+   ->  Nested Loop  (cost=0.00..122880.99 rows=1251592 width=26) (actual time=0.029..314.315 rows=1260128 loops=1)
+         Buffers: shared hit=28912 read=20317 written=2507
+         ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.003 rows=1 loops=1)
+         ->  Append  (cost=0.00..110365.05 rows=1251592 width=18) (actual time=0.026..261.068 rows=1260128 loops=1)
+               Buffers: shared hit=28912 read=20317 written=2507
+               ->  Seq Scan on jobs j  (cost=0.00..61472.02 rows=1003994 width=18) (actual time=0.026..166.903 rows=1010000 loops=1)
+                     Filter: ((queue = 'thumbnails'::text) AND (state = 'ready'::text))
+                     Rows Removed by Filter: 1000528
+                     Buffers: shared hit=15210 read=16104 written=32
+               ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=402 width=18) (actual time=0.010..0.069 rows=128 loops=1)
+                     Filter: (queue = 'thumbnails'::text)
+                     Rows Removed by Filter: 400
+                     Buffers: shared hit=8 read=5
+               ->  Bitmap Heap Scan on jobs j_2  (cost=6884.19..41906.13 rows=247196 width=18) (actual time=10.522..47.486 rows=250000 loops=1)
+                     Recheck Cond: ((queue = 'thumbnails'::text) AND (state = 'dead'::text))
+                     Heap Blocks: exact=16668
+                     Buffers: shared hit=13694 read=4208 written=2475
+                     ->  Bitmap Index Scan on jobs_dead  (cost=0.00..6822.39 rows=247196 width=0) (actual time=9.123..9.123 rows=250000 loops=1)
+                           Index Cond: (queue = 'thumbnails'::text)
+                           Buffers: shared hit=116 read=1118 written=805
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.189 ms
+ Execution Time: 537.056 ms
+(30 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE stats('thumbnails');
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=169815.70..169817.70 rows=200 width=51) (actual time=545.583..545.585 rows=4 loops=1)
+   Group Key: j.tenant, clock.now
+   Batches: 1  Memory Usage: 40kB
+   Buffers: shared hit=20247 read=28982
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1 loops=1)
+   ->  Nested Loop  (cost=0.00..122880.99 rows=1251592 width=26) (actual time=0.012..320.900 rows=1260128 loops=1)
+         Buffers: shared hit=20247 read=28982
+         ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=1)
+         ->  Append  (cost=0.00..110365.05 rows=1251592 width=18) (actual time=0.009..267.548 rows=1260128 loops=1)
+               Buffers: shared hit=20247 read=28982
+               ->  Seq Scan on jobs j  (cost=0.00..61472.02 rows=1003994 width=18) (actual time=0.009..168.831 rows=1010000 loops=1)
+                     Filter: ((queue = 'thumbnails'::text) AND (state = 'ready'::text))
+                     Rows Removed by Filter: 1000528
+                     Buffers: shared hit=15898 read=15416
+               ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=402 width=18) (actual time=0.011..0.112 rows=128 loops=1)
+                     Filter: (queue = 'thumbnails'::text)
+                     Rows Removed by Filter: 400
+                     Buffers: shared hit=8 read=5
+               ->  Bitmap Heap Scan on jobs j_2  (cost=6884.19..41906.13 rows=247196 width=18) (actual time=8.589..51.877 rows=250000 loops=1)
+                     Recheck Cond: ((queue = 'thumbnails'::text) AND (state = 'dead'::text))
+                     Heap Blocks: exact=16668
+                     Buffers: shared hit=4341 read=13561
+                     ->  Bitmap Index Scan on jobs_dead  (cost=0.00..6822.39 rows=247196 width=0) (actual time=7.193..7.193 rows=250000 loops=1)
+                           Index Cond: (queue = 'thumbnails'::text)
+                           Buffers: shared read=1234
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.188 ms
+ Execution Time: 545.613 ms
+(30 rows)
+
+SET plan_cache_mode = force_generic_plan;
+SET
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE stats('thumbnails');
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=125186.63..125188.63 rows=200 width=51) (actual time=500.542..500.544 rows=4 loops=1)
+   Group Key: j.tenant, clock.now
+   Batches: 1  Memory Usage: 40kB
+   Buffers: shared hit=2 read=38638
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+   ->  Nested Loop  (cost=16143.42..101716.16 rows=625879 width=26) (actual time=30.125..276.465 rows=1260128 loops=1)
+         Buffers: shared hit=2 read=38638
+         ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=1)
+         ->  Append  (cost=16143.42..95457.35 rows=625879 width=18) (actual time=30.122..223.068 rows=1260128 loops=1)
+               Buffers: shared hit=2 read=38638
+               ->  Bitmap Heap Scan on jobs j  (cost=16143.42..54988.38 rows=502064 width=18) (actual time=30.122..119.734 rows=1010000 loops=1)
+                     Recheck Cond: ((queue = $1) AND (state = 'ready'::text))
+                     Heap Blocks: exact=14638
+                     Buffers: shared read=20725
+                     ->  Bitmap Index Scan on jobs_ready_fifo  (cost=0.00..16017.90 rows=502064 width=0) (actual time=28.890..28.890 rows=1010000 loops=1)
+                           Index Cond: (queue = $1)
+                           Buffers: shared read=6087
+               ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..728.93 rows=201 width=18) (actual time=0.019..0.076 rows=128 loops=1)
+                     Filter: (queue = $1)
+                     Rows Removed by Filter: 400
+                     Buffers: shared hit=1 read=12
+               ->  Bitmap Heap Scan on jobs j_2  (cost=3442.43..36610.64 rows=123614 width=18) (actual time=8.576..56.520 rows=250000 loops=1)
+                     Recheck Cond: ((queue = $1) AND (state = 'dead'::text))
+                     Heap Blocks: exact=16668
+                     Buffers: shared hit=1 read=17901
+                     ->  Bitmap Index Scan on jobs_dead  (cost=0.00..3411.53 rows=123614 width=0) (actual time=7.186..7.187 rows=250000 loops=1)
+                           Index Cond: (queue = $1)
+                           Buffers: shared read=1234
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.170 ms
+ Execution Time: 500.569 ms
+(33 rows)
+
+RESET plan_cache_mode;
+RESET
+TRUNCATE jobqueue.jobs;
+TRUNCATE TABLE
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, created_at, finished_at)
+SELECT 'q', 't', 'succeeded', ''::bytea, now(), 1, 25, now(), now() FROM generate_series(1, 100000) g;
+INSERT 0 100000
+INSERT INTO jobqueue.jobs (queue, tenant, state, payload, run_at, attempts, max_attempts, created_at)
+SELECT 'q', 't', 'ready', ''::bytea, now() - interval '1 hour' + g * interval '1 millisecond', 0, 25, now()
+FROM generate_series(1, 900000) g;
+INSERT 0 900000
+ANALYZE jobqueue.jobs;
+ANALYZE
+PREPARE unordered(text, int8) AS
+WITH clock AS MATERIALIZED (SELECT jobqueue.now() AS now)
+SELECT
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'ready' AND j.run_at <= (SELECT now FROM clock)
+        LIMIT $2::int8) due),
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'leased'
+        LIMIT $2::int8) leased);
+PREPARE
+SET plan_cache_mode = force_custom_plan;
+SET
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE unordered('q', 100);
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=19.78..19.79 rows=1 width=16) (actual time=27.335..27.342 rows=1 loops=1)
+   Buffers: shared hit=1453
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=11.59..11.60 rows=1 width=8) (actual time=27.306..27.308 rows=1 loops=1)
+           Buffers: shared hit=1452
+           ->  Limit  (cost=0.02..10.34 rows=100 width=4) (actual time=27.250..27.287 rows=100 loops=1)
+                 Buffers: shared hit=1452
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.011..0.012 rows=1 loops=1)
+                 ->  Seq Scan on jobs j  (cost=0.00..30950.00 rows=299878 width=4) (actual time=27.248..27.273 rows=100 loops=1)
+                       Filter: ((run_at <= (InitPlan 2).col1) AND (queue = 'q'::text) AND (state = 'ready'::text))
+                       Rows Removed by Filter: 100000
+                       Buffers: shared hit=1452
+   InitPlan 4
+     ->  Aggregate  (cost=8.15..8.16 rows=1 width=8) (actual time=0.021..0.021 rows=1 loops=1)
+           Buffers: shared hit=1
+           ->  Limit  (cost=0.12..8.14 rows=1 width=4) (actual time=0.016..0.017 rows=0 loops=1)
+                 Buffers: shared hit=1
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..8.14 rows=1 width=4) (actual time=0.014..0.015 rows=0 loops=1)
+                       Filter: (queue = 'q'::text)
+                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=60
+ Planning Time: 1.814 ms
+ Execution Time: 27.438 ms
+(27 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('q', 100);
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=21.54..21.55 rows=1 width=16) (actual time=0.252..0.254 rows=1 loops=1)
+   Buffers: shared hit=5 read=2
+   CTE clock
+     ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1)
+   InitPlan 3
+     ->  Aggregate  (cost=13.36..13.37 rows=1 width=8) (actual time=0.242..0.243 rows=1 loops=1)
+           Buffers: shared hit=4 read=2
+           ->  Limit  (cost=0.45..12.11 rows=100 width=20) (actual time=0.185..0.224 rows=100 loops=1)
+                 Buffers: shared hit=4 read=2
+                 InitPlan 2
+                   ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1 loops=1)
+                 ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..34970.42 rows=299878 width=20) (actual time=0.184..0.212 rows=100 loops=1)
+                       Index Cond: ((queue = 'q'::text) AND (run_at <= (InitPlan 2).col1))
+                       Heap Fetches: 100
+                       Buffers: shared hit=4 read=2
+   InitPlan 4
+     ->  Aggregate  (cost=8.15..8.16 rows=1 width=8) (actual time=0.007..0.008 rows=1 loops=1)
+           Buffers: shared hit=1
+           ->  Limit  (cost=0.12..8.14 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+                 Buffers: shared hit=1
+                 ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..8.14 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+                       Filter: (queue = 'q'::text)
+                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.492 ms
+ Execution Time: 0.292 ms
+(27 rows)
+
+RESET plan_cache_mode;
+RESET

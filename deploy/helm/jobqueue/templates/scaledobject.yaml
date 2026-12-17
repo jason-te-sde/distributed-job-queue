@@ -38,4 +38,9 @@ spec:
         # Must match queueName in examples/thumbnail/main.go: the worker drains this queue only.
         queue: "thumbnails"
         targetBacklog: {{ .Values.example.keda.targetBacklog | quote }}
+        # The same value as spec.maxReplicaCount, which KEDA does not send the
+        # scaler. The broker counts the backlog up to twice maxReplicaCount
+        # times targetBacklog, a backlog that asks for every replica whatever
+        # the HPA's tolerance, so the count costs the same at any backlog.
+        maxReplicaCount: {{ .Values.example.keda.maxReplicas | quote }}
 {{- end }}

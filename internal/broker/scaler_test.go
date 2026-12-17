@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"net"
 	"strings"
 	"sync"
@@ -212,6 +213,23 @@ func (e *scalerEnv) wantBacklog(queue string, want int64) {
 		e.t.Errorf("GetMetrics = {%q %d %v}, want {%q %d %d}",
 			v.GetMetricName(), v.GetMetricValue(), v.GetMetricValueFloat(), "jobqueue-"+queue+"-backlog", want, want)
 	}
+}
+
+// metric asks for the metric of the ScaledObject and returns its value.
+func (e *scalerEnv) metric(ref *externalscaler.ScaledObjectRef) int64 {
+	e.t.Helper()
+	resp, err := e.client.GetMetrics(e.t.Context(), &externalscaler.GetMetricsRequest{ScaledObjectRef: ref})
+	if err != nil {
+		e.t.Fatalf("GetMetrics(%v) = %v", ref.GetScalerMetadata(), err)
+	}
+	values := resp.GetMetricValues()
+	if len(values) != 1 {
+		e.t.Fatalf("GetMetrics returned %d values, want 1: %v", len(values), values)
+	}
+	if v := values[0]; v.GetMetricValueFloat() != float64(v.GetMetricValue()) {
+		e.t.Errorf("GetMetrics = %d as an integer and %v as a float", v.GetMetricValue(), v.GetMetricValueFloat())
+	}
+	return values[0].GetMetricValue()
 }
 
 // rpcs lists the calls that take a ScaledObjectRef, each as a function that
@@ -449,6 +467,11 @@ func TestScalerRejectsBadTarget(t *testing.T) {
 		"activation -1":      scaledRef("queue", "q", "activationBacklog", "-1"),
 		"activation x":       scaledRef("queue", "q", "activationBacklog", "x"),
 		"activation empty":   scaledRef("queue", "q", "activationBacklog", ""),
+		"max replicas 0":     scaledRef("queue", "q", "maxReplicaCount", "0"),
+		"max replicas -1":    scaledRef("queue", "q", "maxReplicaCount", "-1"),
+		"max replicas x":     scaledRef("queue", "q", "maxReplicaCount", "x"),
+		"max replicas empty": scaledRef("queue", "q", "maxReplicaCount", ""),
+		"max replicas 2^63":  scaledRef("queue", "q", "maxReplicaCount", "9223372036854775808"),
 	}
 	for rpc, call := range env.rpcs() {
 		for name, ref := range bad {
@@ -463,16 +486,210 @@ func TestScalerRejectsBadTarget(t *testing.T) {
 		t.Errorf("%d calls reached the store, want 0", n)
 	}
 
-	// The edges that are valid: a target of 1, and an activation of 0.
+	// The edges that are valid: a target of 1, an activation of 0 and a
+	// maxReplicaCount of 1.
 	for name, ref := range map[string]*externalscaler.ScaledObjectRef{
-		"target 1":     scaledRef("queue", "q", "targetBacklog", "1"),
-		"activation 0": scaledRef("queue", "q", "activationBacklog", "0"),
+		"target 1":       scaledRef("queue", "q", "targetBacklog", "1"),
+		"activation 0":   scaledRef("queue", "q", "activationBacklog", "0"),
+		"max replicas 1": scaledRef("queue", "q", "maxReplicaCount", "1"),
 	} {
 		for rpc, call := range env.rpcs() {
 			if err := call(ref); err != nil {
 				t.Errorf("%s with %s = %v, want success", rpc, name, err)
 			}
 		}
+	}
+}
+
+// lastLimit records the limit of the latest Backlog call.
+type lastLimit struct {
+	store.Store
+	limit *atomic.Int64
+}
+
+func (l lastLimit) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
+	l.limit.Store(int64(limit))
+	return l.Store.Backlog(ctx, queue, limit)
+}
+
+func TestScalerCountsUpToTwiceMaxReplicasTimesTarget(t *testing.T) {
+	var limit atomic.Int64
+	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
+	env.add("q", "t", 50)
+	env.lease("q", "t", 5) // 45 ready and 5 leased
+
+	// With 2 replicas at most and 10 jobs each, a backlog of 40 asks KEDA for
+	// every replica there is, whatever the replicas and the HPA's tolerance
+	// (see countLimit), so the store counts no further, and the metric stops
+	// there too: a larger one would ask for no more.
+	capped := scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "2")
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the metric with maxReplicaCount 2 and targetBacklog 10 = %d, want 40", got)
+	}
+	if got := limit.Load(); got != 40 {
+		t.Errorf("the store was asked to count up to %d, want 40", got)
+	}
+	if !env.isActive(capped) {
+		t.Error("IsActive with a backlog over the cap = false, want true")
+	}
+
+	// Below the cap the metric is the backlog.
+	if got := env.metric(scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "8")); got != 50 {
+		t.Errorf("the metric with a cap of 160 = %d, want the backlog of 50", got)
+	}
+
+	// Without maxReplicaCount the count has no limit.
+	if got := env.metric(scaledRef("queue", "q", "targetBacklog", "10")); got != 50 {
+		t.Errorf("the metric without maxReplicaCount = %d, want 50", got)
+	}
+	if got := limit.Load(); got != math.MaxInt {
+		t.Errorf("without maxReplicaCount the store was asked to count up to %d, want no limit (%d)", got, math.MaxInt)
+	}
+
+	// A cap of two still sees a lease, which keeps the scaler active.
+	env.add("held", "t", 1)
+	env.lease("held", "t", 1)
+	tiny := scaledRef("queue", "held", "targetBacklog", "1", "maxReplicaCount", "1")
+	if !env.isActive(tiny) || env.metric(tiny) != 1 {
+		t.Error("with only a leased job and a cap of 2, the scaler is not active with a metric of 1")
+	}
+}
+
+func TestScalerCountsPastActivationBacklog(t *testing.T) {
+	// A cap of 20 at or below activationBacklog would keep the scaler inactive
+	// whatever the backlog, so the count goes one past activationBacklog.
+	var limit atomic.Int64
+	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
+	ref := scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "1", "activationBacklog", "30")
+	env.add("q", "t", 30)
+	if env.isActive(ref) {
+		t.Error("IsActive with a backlog equal to activationBacklog = true, want false")
+	}
+	env.add("q", "t", 1)
+	if !env.isActive(ref) {
+		t.Error("IsActive with a backlog one over activationBacklog and over the cap = false, want true")
+	}
+	if got := limit.Load(); got != 31 {
+		t.Errorf("the store was asked to count up to %d, want 31", got)
+	}
+}
+
+func TestScalerCapThatDoesNotFitIsNoCap(t *testing.T) {
+	var limit atomic.Int64
+	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
+	env.add("q", "t", 3)
+	for name, ref := range map[string]*externalscaler.ScaledObjectRef{
+		"maxReplicaCount times targetBacklog":       scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "9223372036854775807"),
+		"twice maxReplicaCount times targetBacklog": scaledRef("queue", "q", "targetBacklog", "1", "maxReplicaCount", "4611686018427387904"),
+		"activationBacklog plus one":                scaledRef("queue", "q", "maxReplicaCount", "1", "activationBacklog", "9223372036854775807"),
+	} {
+		limit.Store(0)
+		if _, err := env.client.IsActive(t.Context(), ref); err != nil {
+			t.Errorf("%s past the largest integer: IsActive = %v, want an answer", name, err)
+		}
+		if got := limit.Load(); got != math.MaxInt {
+			t.Errorf("%s past the largest integer: the store was asked to count up to %d, want no limit", name, got)
+		}
+	}
+}
+
+// hpaWants is what the HPA that KEDA makes for a ScaledObject wants, given the
+// value of the metric and the replicas there are, before it keeps the result
+// within 1 and maxReplicaCount. It follows Kubernetes' replica calculator for
+// an external metric. For the type AverageValue, KEDA's default, the replicas
+// stay if the metric over what they carry at the target is within the
+// tolerance of 1, and are otherwise the metric over the target, rounded up.
+// For the type Value, the replicas stay if the metric over the target is
+// within the tolerance, and are otherwise that ratio times the replicas,
+// rounded up.
+func hpaWants(valueType bool, metric, target, replicas int64, tolerance float64) int64 {
+	ratio := float64(metric) / (float64(target) * float64(replicas))
+	if valueType {
+		ratio = float64(metric) / float64(target)
+	}
+	if ratio >= 1-tolerance && ratio <= 1+tolerance {
+		return replicas
+	}
+	if valueType {
+		return int64(math.Ceil(ratio * float64(replicas)))
+	}
+	return int64(math.Ceil(float64(metric) / float64(target)))
+}
+
+func TestScalerCapDoesNotChangeTheHPADecision(t *testing.T) {
+	// The metric is the backlog up to the limit (see backlog). For every
+	// replica count the HPA may be at, it must want what it wants for the whole
+	// backlog, or, where the two differ, at least maxReplicaCount for both:
+	// the HPA then keeps both at maxReplicaCount, and its stabilization and
+	// rate limits, which compare these wants, decide the same for both. The
+	// scaler must be active for the one exactly when it is for the other.
+	for _, maxReplicas := range []int64{1, 2, 5, 8, 10, 11, 21, 40, 100} {
+		for _, target := range []int64{1, 7, 10} {
+			for _, activation := range []int64{0, 5, 1000} {
+				limit := int64(countLimit(maxReplicas, target, activation))
+				all := maxReplicas * target
+				for _, backlog := range []int64{0, 1, target, all - 1, all, all + 1, 2*all - 1, 2 * all, 2*all + 1,
+					activation, activation + 1, 10 * all, 1_000_000} {
+					capped := min(backlog, limit)
+					if (capped > activation) != (backlog > activation) {
+						t.Fatalf("maxReplicaCount %d, targetBacklog %d, activationBacklog %d: a backlog of %d counted up to %d is %d, and activates the scaler %v, the whole backlog %v",
+							maxReplicas, target, activation, backlog, limit, capped, capped > activation, backlog > activation)
+					}
+					for replicas := int64(1); replicas <= maxReplicas; replicas++ {
+						for _, tolerance := range []float64{0, 0.1, 0.5, 0.9} {
+							for _, valueType := range []bool{false, true} {
+								got := hpaWants(valueType, capped, target, replicas, tolerance)
+								want := hpaWants(valueType, backlog, target, replicas, tolerance)
+								if got != want && min(got, want) < maxReplicas {
+									t.Fatalf("maxReplicaCount %d, targetBacklog %d, activationBacklog %d, %d replicas, tolerance %v, metric type Value %v: a backlog of %d counted up to %d makes the HPA want %d replicas, the whole backlog %d",
+										maxReplicas, target, activation, replicas, tolerance, valueType, backlog, limit, got, want)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// statsRefused is a store whose Stats fails.
+type statsRefused struct{ store.Store }
+
+func (statsRefused) Stats(context.Context, string) ([]store.TenantStats, error) {
+	return nil, errors.New("the scaler called Stats")
+}
+
+func TestScalerDoesNotReadStats(t *testing.T) {
+	// Stats aggregates every ready, leased and dead job of the queue, which at a
+	// large backlog is too much to run every second.
+	env := newScalerEnv(t, func(s store.Store) store.Store { return statsRefused{Store: s} })
+	env.add("q", "t", 2)
+	for rpc, call := range env.rpcs() {
+		if err := call(scaledRef("queue", "q")); err != nil {
+			t.Errorf("%s = %v, want an answer that does not need Stats", rpc, err)
+		}
+	}
+}
+
+func TestScalerCachesEachCapApart(t *testing.T) {
+	// Two ScaledObjects may watch one queue with different caps. Each gets a
+	// count of its own, and each count is shared like any other.
+	env := startScalerEnv(t, scalerOpts{cacheTTL: time.Hour})
+	env.add("q", "t", 50)
+	capped := scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "2")
+	uncapped := scaledRef("queue", "q", "targetBacklog", "10")
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the capped metric = %d, want 40", got)
+	}
+	if got := env.metric(uncapped); got != 50 {
+		t.Errorf("the metric without a cap, after a capped one = %d, want 50", got)
+	}
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the capped metric again = %d, want 40", got)
+	}
+	if n := env.calls.Load(); n != 2 {
+		t.Errorf("two caps asked three times made %d store calls, want 2", n)
 	}
 }
 
@@ -567,22 +784,22 @@ func TestScalerDrainEndsStreams(t *testing.T) {
 	env.wantBacklog("q", 0)
 }
 
-// failingStats is a store whose Stats fails while fail is set.
-type failingStats struct {
+// failingBacklog is a store whose Backlog fails while fail is set.
+type failingBacklog struct {
 	store.Store
 	fail *atomic.Bool
 }
 
-func (f failingStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+func (f failingBacklog) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
 	if f.fail.Load() {
-		return nil, store.ErrUnavailable
+		return store.BacklogCount{}, store.ErrUnavailable
 	}
-	return f.Store.Stats(ctx, queue)
+	return f.Store.Backlog(ctx, queue, limit)
 }
 
 func TestScalerReportsStoreFailures(t *testing.T) {
 	var fail atomic.Bool
-	env := newScalerEnv(t, func(s store.Store) store.Store { return failingStats{Store: s, fail: &fail} })
+	env := newScalerEnv(t, func(s store.Store) store.Store { return failingBacklog{Store: s, fail: &fail} })
 	s := env.openStream(scaledRef("queue", "q"))
 	s.next(t, 5*time.Second, "the current state")
 
@@ -709,16 +926,16 @@ func TestScalerGetMetricsIgnoresTheRequestedMetricName(t *testing.T) {
 	}
 }
 
-// brokenStats is a store whose Stats fails with an error that is not one of
+// brokenBacklog is a store whose Backlog fails with an error that is not one of
 // the store's own, which the Scaler can only report as an internal error.
-type brokenStats struct{ store.Store }
+type brokenBacklog struct{ store.Store }
 
-func (brokenStats) Stats(context.Context, string) ([]store.TenantStats, error) {
-	return nil, errors.New("the disk is on fire")
+func (brokenBacklog) Backlog(context.Context, string, int) (store.BacklogCount, error) {
+	return store.BacklogCount{}, errors.New("the disk is on fire")
 }
 
 func TestScalerLogsInternalStoreErrors(t *testing.T) {
-	env := newScalerEnv(t, func(s store.Store) store.Store { return brokenStats{Store: s} })
+	env := newScalerEnv(t, func(s store.Store) store.Store { return brokenBacklog{Store: s} })
 	_, err := env.client.IsActive(t.Context(), scaledRef("queue", "q"))
 	if status.Code(err) != codes.Internal {
 		t.Fatalf("IsActive = %v, want Internal", err)
@@ -733,7 +950,7 @@ func TestScalerLogsInternalStoreErrors(t *testing.T) {
 	// A Scaler that nobody gave a logger reports the same error and does not
 	// panic on the way.
 	mem := memstore.New(memstore.Options{Clock: (&fakeClock{now: t0}).Now})
-	bare := NewScaler(brokenStats{Store: mem}, 0)
+	bare := NewScaler(brokenBacklog{Store: mem}, 0)
 	_, err = bare.IsActive(t.Context(), scaledRef("queue", "q"))
 	if status.Code(err) != codes.Internal {
 		t.Errorf("IsActive on a Scaler without a logger = %v, want Internal", err)
@@ -769,15 +986,15 @@ func TestScalerSharesTheBacklogBetweenStreamsAndCalls(t *testing.T) {
 	}
 }
 
-// gatedStats holds every Stats until its gate is closed.
-type gatedStats struct {
+// gatedBacklog holds every Backlog call until its gate is closed.
+type gatedBacklog struct {
 	store.Store
 	gate     chan struct{}
 	entered  chan struct{}
-	canceled chan struct{} // a value for each Stats that gave up because its context ended; may be nil
+	canceled chan struct{} // a value for each Backlog call that gave up because its context ended; may be nil
 }
 
-func (g gatedStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+func (g gatedBacklog) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
 	select {
 	case g.entered <- struct{}{}:
 	default:
@@ -789,16 +1006,16 @@ func (g gatedStats) Stats(ctx context.Context, queue string) ([]store.TenantStat
 		case g.canceled <- struct{}{}:
 		default:
 		}
-		return nil, ctx.Err()
+		return store.BacklogCount{}, ctx.Err()
 	}
-	return g.Store.Stats(ctx, queue)
+	return g.Store.Backlog(ctx, queue, limit)
 }
 
 func TestScalerCallsThatFindTheBacklogStaleShareOneRead(t *testing.T) {
 	gate := make(chan struct{})
 	entered := make(chan struct{}, 8)
 	env := startScalerEnv(t, scalerOpts{cacheTTL: time.Hour, wrap: func(s store.Store) store.Store {
-		return gatedStats{Store: s, gate: gate, entered: entered}
+		return gatedBacklog{Store: s, gate: gate, entered: entered}
 	}})
 	env.add("q", "t", 1)
 
@@ -884,7 +1101,7 @@ func TestScalerDoesNotCacheStoreErrors(t *testing.T) {
 	// empty, even with a cache that outlasts the test.
 	var fail atomic.Bool
 	env := startScalerEnv(t, scalerOpts{cacheTTL: time.Hour, wrap: func(s store.Store) store.Store {
-		return failingStats{Store: s, fail: &fail}
+		return failingBacklog{Store: s, fail: &fail}
 	}})
 	env.add("q", "t", 1)
 	ref := scaledRef("queue", "q")
@@ -899,23 +1116,23 @@ func TestScalerDoesNotCacheStoreErrors(t *testing.T) {
 	}
 }
 
-// statsGate holds the Stats of a scalerEnv's store until it is opened.
-type statsGate struct {
+// backlogGate holds the Backlog calls of a scalerEnv's store until it is opened.
+type backlogGate struct {
 	gate     chan struct{}
-	entered  chan struct{} // a value for each Stats that got as far as the gate
-	canceled chan struct{} // a value for each Stats that gave up because its context ended
+	entered  chan struct{} // a value for each Backlog call that got as far as the gate
+	canceled chan struct{} // a value for each Backlog call that gave up because its context ended
 	once     sync.Once
 }
 
-func (g *statsGate) open() { g.once.Do(func() { close(g.gate) }) }
+func (g *backlogGate) open() { g.once.Do(func() { close(g.gate) }) }
 
-// newGatedScalerEnv is a scalerEnv whose store holds every Stats until the
+// newGatedScalerEnv is a scalerEnv whose store holds every Backlog call until the
 // returned gate is opened, which the test's end does at the latest.
-func newGatedScalerEnv(t *testing.T, o scalerOpts) (*scalerEnv, *statsGate) {
+func newGatedScalerEnv(t *testing.T, o scalerOpts) (*scalerEnv, *backlogGate) {
 	t.Helper()
-	g := &statsGate{gate: make(chan struct{}), entered: make(chan struct{}, 16), canceled: make(chan struct{}, 16)}
+	g := &backlogGate{gate: make(chan struct{}), entered: make(chan struct{}, 16), canceled: make(chan struct{}, 16)}
 	o.wrap = func(s store.Store) store.Store {
-		return gatedStats{Store: s, gate: g.gate, entered: g.entered, canceled: g.canceled}
+		return gatedBacklog{Store: s, gate: g.gate, entered: g.entered, canceled: g.canceled}
 	}
 	env := startScalerEnv(t, o)
 	t.Cleanup(g.open)
@@ -1026,7 +1243,7 @@ func TestScalerCancelledReadIsARefusalNotAStoreFailure(t *testing.T) {
 	env, _ := newGatedScalerEnv(t, scalerOpts{cacheTTL: time.Hour})
 	env.scaler.Drain()
 	flight := &backlogFlight{done: make(chan struct{})}
-	env.scaler.fill("q", &backlogEntry{flight: flight}, flight)
+	env.scaler.fill(backlogKey{queue: "q", limit: math.MaxInt}, &backlogEntry{flight: flight}, flight)
 	<-flight.done
 	if !errors.Is(flight.err, errScalerDraining) {
 		t.Errorf("a read that Drain cancelled ended with %v, want %v", flight.err, errScalerDraining)
@@ -1175,16 +1392,16 @@ func TestScalerKeepsTheEntriesThatAreBeingRead(t *testing.T) {
 	}
 }
 
-// heldStats lets every Stats through until hold is set, and from then on
+// heldBacklog lets every Backlog call through until hold is set, and from then on
 // holds each one until release is closed or its context ends.
-type heldStats struct {
+type heldBacklog struct {
 	store.Store
 	hold    *atomic.Bool
 	release chan struct{}
-	entered chan struct{} // a value for each Stats that was held
+	entered chan struct{} // a value for each Backlog call that was held
 }
 
-func (h heldStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+func (h heldBacklog) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
 	if h.hold.Load() {
 		select {
 		case h.entered <- struct{}{}:
@@ -1193,13 +1410,13 @@ func (h heldStats) Stats(ctx context.Context, queue string) ([]store.TenantStats
 		select {
 		case <-h.release:
 		case <-ctx.Done():
-			return nil, ctx.Err()
+			return store.BacklogCount{}, ctx.Err()
 		}
 	}
-	return h.Store.Stats(ctx, queue)
+	return h.Store.Backlog(ctx, queue, limit)
 }
 
-// storeHold switches the Stats of a scalerEnv's store from answering at once
+// storeHold switches the Backlog calls of a scalerEnv's store from answering at once
 // to being held, and back.
 type storeHold struct {
 	hold    atomic.Bool
@@ -1208,10 +1425,10 @@ type storeHold struct {
 	once    sync.Once
 }
 
-// stop holds every Stats from now on.
+// stop holds every Backlog call from now on.
 func (h *storeHold) stop() { h.hold.Store(true) }
 
-// resume lets every Stats through again, those held included.
+// resume lets every Backlog call through again, those held included.
 func (h *storeHold) resume() {
 	h.hold.Store(false)
 	h.once.Do(func() { close(h.release) })
@@ -1223,7 +1440,7 @@ func newHeldScalerEnv(t *testing.T, o scalerOpts) (*scalerEnv, *storeHold) {
 	t.Helper()
 	h := &storeHold{release: make(chan struct{}), entered: make(chan struct{}, 16)}
 	o.wrap = func(s store.Store) store.Store {
-		return heldStats{Store: s, hold: &h.hold, release: h.release, entered: h.entered}
+		return heldBacklog{Store: s, hold: &h.hold, release: h.release, entered: h.entered}
 	}
 	env := startScalerEnv(t, o)
 	t.Cleanup(h.resume)
@@ -1279,7 +1496,7 @@ func TestScalerAnswersFromTheLastBacklogWhenTheStoreFails(t *testing.T) {
 	// on its way to a decision (see the Scaler's doc).
 	var fail atomic.Bool
 	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: time.Hour, wrap: func(s store.Store) store.Store {
-		return failingStats{Store: s, fail: &fail}
+		return failingBacklog{Store: s, fail: &fail}
 	}})
 	env.add("q", "t", 3)
 	ref := scaledRef("queue", "q")
@@ -1345,7 +1562,7 @@ func TestScalerDoesNotAnswerFromAnOldBacklog(t *testing.T) {
 	// more: a failed read is the error of the store again.
 	var fail atomic.Bool
 	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: 200 * time.Millisecond, wrap: func(s store.Store) store.Store {
-		return failingStats{Store: s, fail: &fail}
+		return failingBacklog{Store: s, fail: &fail}
 	}})
 	env.add("q", "t", 3)
 	ref := scaledRef("queue", "q")
@@ -1383,7 +1600,7 @@ func TestScalerFullCacheKeepsARecentBacklog(t *testing.T) {
 	// those that a failed read would still be answered with.
 	var fail atomic.Bool
 	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxCached: 2, maxStale: time.Second, wrap: func(s store.Store) store.Store {
-		return failingStats{Store: s, fail: &fail}
+		return failingBacklog{Store: s, fail: &fail}
 	}})
 	env.add("old", "t", 1)
 	env.add("q", "t", 3)
@@ -1403,7 +1620,7 @@ func TestScalerLogsAFailedRead(t *testing.T) {
 	// answered with an older backlog, because KEDA no longer sees the error.
 	var fail atomic.Bool
 	env := startScalerEnv(t, scalerOpts{cacheTTL: 50 * time.Millisecond, maxStale: time.Hour, wrap: func(s store.Store) store.Store {
-		return failingStats{Store: s, fail: &fail}
+		return failingBacklog{Store: s, fail: &fail}
 	}})
 	env.add("q", "t", 3)
 	ref := scaledRef("queue", "q")
@@ -1420,18 +1637,18 @@ func TestScalerLogsAFailedRead(t *testing.T) {
 	}
 }
 
-// stuckStats holds every Stats until release is closed, whatever its context
+// stuckBacklog holds every Backlog call until release is closed, whatever its context
 // says, as a database call that does not notice its cancellation would.
-type stuckStats struct {
+type stuckBacklog struct {
 	store.Store
 	release chan struct{}
 	entered chan struct{}
 }
 
-func (s stuckStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+func (s stuckBacklog) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
 	s.entered <- struct{}{}
 	<-s.release
-	return s.Store.Stats(ctx, queue)
+	return s.Store.Backlog(ctx, queue, limit)
 }
 
 func TestScalerDrainAnswersAWaiterFromTheLastBacklog(t *testing.T) {
@@ -1444,7 +1661,7 @@ func TestScalerDrainAnswersAWaiterFromTheLastBacklog(t *testing.T) {
 	env := startScalerEnv(t, scalerOpts{
 		cacheTTL: 50 * time.Millisecond, answerWait: time.Hour, maxStale: time.Hour,
 		wrap: func(s store.Store) store.Store {
-			return switchStats{Store: s, stuck: &stuck, alt: stuckStats{Store: s, release: release, entered: entered}}
+			return switchBacklog{Store: s, stuck: &stuck, alt: stuckBacklog{Store: s, release: release, entered: entered}}
 		},
 	})
 	env.add("q", "t", 3)
@@ -1471,17 +1688,17 @@ func TestScalerDrainAnswersAWaiterFromTheLastBacklog(t *testing.T) {
 	}
 }
 
-// switchStats sends Stats to alt while stuck is set, and to the store it
+// switchBacklog sends Backlog calls to alt while stuck is set, and to the store it
 // wraps otherwise.
-type switchStats struct {
+type switchBacklog struct {
 	store.Store
 	stuck *atomic.Bool
 	alt   store.Store
 }
 
-func (s switchStats) Stats(ctx context.Context, queue string) ([]store.TenantStats, error) {
+func (s switchBacklog) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
 	if s.stuck.Load() {
-		return s.alt.Stats(ctx, queue)
+		return s.alt.Backlog(ctx, queue, limit)
 	}
-	return s.Store.Stats(ctx, queue)
+	return s.Store.Backlog(ctx, queue, limit)
 }

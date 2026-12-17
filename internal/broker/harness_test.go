@@ -189,6 +189,11 @@ func (s spyStore) Stats(ctx context.Context, queue string) ([]store.TenantStats,
 	return s.Store.Stats(ctx, queue)
 }
 
+func (s spyStore) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
+	s.n.Add(1)
+	return s.Store.Backlog(ctx, queue, limit)
+}
+
 type testServer struct {
 	t      *testing.T
 	calls  atomic.Int64 // calls that reached the store through the Server

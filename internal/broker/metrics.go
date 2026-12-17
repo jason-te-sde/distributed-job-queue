@@ -277,6 +277,11 @@ func (t timedStore) Stats(ctx context.Context, queue string) ([]store.TenantStat
 	return t.Store.Stats(ctx, queue)
 }
 
+func (t timedStore) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
+	defer t.done("backlog", time.Now())
+	return t.Store.Backlog(ctx, queue, limit)
+}
+
 func (t timedStore) Activity(ctx context.Context, queue string) (store.Activity, error) {
 	defer t.done("activity", time.Now())
 	return t.Store.Activity(ctx, queue)

@@ -275,6 +275,7 @@ func TestTimedStoreObservesEveryStoreMethod(t *testing.T) {
 		{"get", func() error { _, err := st.Get(ctx, id, ""); return err }},
 		{"list_dead", func() error { _, err := st.ListDead(ctx, "q", 0, 10); return err }},
 		{"stats", func() error { _, err := st.Stats(ctx, "q"); return err }},
+		{"backlog", func() error { _, err := st.Backlog(ctx, "q", 10); return err }},
 		{"activity", func() error { _, err := st.Activity(ctx, "q"); return err }},
 		{"cancel", func() error { _, err := st.Cancel(ctx, id, "t"); return err }},
 		{"reap", func() error { _, err := st.Reap(ctx, 10, func(int32) time.Duration { return 0 }); return err }},

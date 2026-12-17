@@ -281,3 +281,11 @@ broken_case fallback-zero-replicas-allowed-fails "example.keda.fallback.replicas
   sub templates/scaledobject.yaml 's/{{- if and $fallback.enabled (lt (int $fallback.replicas) 1) }}/{{- if false }}/'
 broken_case fallback-default-drifts-fails "the ScaledObject to keep the worker's replicas while the scaler fails" \
   sub values.yaml 's/^      failureThreshold: 3$/      failureThreshold: 10/'
+
+# (ac) The trigger gives the scaler the ScaledObject's maxReplicaCount, from
+# the same value: without it the count has no limit, and with a fixed number a
+# larger maxReplicas can be held back by it.
+broken_case max-replicas-metadata-missing-fails "the KEDA trigger to give the scaler the ScaledObject's maxReplicaCount" \
+  sub templates/scaledobject.yaml '/maxReplicaCount: {{ .Values.example.keda.maxReplicas | quote }}/d'
+broken_case max-replicas-metadata-fixed-fails "the KEDA trigger to give the scaler the ScaledObject's maxReplicaCount" \
+  sub templates/scaledobject.yaml 's/maxReplicaCount: {{ .Values.example.keda.maxReplicas | quote }}/maxReplicaCount: "5"/'
