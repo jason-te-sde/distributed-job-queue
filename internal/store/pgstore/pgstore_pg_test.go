@@ -568,6 +568,7 @@ func storeCalls(ctx context.Context, s *pgstore.Store) map[string]func() error {
 		"Get":      func() error { _, err := s.Get(ctx, 1, ""); return err },
 		"ListDead": func() error { _, err := s.ListDead(ctx, "q", 0, 1); return err },
 		"Stats":    func() error { _, err := s.Stats(ctx, "q"); return err },
+		"Backlog":  func() error { _, err := s.Backlog(ctx, "q", 10); return err },
 		"Activity": func() error { _, err := s.Activity(ctx, "q"); return err },
 		"Snapshot": func() error { _, err := s.Snapshot(ctx); return err },
 	}
@@ -724,7 +725,8 @@ func (n planNode) rowsRead() float64 {
 // twice, on a queue with nothing due and on one with due jobs to take: a hash
 // join whose build side is empty reads nothing, so only the second run shows the
 // scan. Activity gets a queue with a backlog of due jobs as well, since it looks
-// past them for the next scheduled one.
+// past them for the next scheduled one. Backlog, which the autoscaler runs about
+// once a second, gets the same queue of due jobs and must stop at its limit.
 func TestPGHotStatementsDoNotScanTheTable(t *testing.T) {
 	pool := pgtest.NewDB(t)
 	// The test clock stands still at the epoch, so now is the epoch throughout.
@@ -774,6 +776,12 @@ func TestPGHotStatementsDoNotScanTheTable(t *testing.T) {
 	}
 
 	ttl := time.Minute.Microseconds()
+	// Backlog counts the leases of a queue through jobs_leased_expiry, which has
+	// no queue column, so it reads the leases of every queue: the 5000 of q. The
+	// leases are bounded by the work in flight, not by the backlog.
+	const backlogLimit, leases = 50, 5000
+	// The most rows a statement may read, where it is not 100.
+	mostRows := map[string]float64{"Backlog of a queue with a backlog": backlogLimit + leases}
 	for name, c := range map[string]struct {
 		sql  string
 		args []any
@@ -786,6 +794,8 @@ func TestPGHotStatementsDoNotScanTheTable(t *testing.T) {
 		"Prune":                                          {pgstore.PruneSQL, []any{(24 * time.Hour).Microseconds(), (336 * time.Hour).Microseconds(), int64(100)}},
 		"Activity of a queue with scheduled jobs":        {pgstore.ActivitySQL, []any{"q"}},
 		"Activity of a queue with a backlog":             {pgstore.ActivitySQL, []any{"r"}},
+		"Backlog of a queue with a backlog":              {pgstore.BacklogSQL, []any{"s", int64(backlogLimit)}},
+		"Backlog of a queue whose jobs are not due":      {pgstore.BacklogSQL, []any{"q", int64(backlogLimit)}},
 	} {
 		// EXPLAIN ANALYZE runs the statement, so it runs in a transaction that
 		// is rolled back.
@@ -805,8 +815,12 @@ func TestPGHotStatementsDoNotScanTheTable(t *testing.T) {
 		}
 		// A few rows may be read: the tenants of Activity, the probes of a lateral
 		// join. Anything near the size of the table is a scan.
-		if n := plans[0].Plan.rowsRead(); n > 100 {
-			t.Errorf("%s read %.0f rows of a table of 100000, only a few of which it needs; plan: %s", name, n, raw)
+		most, ok := mostRows[name]
+		if !ok {
+			most = 100
+		}
+		if n := plans[0].Plan.rowsRead(); n > most {
+			t.Errorf("%s read %.0f rows of a table of 100000, and may read %.0f; plan: %s", name, n, most, raw)
 		}
 	}
 }

@@ -484,6 +484,7 @@ func TestMaintenanceCallsReadTheClockOnce(t *testing.T) {
 	})
 	call("Requeue", 1, func() error { _, err := s.Requeue(ctx, 5); return err })
 	call("Stats", 1, func() error { _, err := s.Stats(ctx, "q1"); return err })
+	call("Backlog", 1, func() error { _, err := s.Backlog(ctx, "q1", 10); return err })
 	call("Activity", 1, func() error { _, err := s.Activity(ctx, "q1"); return err })
 	call("ListDead", 0, func() error { _, err := s.ListDead(ctx, "q1", 0, 10); return err })
 	call("Get", 0, func() error { _, err := s.Get(ctx, 5, ""); return err })

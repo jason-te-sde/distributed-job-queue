@@ -716,6 +716,35 @@ func (s *Store) Stats(_ context.Context, queue string) ([]store.TenantStats, err
 	return out, nil
 }
 
+// Backlog implements store.Store. The reference store looks at every job; it is
+// the counts that it must get right, not what they cost.
+func (s *Store) Backlog(_ context.Context, queue string, limit int) (store.BacklogCount, error) {
+	if err := job.ValidateName("queue", queue); err != nil {
+		return store.BacklogCount{}, err
+	}
+	if err := validateLimit(limit); err != nil {
+		return store.BacklogCount{}, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.now()
+	var c store.BacklogCount
+	for _, j := range s.jobs {
+		if j.Queue != queue {
+			continue
+		}
+		switch {
+		case j.State == job.StateReady && !j.RunAt.After(now):
+			c.Ready++
+		case j.State == job.StateLeased:
+			c.Leased++
+		}
+	}
+	c.Ready = min(c.Ready, int64(limit))
+	c.Leased = min(c.Leased, int64(limit))
+	return c, nil
+}
+
 // Activity implements store.Store.
 func (s *Store) Activity(_ context.Context, queue string) (store.Activity, error) {
 	if err := job.ValidateName("queue", queue); err != nil {

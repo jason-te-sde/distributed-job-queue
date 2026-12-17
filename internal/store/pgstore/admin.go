@@ -98,6 +98,50 @@ func (s *Store) Stats(ctx context.Context, queue string) ([]store.TenantStats, e
 	return stats, nil
 }
 
+// backlogSQL counts the due jobs and the leased jobs of a queue, each up to a
+// limit. The autoscaler runs it about once a second on every broker, so what it
+// reads must not grow with the queue.
+//
+// Each count reads a partial index and stops at the limit: the due jobs from the
+// left of jobs_ready_fifo, up to now, and the leases from jobs_leased_expiry.
+// That index has no queue column, so the second count reads the leases of every
+// queue until it has found limit of this one; the leases are bounded by the work
+// in flight, not by the backlog. Neither count needs an order, but each is
+// written in the order of its index, which keeps the plan on the index. Without
+// it, a table that held mostly the queue's due jobs was planned as a sequential
+// scan expected to find limit of them in its first pages, and it read every
+// finished row stored before them.
+//
+//	$1 queue, $2 limit
+const backlogSQL = `
+WITH clock AS MATERIALIZED (SELECT jobqueue.now() AS now)
+SELECT
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'ready' AND j.run_at <= (SELECT now FROM clock)
+        ORDER BY j.run_at, j.id
+        LIMIT $2::int8) due),
+    (SELECT count(*) FROM (
+        SELECT 1 FROM jobqueue.jobs j
+        WHERE j.queue = $1 AND j.state = 'leased'
+        ORDER BY j.lease_expires_at, j.id
+        LIMIT $2::int8) leased)`
+
+// Backlog implements store.Store.
+func (s *Store) Backlog(ctx context.Context, queue string, limit int) (store.BacklogCount, error) {
+	if err := job.ValidateName("queue", queue); err != nil {
+		return store.BacklogCount{}, err
+	}
+	if err := validateLimit(limit); err != nil {
+		return store.BacklogCount{}, err
+	}
+	var c store.BacklogCount
+	if err := s.pool.QueryRow(ctx, backlogSQL, queue, int64(limit)).Scan(&c.Ready, &c.Leased); err != nil {
+		return store.BacklogCount{}, classify("backlog", err)
+	}
+	return c, nil
+}
+
 // activitySQL finds the tenants with due work and the next scheduled job.
 //
 // The tenants with a ready job come from a loose index scan of

@@ -537,7 +537,7 @@ func (h *diffHarness) checkSnapshots(rt *rapid.T) {
 	}
 }
 
-// checkQueue compares Stats, Activity and ListDead for one queue.
+// checkQueue compares Stats, Backlog, Activity and ListDead for one queue.
 func (h *diffHarness) checkQueue(rt *rapid.T, q string) {
 	memStats, err := h.mem.Stats(h.ctx, q)
 	if err != nil {
@@ -549,6 +549,22 @@ func (h *diffHarness) checkQueue(rt *rapid.T, q string) {
 	}
 	if !slices.Equal(memStats, pgStats) {
 		rt.Fatalf("stats of %s differ\nreference store: %+v\npgstore:         %+v", q, memStats, pgStats)
+	}
+
+	// A limit of 2 is below what a queue holds in most steps, so both the
+	// counts that stop at it and those that do not are compared.
+	for _, limit := range []int{2, 1000} {
+		memBacklog, err := h.mem.Backlog(h.ctx, q, limit)
+		if err != nil {
+			rt.Fatalf("backlog of the reference store: %v", err)
+		}
+		pgBacklog, err := h.pg.Backlog(h.ctx, q, limit)
+		if err != nil {
+			rt.Fatalf("backlog of pgstore: %v", err)
+		}
+		if memBacklog != pgBacklog {
+			rt.Fatalf("backlog of %s up to %d differs\nreference store: %+v\npgstore:         %+v", q, limit, memBacklog, pgBacklog)
+		}
 	}
 
 	memAct, err := h.mem.Activity(h.ctx, q)

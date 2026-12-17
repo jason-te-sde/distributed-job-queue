@@ -29,7 +29,7 @@
 //   - Reap visits expired leases in ascending id, at most limit of them, and
 //     calls the backoff function once per visited row, in that order. Prune
 //     deletes prunable rows in ascending id, at most limit of them. Their
-//     limits, and that of ListDead, are at least 1.
+//     limits, and those of ListDead and Backlog, are at least 1.
 //   - A backoff delay and a retention period are not negative and are whole
 //     microseconds, like every duration that crosses the boundary.
 //   - A queue or tenant name that is not a valid name is rejected, in the
@@ -167,6 +167,16 @@ type TenantStats struct {
 	OldestReadyAge time.Duration
 }
 
+// BacklogCount is the work of a queue that an autoscaler sizes its workers
+// for, over all tenants, as Backlog counts it.
+type BacklogCount struct {
+	// Ready counts jobs that are ready with run_at <= now.
+	Ready int64
+	// Leased counts jobs that are leased, those whose lease has run out
+	// included until Reap takes them back.
+	Leased int64
+}
+
 // Activity says where a queue has work.
 type Activity struct {
 	// Tenants lists, in ascending order, the tenants that have at least one
@@ -223,6 +233,11 @@ type Store interface {
 	// Stats counts a queue's jobs per tenant, in ascending tenant order. A
 	// tenant appears only while it has a ready, scheduled, leased or dead job.
 	Stats(ctx context.Context, queue string) ([]TenantStats, error)
+	// Backlog counts a queue's ready jobs that are due and its leased jobs,
+	// over all tenants, each up to limit: a count equal to limit means limit
+	// or more. Unlike Stats, what it costs grows with the limit and the jobs
+	// in flight, not with the size of the queue. limit is at least 1.
+	Backlog(ctx context.Context, queue string, limit int) (BacklogCount, error)
 	// Activity says which tenants of a queue have due work and when the next
 	// scheduled job falls due.
 	Activity(ctx context.Context, queue string) (Activity, error)

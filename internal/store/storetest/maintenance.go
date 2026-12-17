@@ -12,7 +12,7 @@ import (
 )
 
 // RunMaintenance runs the conformance subtests of Cancel, Requeue, Reap,
-// Prune, Purge, ListDead, Stats and Activity.
+// Prune, Purge, ListDead, Stats, Backlog and Activity.
 func RunMaintenance(t *testing.T, nh NewHarness) {
 	run(t, nh, "CancelReadyAndLeased", cancelReadyAndLeased)
 	run(t, nh, "CancelTerminalIsWrongState", cancelTerminalIsWrongState)
@@ -35,6 +35,7 @@ func RunMaintenance(t *testing.T, nh NewHarness) {
 	run(t, nh, "ListDeadPaginates", listDeadPaginates)
 	run(t, nh, "ListDeadReturnsCopies", listDeadReturnsCopies)
 	run(t, nh, "StatsCountsPerTenant", statsCountsPerTenant)
+	run(t, nh, "BacklogCountsDueAndLeasedUpToLimit", backlogCountsDueAndLeasedUpToLimit)
 	run(t, nh, "ActivityListsTenantsWithDueWork", activityListsTenantsWithDueWork)
 	run(t, nh, "ActivityNextDueCoversTenantsWithDueWork", activityNextDueCoversTenantsWithDueWork)
 	run(t, nh, "ActivityListsOnlyTenantsThatLeaseCanServe", activityListsOnlyTenantsThatLeaseCanServe)
@@ -546,6 +547,71 @@ func statsCountsPerTenant(t *testing.T, h Harness) {
 	}
 }
 
+func backlogCountsDueAndLeasedUpToLimit(t *testing.T, h Harness) {
+	// Queue q1: tenant a gets four jobs and tenant b four. One of a's and
+	// three of b's are leased; of those, one of b's dies and one succeeds. That
+	// leaves four ready (a three, b one) and two leased (a one, b one). A job
+	// of a falls due in 10s. Queue q2 holds two ready jobs and one leased one,
+	// which q1 must not count.
+	enqueue(t, h, newSpec("q1", "a"), newSpec("q1", "a"), newSpec("q1", "a"), newSpec("q1", "a"),
+		newSpec("q1", "b"), newSpec("q1", "b"), newSpec("q1", "b"), newSpec("q1", "b"))
+	grants := leaseTakes(t, h, "q1", store.TenantTake{Tenant: "a", Limit: 1}, store.TenantTake{Tenant: "b", Limit: 3})
+	if len(grants) != 4 {
+		t.Fatalf("leased %d jobs, want 4", len(grants))
+	}
+	wantOutcome(t, failOne(t, h, store.FailRequest{Ref: refOf(grants[1]), Permanent: true}), job.Applied, "Fail")
+	wantOutcome(t, completeOne(t, h, refOf(grants[2]), nil), job.Applied, "Complete")
+	delayed := newSpec("q1", "a")
+	delayed.Delay = 10 * time.Second
+	enqueue(t, h, delayed, newSpec("q2", "z"), newSpec("q2", "z"), newSpec("q2", "z"))
+	if got := leaseFrom(t, h, "q2", "z", 1); len(got) != 1 {
+		t.Fatalf("leased %d jobs of q2, want 1", len(got))
+	}
+
+	backlog := func(queue string, limit int, when string) store.BacklogCount {
+		t.Helper()
+		got, err := h.Store().Backlog(t.Context(), queue, limit)
+		if err != nil {
+			t.Fatalf("Backlog(%s, %d) %s: %v", queue, limit, when, err)
+		}
+		return got
+	}
+	// Each count stops at the limit, on its own: a count equal to the limit
+	// means the limit or more.
+	for _, c := range []struct {
+		limit int
+		want  store.BacklogCount
+	}{
+		{100, store.BacklogCount{Ready: 4, Leased: 2}},
+		{4, store.BacklogCount{Ready: 4, Leased: 2}},
+		{3, store.BacklogCount{Ready: 3, Leased: 2}},
+		{2, store.BacklogCount{Ready: 2, Leased: 2}},
+		{1, store.BacklogCount{Ready: 1, Leased: 1}},
+	} {
+		if got := backlog("q1", c.limit, "at the start"); got != c.want {
+			t.Errorf("Backlog(q1, %d) = %+v, want %+v (the scheduled, dead and succeeded jobs and queue q2 are not counted)", c.limit, got, c.want)
+		}
+	}
+	if got, want := backlog("q2", 100, "at the start"), (store.BacklogCount{Ready: 2, Leased: 1}); got != want {
+		t.Errorf("Backlog(q2, 100) = %+v, want %+v", got, want)
+	}
+	if got := backlog("q3", 100, "at the start"); got != (store.BacklogCount{}) {
+		t.Errorf("Backlog of an empty queue = %+v, want nothing", got)
+	}
+
+	// The scheduled job counts from the instant it falls due.
+	h.Advance(10 * time.Second)
+	if got, want := backlog("q1", 100, "when the scheduled job is due exactly now"), (store.BacklogCount{Ready: 5, Leased: 2}); got != want {
+		t.Errorf("Backlog(q1, 100) when the scheduled job is due exactly now = %+v, want %+v", got, want)
+	}
+	// A lease that has run out is still a leased job until Reap takes it back:
+	// its worker may still be running it.
+	h.Advance(30 * time.Second)
+	if got, want := backlog("q1", 100, "after the leases ran out"), (store.BacklogCount{Ready: 5, Leased: 2}); got != want {
+		t.Errorf("Backlog(q1, 100) after the leases ran out = %+v, want %+v", got, want)
+	}
+}
+
 func activityListsTenantsWithDueWork(t *testing.T, h Harness) {
 	s := h.Store()
 	if got, err := s.Activity(t.Context(), "q1"); err != nil || len(got.Tenants) != 0 || got.HasNextDue {
@@ -709,12 +775,18 @@ func maintenanceRejectsInvalidArguments(t *testing.T, h Harness) {
 	wantInvalid(t, err, "ListDead with limit 0")
 	_, err = s.ListDead(ctx, "q1", 0, -1)
 	wantInvalid(t, err, "ListDead with a negative limit")
+	_, err = s.Backlog(ctx, "q1", 0)
+	wantInvalid(t, err, "Backlog with limit 0")
+	_, err = s.Backlog(ctx, "q1", -1)
+	wantInvalid(t, err, "Backlog with a negative limit")
 	for _, name := range badNames() {
 		quoted := strconv.Quote(name)
 		_, err = s.ListDead(ctx, name, 0, 10)
 		wantInvalid(t, err, "ListDead of queue "+quoted)
 		_, err = s.Stats(ctx, name)
 		wantInvalid(t, err, "Stats of queue "+quoted)
+		_, err = s.Backlog(ctx, name, 10)
+		wantInvalid(t, err, "Backlog of queue "+quoted)
 		_, err = s.Activity(ctx, name)
 		wantInvalid(t, err, "Activity of queue "+quoted)
 		if name == "" {
