@@ -83,6 +83,10 @@ const scalingConcurrency = 1
 type fixture struct {
 	// producerToken is the bearer token of the producer for tenant e2e.
 	producerToken string
+	// brokers is the number of broker replicas, maxWorkers the cap on the
+	// example worker's replicas, and backlog the size of LargeBacklogDrains:
+	// the scale of the run (see intSetting).
+	brokers, maxWorkers, backlog int
 }
 
 // TestE2E installs the stack once and runs the subtests in order: each builds
@@ -105,6 +109,20 @@ func TestE2E(t *testing.T) {
 	})
 
 	f := &fixture{}
+	for _, s := range []struct {
+		dst  *int
+		name string
+		def  int
+	}{
+		{&f.brokers, brokersEnv, defaultBrokers},
+		{&f.maxWorkers, maxWorkersEnv, defaultMaxWorkers},
+		{&f.backlog, backlogEnv, defaultBacklog},
+	} {
+		if *s.dst, err = intSetting(s.name, s.def); err != nil {
+			t.Fatalf("%v", err)
+		}
+	}
+	t.Logf("scale: %d brokers, at most %d worker replicas, a backlog of %d jobs", f.brokers, f.maxWorkers, f.backlog)
 	steps := []struct {
 		name string
 		run  func(*testing.T)
@@ -162,6 +180,8 @@ func (f *fixture) install(t *testing.T, repository, tag string) {
 	helmInstall(t, release,
 		"image.repository="+repository,
 		"image.tag="+tag,
+		"replicas="+strconv.Itoa(f.brokers),
+		"example.keda.maxReplicas="+strconv.Itoa(f.maxWorkers),
 		"insecure=true",
 		"tokens.secretName="+tokensSecret,
 		"scaler.enabled=true",
@@ -455,8 +475,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 		maxLatency = 30 * time.Second
 	)
 	before := brokerPods(t)
-	if len(before) != 2 {
-		t.Fatalf("want 2 broker pods before the faults, have %v", before)
+	if len(before) != f.brokers {
+		t.Fatalf("want %d broker pods before the faults, have %v", f.brokers, before)
 	}
 	victim := before[0]
 	base := maxJobID(t)
@@ -525,8 +545,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 	// whole again.
 	waitRollout(t, brokerDeploy, 2*time.Minute)
 	after := brokerPods(t)
-	if len(after) != 2 {
-		t.Fatalf("want 2 broker pods after the restart, have %v", after)
+	if len(after) != f.brokers {
+		t.Fatalf("want %d broker pods after the restart, have %v", f.brokers, after)
 	}
 	for _, name := range after {
 		for _, old := range before {
@@ -535,8 +555,8 @@ func (f *fixture) brokerPodDeletionAndRollingRestartUnderLoad(t *testing.T) {
 			}
 		}
 	}
-	if n := replicas(t, brokerDeploy); n != 2 {
-		t.Fatalf("%d broker replicas are ready after the restart, want 2", n)
+	if n := replicas(t, brokerDeploy); n != f.brokers {
+		t.Fatalf("%d broker replicas are ready after the restart, want %d", n, f.brokers)
 	}
 }
 

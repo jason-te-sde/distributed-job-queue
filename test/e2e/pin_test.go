@@ -390,3 +390,33 @@ func TestForwardLogKeepsTheLastLine(t *testing.T) {
 	}()
 	wg.Wait()
 }
+
+// TestIntSetting checks how the scale of a run is read from the environment:
+// unset or empty is the default, a positive integer is taken, and anything
+// else fails with the variable's name in the error.
+func TestIntSetting(t *testing.T) {
+	const name = "JOBQUEUE_E2E_UNIT_SETTING"
+	for _, tc := range []struct {
+		value   string
+		want    int
+		wantErr bool
+	}{
+		{"", 7, false},
+		{"5", 5, false},
+		{"1000000", 1000000, false},
+		{"0", 0, true},
+		{"-1", 0, true},
+		{"abc", 0, true},
+	} {
+		t.Setenv(name, tc.value)
+		got, err := intSetting(name, 7)
+		switch {
+		case tc.wantErr && err == nil:
+			t.Errorf("%s=%q: got %d, want an error", name, tc.value, got)
+		case tc.wantErr && !strings.Contains(err.Error(), name):
+			t.Errorf("%s=%q: error %q does not name the variable", name, tc.value, err)
+		case !tc.wantErr && (err != nil || got != tc.want):
+			t.Errorf("%s=%q: got %d, %v; want %d", name, tc.value, got, err, tc.want)
+		}
+	}
+}

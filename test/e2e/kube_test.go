@@ -33,6 +33,16 @@ const (
 	// command.
 	contextEnv = "JOBQUEUE_E2E_CONTEXT"
 
+	// The scale of a run. The defaults are those of the kind run in CI: the
+	// chart's two brokers, the chart's cap of five worker replicas, and a
+	// backlog small enough for a CI runner.
+	brokersEnv        = "JOBQUEUE_E2E_BROKERS"
+	defaultBrokers    = 2
+	maxWorkersEnv     = "JOBQUEUE_E2E_MAX_WORKERS"
+	defaultMaxWorkers = 5
+	backlogEnv        = "JOBQUEUE_E2E_BACKLOG"
+	defaultBacklog    = 3000
+
 	chartDir         = "../../deploy/helm/jobqueue"
 	postgresManifest = "../../deploy/kind/postgres.yaml"
 
@@ -45,6 +55,20 @@ const (
 	kubectlBin = "kubectl"
 	helmBin    = "helm"
 )
+
+// intSetting reads a positive integer from the environment variable name, or
+// returns def when the variable is unset or empty.
+func intSetting(name string, def int) (int, error) {
+	v := os.Getenv(name)
+	if v == "" {
+		return def, nil
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n <= 0 {
+		return 0, fmt.Errorf("%s=%q: want a positive integer", name, v)
+	}
+	return n, nil
+}
 
 // namespace is the Kubernetes namespace of the run.
 func namespace() string {
