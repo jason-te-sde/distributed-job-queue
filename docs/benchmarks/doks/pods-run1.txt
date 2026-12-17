@@ -1,0 +1,7 @@
+NAME                        READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+jobqueue-58fd5f4c66-c9vp7   1/1     Running   0          31m   10.121.0.171   djq-pool-3td2dd   <none>           <none>
+jobqueue-58fd5f4c66-f8qbh   1/1     Running   0          31m   10.121.0.27    djq-pool-3td2dv   <none>           <none>
+jobqueue-58fd5f4c66-nvd67   1/1     Running   0          31m   10.121.0.218   djq-pool-3td2dd   <none>           <none>
+jobqueue-58fd5f4c66-thrr2   1/1     Running   0          31m   10.121.0.196   djq-pool-3td2dd   <none>           <none>
+jobqueue-58fd5f4c66-tzp5s   1/1     Running   0          31m   10.121.0.38    djq-pool-3td2dv   <none>           <none>
+postgres-dc885d46-596t8     1/1     Running   0          32m   10.121.0.231   djq-pool-3td2dd   <none>           <none>
