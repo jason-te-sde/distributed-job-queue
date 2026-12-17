@@ -39,8 +39,8 @@ spec:
         queue: "thumbnails"
         targetBacklog: {{ .Values.example.keda.targetBacklog | quote }}
         # The same value as spec.maxReplicaCount, which KEDA does not send the
-        # scaler. The broker counts the backlog up to maxReplicaCount times
-        # targetBacklog, a backlog that already asks for every replica, so the
-        # count costs the same at any backlog.
+        # scaler. The broker counts the backlog up to twice maxReplicaCount
+        # times targetBacklog, a backlog that asks for every replica whatever
+        # the HPA's tolerance, so the count costs the same at any backlog.
         maxReplicaCount: {{ .Values.example.keda.maxReplicas | quote }}
 {{- end }}

@@ -80,18 +80,26 @@ SELECT live.tenant,
 FROM live, clock
 GROUP BY live.tenant, clock.now;
 
--- The chart's default cap is 5 replicas times 10 jobs, 50; the managed
--- cluster's runs had 8 replicas, 80.
+-- The cap is twice maxReplicaCount times targetBacklog: with the chart's
+-- defaults, 5 replicas and 10 jobs, it is 100; the managed cluster's runs had
+-- 8 replicas, 160.
 SET plan_cache_mode = force_custom_plan;
-EXECUTE backlog('thumbnails', 50);
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 50);
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 80);
+EXECUTE backlog('thumbnails', 100);
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 100);
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 160);
 SET plan_cache_mode = force_generic_plan;
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 50);
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 100);
 
--- A queue with no leases: the second count reads the leases of every queue,
--- 528, and finds none of its own.
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('emails', 50);
+-- The queue with 400 leases and no due jobs: the second count reads the
+-- leases of the other queue too, until it has found the cap of its own.
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('emails', 100);
+
+-- Without maxReplicaCount the scaler gives the largest integer as the limit,
+-- and the count reads the whole backlog.
+SET plan_cache_mode = force_custom_plan;
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 9223372036854775807);
+SET plan_cache_mode = force_generic_plan;
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('thumbnails', 9223372036854775807);
 
 -- What the scaler read before. The first run reads the table from disk or the
 -- OS cache, the second from shared buffers where it fits.
@@ -129,6 +137,6 @@ SELECT
         LIMIT $2::int8) leased);
 
 SET plan_cache_mode = force_custom_plan;
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE unordered('q', 50);
-EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('q', 50);
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE unordered('q', 100);
+EXPLAIN (ANALYZE, BUFFERS) EXECUTE backlog('q', 100);
 RESET plan_cache_mode;

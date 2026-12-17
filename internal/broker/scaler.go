@@ -76,13 +76,14 @@ const (
 // ignored.
 //
 // The backlog of a queue is the number of its ready and leased jobs, summed
-// over its tenants. With maxReplicaCount it is counted only up to
+// over its tenants. With maxReplicaCount it is counted only up to twice
 // maxReplicaCount times targetBacklog, and at least one past
 // activationBacklog: a larger backlog would not change what KEDA decides (see
 // countLimit), and the count then costs the same at any backlog. Without it
-// the count has no limit, and its cost grows with the backlog. Leased jobs count so that KEDA does not scale the workers
-// that hold them to zero, and scheduled jobs do not, because nothing can
-// run them yet; they join the backlog when they fall due. For the same reason
+// the count has no limit, and its cost grows with the backlog. Leased jobs
+// count so that KEDA does not scale the workers that hold them to zero, and
+// scheduled jobs do not, because nothing can run them yet; they join the
+// backlog when they fall due. For the same reason
 // the Scaler is active whenever a job is leased, whatever activationBacklog
 // is, and otherwise when the backlog exceeds activationBacklog. A store that
 // cannot answer is never an empty backlog: it is the backlog read last, if
@@ -265,26 +266,30 @@ func parseScalerRef(ref *externalscaler.ScaledObjectRef) (scalerSpec, error) {
 }
 
 // countLimit returns what the backlog of a ScaledObject is counted up to:
-// maxReplicas times target, raised to one past activation if it is not
+// twice maxReplicas times target, raised to one past activation if it is not
 // already past it. A maxReplicas of 0, which means that the ScaledObject did
 // not give one, and a limit that does not fit in an int are math.MaxInt, no
 // limit.
 //
-// A backlog of maxReplicas times target asks KEDA for every replica the
-// ScaledObject allows, and a larger one cannot ask for more, so counting no
-// further changes no decision. The HPA that KEDA makes wants ceil(backlog /
-// target) replicas, or with the metric type Value ceil(replicas * backlog /
-// target), and keeps them at most maxReplicas: from that backlog on, both are
-// maxReplicas. Below it the count is exact. The scaler is active when the
-// backlog exceeds activation, so the limit must exceed activation as well, or
-// a backlog past both would read as inactive. A lease activates it whatever
-// the limit, because the store counts leases up to the limit too, which is at
-// least 1.
+// Counting no further changes no decision of KEDA's. The HPA that KEDA makes
+// keeps the replicas it has while the metric over what they carry at target
+// is within its tolerance of 1 (0.1 by default), and otherwise wants
+// ceil(backlog / target) of them, or with the metric type Value
+// ceil(replicas * backlog / target); it keeps them at most maxReplicas. A
+// backlog of maxReplicas times target would already want maxReplicas, but
+// with fewer replicas than that, though within the tolerance of it, the HPA
+// would keep them. Twice that backlog is more than twice what any number of
+// replicas below maxReplicas carries, outside any tolerance below 1, and
+// wants at least maxReplicas, as any larger backlog does. Below the limit the
+// count is exact. The scaler is active when the backlog exceeds activation,
+// so the limit must exceed activation as well, or a backlog past both would
+// read as inactive. A lease activates it whatever the limit, because the
+// store counts leases up to the limit too, which is at least 1.
 func countLimit(maxReplicas, target, activation int64) int {
-	if maxReplicas == 0 || maxReplicas > math.MaxInt64/target {
+	if maxReplicas == 0 || maxReplicas > math.MaxInt64/target/2 {
 		return math.MaxInt
 	}
-	limit := maxReplicas * target
+	limit := 2 * maxReplicas * target
 	if activation >= limit {
 		if activation == math.MaxInt64 {
 			return math.MaxInt

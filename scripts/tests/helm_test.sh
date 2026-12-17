@@ -284,7 +284,7 @@ broken_case fallback-default-drifts-fails "the ScaledObject to keep the worker's
 
 # (ac) The trigger gives the scaler the ScaledObject's maxReplicaCount, from
 # the same value: without it the count has no limit, and with a fixed number a
-# larger maxReplicas would be capped at it.
+# larger maxReplicas can be held back by it.
 broken_case max-replicas-metadata-missing-fails "the KEDA trigger to give the scaler the ScaledObject's maxReplicaCount" \
   sub templates/scaledobject.yaml '/maxReplicaCount: {{ .Values.example.keda.maxReplicas | quote }}/d'
 broken_case max-replicas-metadata-fixed-fails "the KEDA trigger to give the scaler the ScaledObject's maxReplicaCount" \

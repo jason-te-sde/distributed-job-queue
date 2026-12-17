@@ -512,21 +512,22 @@ func (l lastLimit) Backlog(ctx context.Context, queue string, limit int) (store.
 	return l.Store.Backlog(ctx, queue, limit)
 }
 
-func TestScalerCountsUpToMaxReplicasTimesTarget(t *testing.T) {
+func TestScalerCountsUpToTwiceMaxReplicasTimesTarget(t *testing.T) {
 	var limit atomic.Int64
 	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
 	env.add("q", "t", 50)
 	env.lease("q", "t", 5) // 45 ready and 5 leased
 
-	// With 2 replicas at most and 10 jobs each, a backlog of 20 asks KEDA for
-	// every replica there is, so the store counts no further, and the metric
-	// stops there too: a larger one would ask for no more.
+	// With 2 replicas at most and 10 jobs each, a backlog of 40 asks KEDA for
+	// every replica there is, whatever the replicas and the HPA's tolerance
+	// (see countLimit), so the store counts no further, and the metric stops
+	// there too: a larger one would ask for no more.
 	capped := scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "2")
-	if got := env.metric(capped); got != 20 {
-		t.Errorf("the metric with maxReplicaCount 2 and targetBacklog 10 = %d, want 20", got)
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the metric with maxReplicaCount 2 and targetBacklog 10 = %d, want 40", got)
 	}
-	if got := limit.Load(); got != 20 {
-		t.Errorf("the store was asked to count up to %d, want 20", got)
+	if got := limit.Load(); got != 40 {
+		t.Errorf("the store was asked to count up to %d, want 40", got)
 	}
 	if !env.isActive(capped) {
 		t.Error("IsActive with a backlog over the cap = false, want true")
@@ -534,7 +535,7 @@ func TestScalerCountsUpToMaxReplicasTimesTarget(t *testing.T) {
 
 	// Below the cap the metric is the backlog.
 	if got := env.metric(scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "8")); got != 50 {
-		t.Errorf("the metric with a cap of 80 = %d, want the backlog of 50", got)
+		t.Errorf("the metric with a cap of 160 = %d, want the backlog of 50", got)
 	}
 
 	// Without maxReplicaCount the count has no limit.
@@ -545,17 +546,17 @@ func TestScalerCountsUpToMaxReplicasTimesTarget(t *testing.T) {
 		t.Errorf("without maxReplicaCount the store was asked to count up to %d, want no limit (%d)", got, math.MaxInt)
 	}
 
-	// A cap of one still sees a lease, which keeps the scaler active.
+	// A cap of two still sees a lease, which keeps the scaler active.
 	env.add("held", "t", 1)
 	env.lease("held", "t", 1)
 	tiny := scaledRef("queue", "held", "targetBacklog", "1", "maxReplicaCount", "1")
 	if !env.isActive(tiny) || env.metric(tiny) != 1 {
-		t.Error("with only a leased job and a cap of 1, the scaler is not active with a metric of 1")
+		t.Error("with only a leased job and a cap of 2, the scaler is not active with a metric of 1")
 	}
 }
 
 func TestScalerCountsPastActivationBacklog(t *testing.T) {
-	// A cap of 10 at or below activationBacklog would keep the scaler inactive
+	// A cap of 20 at or below activationBacklog would keep the scaler inactive
 	// whatever the backlog, so the count goes one past activationBacklog.
 	var limit atomic.Int64
 	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
@@ -578,8 +579,9 @@ func TestScalerCapThatDoesNotFitIsNoCap(t *testing.T) {
 	env := newScalerEnv(t, func(s store.Store) store.Store { return lastLimit{Store: s, limit: &limit} })
 	env.add("q", "t", 3)
 	for name, ref := range map[string]*externalscaler.ScaledObjectRef{
-		"maxReplicaCount times targetBacklog": scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "9223372036854775807"),
-		"activationBacklog plus one":          scaledRef("queue", "q", "maxReplicaCount", "1", "activationBacklog", "9223372036854775807"),
+		"maxReplicaCount times targetBacklog":       scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "9223372036854775807"),
+		"twice maxReplicaCount times targetBacklog": scaledRef("queue", "q", "targetBacklog", "1", "maxReplicaCount", "4611686018427387904"),
+		"activationBacklog plus one":                scaledRef("queue", "q", "maxReplicaCount", "1", "activationBacklog", "9223372036854775807"),
 	} {
 		limit.Store(0)
 		if _, err := env.client.IsActive(t.Context(), ref); err != nil {
@@ -587,6 +589,66 @@ func TestScalerCapThatDoesNotFitIsNoCap(t *testing.T) {
 		}
 		if got := limit.Load(); got != math.MaxInt {
 			t.Errorf("%s past the largest integer: the store was asked to count up to %d, want no limit", name, got)
+		}
+	}
+}
+
+// hpaWants is what the HPA that KEDA makes for a ScaledObject wants, given the
+// value of the metric and the replicas there are, before it keeps the result
+// within 1 and maxReplicaCount. It follows Kubernetes' replica calculator for
+// an external metric. For the type AverageValue, KEDA's default, the replicas
+// stay if the metric over what they carry at the target is within the
+// tolerance of 1, and are otherwise the metric over the target, rounded up.
+// For the type Value, the replicas stay if the metric over the target is
+// within the tolerance, and are otherwise that ratio times the replicas,
+// rounded up.
+func hpaWants(valueType bool, metric, target, replicas int64, tolerance float64) int64 {
+	ratio := float64(metric) / (float64(target) * float64(replicas))
+	if valueType {
+		ratio = float64(metric) / float64(target)
+	}
+	if ratio >= 1-tolerance && ratio <= 1+tolerance {
+		return replicas
+	}
+	if valueType {
+		return int64(math.Ceil(ratio * float64(replicas)))
+	}
+	return int64(math.Ceil(float64(metric) / float64(target)))
+}
+
+func TestScalerCapDoesNotChangeTheHPADecision(t *testing.T) {
+	// The metric is the backlog up to the limit (see backlog). For every
+	// replica count the HPA may be at, it must want what it wants for the whole
+	// backlog, or, where the two differ, at least maxReplicaCount for both:
+	// the HPA then keeps both at maxReplicaCount, and its stabilization and
+	// rate limits, which compare these wants, decide the same for both. The
+	// scaler must be active for the one exactly when it is for the other.
+	for _, maxReplicas := range []int64{1, 2, 5, 8, 10, 11, 21, 40, 100} {
+		for _, target := range []int64{1, 7, 10} {
+			for _, activation := range []int64{0, 5, 1000} {
+				limit := int64(countLimit(maxReplicas, target, activation))
+				all := maxReplicas * target
+				for _, backlog := range []int64{0, 1, target, all - 1, all, all + 1, 2*all - 1, 2 * all, 2*all + 1,
+					activation, activation + 1, 10 * all, 1_000_000} {
+					capped := min(backlog, limit)
+					if (capped > activation) != (backlog > activation) {
+						t.Fatalf("maxReplicaCount %d, targetBacklog %d, activationBacklog %d: a backlog of %d counted up to %d is %d, and activates the scaler %v, the whole backlog %v",
+							maxReplicas, target, activation, backlog, limit, capped, capped > activation, backlog > activation)
+					}
+					for replicas := int64(1); replicas <= maxReplicas; replicas++ {
+						for _, tolerance := range []float64{0, 0.1, 0.5, 0.9} {
+							for _, valueType := range []bool{false, true} {
+								got := hpaWants(valueType, capped, target, replicas, tolerance)
+								want := hpaWants(valueType, backlog, target, replicas, tolerance)
+								if got != want && min(got, want) < maxReplicas {
+									t.Fatalf("maxReplicaCount %d, targetBacklog %d, activationBacklog %d, %d replicas, tolerance %v, metric type Value %v: a backlog of %d counted up to %d makes the HPA want %d replicas, the whole backlog %d",
+										maxReplicas, target, activation, replicas, tolerance, valueType, backlog, limit, got, want)
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }
@@ -617,14 +679,14 @@ func TestScalerCachesEachCapApart(t *testing.T) {
 	env.add("q", "t", 50)
 	capped := scaledRef("queue", "q", "targetBacklog", "10", "maxReplicaCount", "2")
 	uncapped := scaledRef("queue", "q", "targetBacklog", "10")
-	if got := env.metric(capped); got != 20 {
-		t.Errorf("the capped metric = %d, want 20", got)
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the capped metric = %d, want 40", got)
 	}
 	if got := env.metric(uncapped); got != 50 {
 		t.Errorf("the metric without a cap, after a capped one = %d, want 50", got)
 	}
-	if got := env.metric(capped); got != 20 {
-		t.Errorf("the capped metric again = %d, want 20", got)
+	if got := env.metric(capped); got != 40 {
+		t.Errorf("the capped metric again = %d, want 40", got)
 	}
 	if n := env.calls.Load(); n != 2 {
 		t.Errorf("two caps asked three times made %d store calls, want 2", n)
