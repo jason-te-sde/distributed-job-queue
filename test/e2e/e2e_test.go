@@ -34,11 +34,10 @@ const (
 	// brokerSelector selects the broker pods of the release.
 	brokerSelector = "app.kubernetes.io/instance=" + release + ",app.kubernetes.io/component=broker"
 
-	// The Secrets the chart reads; the chart creates none.
-	databaseSecret    = "jobqueue-database"
+	// The Secrets of the tokens that the chart reads; the chart creates none.
+	// The database's is databaseSecret.
 	tokensSecret      = "jobqueue-tokens"
 	workerTokenSecret = "jobqueue-worker-token"
-	databaseURL       = "postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable"
 
 	// queue is the queue of the example worker, and tenant the tenant that the
 	// producer token is bound to.
@@ -168,17 +167,16 @@ func splitImage(image string) (repository, tag string, err error) {
 	return image[:i], image[i+1:], nil
 }
 
-// install puts PostgreSQL, the Secrets and the chart in a new namespace and
+// install puts the database, the Secrets and the chart in a new namespace and
 // waits for the brokers.
 func (f *fixture) install(t *testing.T, repository, tag string) {
 	kubectl(t, "create", "namespace", namespace())
-	kubectl(t, "apply", "--filename", postgresManifest)
-	waitRollout(t, "postgres", 3*time.Minute)
+	dir := t.TempDir()
+	installDatabase(t, dir)
 
 	// The tokens come from the command that mints them. Only their hashes go
 	// into the broker's tokens file; each Secret is made from a file, so that no
 	// token appears on a command line.
-	dir := t.TempDir()
 	ctl := buildCtl(t, dir)
 	worker := mintToken(t, ctl, "--role", "worker", "--queues", queue)
 	producer := mintToken(t, ctl, "--role", "producer", "--tenant", tenant)
@@ -189,7 +187,6 @@ func (f *fixture) install(t *testing.T, repository, tag string) {
 	workerTokenFile := filepath.Join(dir, "worker-token")
 	writeFile(t, workerTokenFile, worker.Token)
 
-	kubectl(t, "create", "secret", "generic", databaseSecret, "--from-literal=url="+databaseURL)
 	kubectl(t, "create", "secret", "generic", tokensSecret, "--from-file=tokens="+tokensFile)
 	kubectl(t, "create", "secret", "generic", workerTokenSecret, "--from-file=token="+workerTokenFile)
 

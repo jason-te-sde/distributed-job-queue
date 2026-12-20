@@ -32,4 +32,10 @@
 // the scale: the broker replicas, the cap on the worker's replicas, and the
 // jobs that the last subtest, LargeBacklogDrains, enqueues at once. Their
 // defaults are those of the kind run in CI.
+//
+// The run starts a PostgreSQL pod of its own (deploy/kind/postgres.yaml),
+// unless JOBQUEUE_E2E_DATABASE_URL names an empty database outside the
+// cluster, such as a managed one. Then the chart's Secret holds that URL, and
+// the suite queries the database from a client pod that reads it from the
+// Secret, so that the URL is on no command line.
 package e2e
