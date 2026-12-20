@@ -1,0 +1,10 @@
+2026-12-20T10:07:56Z env recorded
+2026-12-20T10:08:31Z keda 2.21.0 installed
+deployment "konnectivity-agent" successfully rolled out
+namespace/jq-image-import created
+daemonset.apps/importer created
+Waiting for daemon set "importer" rollout to finish: 0 of 2 updated pods are available...
+Waiting for daemon set "importer" rollout to finish: 1 of 2 updated pods are available...
+daemon set "importer" successfully rolled out
+2026-12-20T10:08:50Z image jq:2a08453265f4 imported into every node
+2026-12-20T10:08:50Z all done: env keda image

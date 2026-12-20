@@ -1,0 +1,15 @@
+2026-12-20T10:07:56Z env recorded
+2026-12-20T10:08:31Z keda 2.21.0 installed
+2026-12-20T10:08:50Z image jq:2a08453265f4 imported into every node
+2026-12-20T10:08:50Z all done: env keda image
+2026-12-20T10:09:00Z e2e run 1: started in jobqueue-doks2-1 against database djq_run1
+2026-12-20T10:23:17Z e2e run 1: exit status 0
+2026-12-20T10:23:55Z e2e run 1: namespace jobqueue-doks2-1 deleted and database djq_run1 dropped
+2026-12-20T10:23:56Z e2e run 2: started in jobqueue-doks2-2 against database djq_run2
+2026-12-20T10:38:05Z e2e run 2: exit status 0
+2026-12-20T10:38:43Z e2e run 2: namespace jobqueue-doks2-2 deleted and database djq_run2 dropped
+2026-12-20T10:38:43Z e2e run 3: started in jobqueue-doks2-3 against database djq_run3
+2026-12-20T10:52:53Z e2e run 3: exit status 0
+2026-12-20T10:53:31Z e2e run 3: namespace jobqueue-doks2-3 deleted and database djq_run3 dropped
+2026-12-20T10:54:03Z explain.sql done on the managed server
+2026-12-20T10:54:03Z all done: e2e-1 e2e-2 e2e-3 explain

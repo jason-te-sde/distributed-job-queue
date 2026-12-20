@@ -1,0 +1,273 @@
+== run 1 (done-1 = 0)
+subtests:
+  Install: pass, 10:09:10.364Z to 10:09:23.352Z, 13.0 s
+  ProcessesJobs: pass, 10:09:23.352Z to 10:09:31.211Z, 7.9 s
+  BrokerPodDeletionAndRollingRestartUnderLoad: pass, 10:09:31.211Z to 10:10:32.821Z, 61.6 s
+  KEDAScalesToZeroAndBack: pass, 10:10:32.821Z to 10:11:51.310Z, 78.5 s
+  LargeBacklogDrains: pass, 10:11:51.310Z to 10:22:27.100Z, 635.8 s
+  TestE2E: pass, ended 10:22:27.100Z
+the suite's log:
+  10:09:10.429Z [Install] e2e_test.go:175: database: the one that JOBQUEUE_E2E_DATABASE_URL names, queried from a client pod (testdata/psql-client.yaml)
+  10:09:26.379Z [ProcessesJobs] e2e_test.go:433: the worker had a ready replica 2s after the jobs were enqueued
+  10:09:31.208Z [ProcessesJobs] e2e_test.go:437: all 300 jobs succeeded 7s after they were enqueued
+  10:09:31.211Z [ProcessesJobs] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:09:51.819Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:520: 20s: deleted broker pod jobqueue-7b8d4b7ccd-7w2rs
+  10:10:11.828Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:528: 40s: restarted the broker Deployment
+  10:10:31.633Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:540: enqueued 2400 jobs in 59.9s
+  10:10:31.882Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:548: all 2400 jobs succeeded 0s after the load ended
+  10:10:32.534Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:554: the slowest of the 2400 jobs took 5.74s from enqueue to finish
+  10:10:32.820Z [BrokerPodDeletionAndRollingRestartUnderLoad] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 2 time(s)
+  10:10:51.789Z [KEDAScalesToZeroAndBack] e2e_test.go:621: the worker has no backlog and scales to zero: no replica asked for or ready after 19s (bound 2m0s)
+  10:11:01.354Z [KEDAScalesToZeroAndBack] e2e_test.go:647: the worker had a ready replica 5s after the jobs were enqueued
+  10:11:21.711Z [KEDAScalesToZeroAndBack] e2e_test.go:651: all 500 jobs succeeded 25s after they were enqueued; the Deployment was asked for at most 8 replicas and at most 4 were ready
+  10:11:51.308Z [KEDAScalesToZeroAndBack] e2e_test.go:664: the worker has no backlog again and scales to zero: no replica asked for or ready after 29s (bound 2m0s)
+  10:11:51.310Z [KEDAScalesToZeroAndBack] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:11:55.457Z [LargeBacklogDrains] e2e_test.go:751: the worker is idle before the backlog: no replica asked for or ready after 0s (bound 2m0s)
+  10:13:21.728Z [LargeBacklogDrains] e2e_test.go:760: enqueued 1000000 jobs in 1m25.9s (11648 jobs/s) with 16 callers
+  10:21:56.805Z [LargeBacklogDrains] e2e_test.go:773: all 1000000 jobs succeeded 10m1s after the enqueue began (1664 jobs/s) and 8m35s after it ended
+  10:21:56.805Z [LargeBacklogDrains] e2e_test.go:782: worker replicas: the first was ready 5.5s after the enqueue began; at most 8 were asked for (first at 25.1s) and at most 8 were ready, with a cap of 8; after that peak, at least 8 were asked for
+  10:22:27.097Z [LargeBacklogDrains] e2e_test.go:788: the worker has drained the backlog and scales to zero: no replica asked for or ready after 29s (bound 2m0s)
+  10:22:27.100Z [LargeBacklogDrains] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+LargeBacklogDrains, from the watch of the worker:
+  enqueue 10:11:55.828Z to 10:13:21.728Z (1000000 jobs in 1m25.9s, 11648 jobs/s, as the suite logs)
+  last job succeeded at about 10:21:56.828Z (enqueue start + 10m1s); the suite logged it at 10:21:56.805Z
+  state at the start of the enqueue (asked for, ready): (0, 0)
+  first asked for a replica +4.6 s, first ready +5.4 s
+  peak asked for 8 first at +25.0 s; peak ready 8 first at +26.3 s
+  fewest asked for after the first look at the peak: 8
+  drops to zero asked for, after the first scale-up and before 10:21:56.805Z: 0 []
+KEDAScalesToZeroAndBack, from the watch of the worker:
+  enqueue at about 10:10:56.711Z (the suite's log time 10:11:21.711Z less 25s); state then (0, 0)
+  first asked for +3.7 s, peak asked for 8 at +24.0 s, peak ready 8 at +24.9 s
+  drops to zero asked for, after the first scale-up and before 10:11:21.711Z: 0 []
+events of the namespace about the worker's scaling (reason, object: message; first seen, largest count, subtest):
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 0 to 1; 10:09:17.291Z, count 4, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Scaler external is built; 10:09:17.580Z, count 1, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Started scalers watch; 10:09:20.426Z, count 1, Install
+  ScaledObjectReady, ScaledObject/jobqueue-example-worker: ScaledObject is ready for scaling; 10:09:20.428Z, count 1, Install
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 1 to 0; 10:09:20.456Z, count 1, Install
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 1 to 0; 10:09:20.464Z, count 2, Install
+  KEDAScaleTargetActivated, ScaledObject/jobqueue-example-worker: Scaled apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog; 10:09:25.454Z, count 1, ProcessesJobs
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 4; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:10:20.578Z, count 3, BrokerPodDeletionAndRollingRestartUnderLoad
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 1 to 4; 10:10:20.584Z, count 2, BrokerPodDeletionAndRollingRestartUnderLoad
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: All metrics below target; 10:10:35.606Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 4 to 8; 10:10:35.613Z, count 2, KEDAScalesToZeroAndBack
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 8 to 0; 10:10:50.449Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 8 to 0; 10:10:50.457Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 0 to 1; 10:11:00.852Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 1 to 4; 10:11:05.662Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 4 to 8; 10:11:20.707Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-5d86c5f8db from 8 to 0; 10:11:50.464Z, count 1, KEDAScalesToZeroAndBack
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:12:20.829Z, count 1, LargeBacklogDrains
+KEDA operator ERROR lines: 49 in all
+  9 x [Install] error: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp ADDR: connect: connection refused" (first 10:09:17.000Z)
+  9 x [Install] Scalers may be unreachable, will retry: no metric specs returned from scalers for ScaledObject jobqueue-doks2-1/jobqueue-example-worker (first 10:09:17.000Z)
+  9 x [Install] Failed to create new HPA resource: no metric specs returned from scalers for ScaledObject jobqueue-doks2-1/jobqueue-example-worker (first 10:09:17.000Z)
+  9 x [Install] failed to ensure HPA is correctly created for ScaledObject: no metric specs returned from scalers for ScaledObject jobqueue-doks2-1/jobqueue-example-worker (first 10:09:17.000Z)
+  1 x [Install] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ee6e069fd2c5" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:09:17.000Z)
+  9 x [Install] Reconciler error: no metric specs returned from scalers for ScaledObject jobqueue-doks2-1/jobqueue-example-worker (first 10:09:17.000Z)
+  2 x [Install] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ee6e08877ccc" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:09:17.000Z)
+  1 x [LargeBacklogDrains] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ee6e08877ccc" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:21:17.000Z)
+broker log lines 'scaler backlog read failed': 0
+broker log lines by level: {'INFO': 10}
+jobqueue_store_call_seconds{op="backlog"} over 5 brokers: 181 calls, mean 4.884 ms
+  p50 at most 5.817 ms
+  p90 at most 22.539 ms
+  p99 at most 44.367 ms
+  p100 at most 44.367 ms
+  cumulative buckets (le ms: calls): 1.5: 18, 2.96: 90, 5.82: 138, 11.5: 161, 22.5: 179, 44.4: 181, 87.3: 181, 172: 181, 338: 181, 666: 181, 1.31e+03: 181, 2.58e+03: 181, 5.08e+03: 181, 1e+04: 181, inf: 181
+database sampler: 79 rounds in all, 58 from the start of the enqueue to the last success
+  largest backlog sampled: 893073 at 10:13:30.472Z (+94.6 s); the capped count took 3.694 ms, Buffers: shared hit=5115
+  the capped count over the drain: median 1.217 ms, max 21.186 ms, min 0.239 ms
+  per round (time, backlog, ms): +6 120414 0.332; +16 269126 0.544; +27 393246 10.053; +38 484482 1.283; +49 592461 21.186; +61 702251 8.99; +72 801491 12.114; +84 886470 0.556; +95 893073 3.694; +106 873459 0.484; +116 855677 0.615; +126 838135 0.955; +137 820541 4.269; +147 802487 0.436; +158 784548 1.284; +168 765922 1.017; +179 747270 0.95; +189 730662 1.155; +200 713750 4.192; +210 694390 1.279; +221 676893 0.621; +231 658909 0.693; +241 640420 0.791; +252 624229 2.633; +262 607119 3.177; +272 588373 20.493; +283 570190 2.074; +293 552162 3.833; +303 533937 4.642; +314 515550 10.308; +324 497012 0.533; +334 478801 0.838; +345 459658 0.54; +355 441345 0.621; +365 423951 1.573; +376 406044 1.835; +386 387233 0.804; +396 368626 2.162; +406 349903 1.619; +416 331595 1.647; +427 313485 5.563; +437 295359 1.381; +448 276354 0.558; +458 258210 0.683; +468 239318 0.665; +478 220567 0.763; +488 202885 1.092; +499 185765 1.088; +509 167018 2.118; +519 148706 4.074; +529 130161 1.464; +539 111604 4.084; +549 93667 11.297; +560 75541 0.239; +570 56656 0.48; +580 38288 0.47; +590 19635 0.767; +600 1132 0.826
+  sessions of the run's database (the sampler's own left out): max 100, median 96.0
+  active sessions: median 3.5, max 28
+  active sessions summed over the rounds, by wait event: -/- 174, LWLock/BufferContent 97, Client/ClientRead 86, Lock/transactionid 4, Lock/extend 3, LWLock/WALInsert 2, IPC/XactGroupUpdate 1, Timeout/VacuumDelay 1, IPC/BgworkerShutdown 1
+final counts:
+  state   |  count
+  succeeded | 1003200
+  thumbnails
+  1003200
+
+== run 2 (done-2 = 0)
+subtests:
+  Install: pass, 10:23:57.277Z to 10:24:04.805Z, 7.5 s
+  ProcessesJobs: pass, 10:24:04.805Z to 10:24:16.319Z, 11.5 s
+  BrokerPodDeletionAndRollingRestartUnderLoad: pass, 10:24:16.319Z to 10:25:17.977Z, 61.7 s
+  KEDAScalesToZeroAndBack: pass, 10:25:17.977Z to 10:26:36.457Z, 78.5 s
+  LargeBacklogDrains: pass, 10:26:36.457Z to 10:37:11.950Z, 635.5 s
+  TestE2E: pass, ended 10:37:11.951Z
+the suite's log:
+  10:23:57.346Z [Install] e2e_test.go:175: database: the one that JOBQUEUE_E2E_DATABASE_URL names, queried from a client pod (testdata/psql-client.yaml)
+  10:24:11.742Z [ProcessesJobs] e2e_test.go:433: the worker had a ready replica 4s after the jobs were enqueued
+  10:24:16.313Z [ProcessesJobs] e2e_test.go:437: all 300 jobs succeeded 9s after they were enqueued
+  10:24:16.319Z [ProcessesJobs] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:24:36.974Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:520: 20s: deleted broker pod jobqueue-7b8d4b7ccd-6ph5m
+  10:24:56.961Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:528: 40s: restarted the broker Deployment
+  10:25:16.769Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:540: enqueued 2400 jobs in 59.9s
+  10:25:17.019Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:548: all 2400 jobs succeeded 0s after the load ended
+  10:25:17.692Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:554: the slowest of the 2400 jobs took 5.75s from enqueue to finish
+  10:25:17.977Z [BrokerPodDeletionAndRollingRestartUnderLoad] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 3 time(s)
+  10:25:37.009Z [KEDAScalesToZeroAndBack] e2e_test.go:621: the worker has no backlog and scales to zero: no replica asked for or ready after 19s (bound 2m0s)
+  10:25:47.260Z [KEDAScalesToZeroAndBack] e2e_test.go:647: the worker had a ready replica 5s after the jobs were enqueued
+  10:26:06.794Z [KEDAScalesToZeroAndBack] e2e_test.go:651: all 500 jobs succeeded 25s after they were enqueued; the Deployment was asked for at most 8 replicas and at most 4 were ready
+  10:26:36.454Z [KEDAScalesToZeroAndBack] e2e_test.go:664: the worker has no backlog again and scales to zero: no replica asked for or ready after 29s (bound 2m0s)
+  10:26:36.457Z [KEDAScalesToZeroAndBack] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:26:40.629Z [LargeBacklogDrains] e2e_test.go:751: the worker is idle before the backlog: no replica asked for or ready after 0s (bound 2m0s)
+  10:28:28.751Z [LargeBacklogDrains] e2e_test.go:760: enqueued 1000000 jobs in 1m47.7s (9284 jobs/s) with 16 callers
+  10:36:43.762Z [LargeBacklogDrains] e2e_test.go:773: all 1000000 jobs succeeded 10m3s after the enqueue began (1659 jobs/s) and 8m15s after it ended
+  10:36:43.762Z [LargeBacklogDrains] e2e_test.go:782: worker replicas: the first was ready 6s after the enqueue began; at most 8 were asked for (first at 25.4s) and at most 8 were ready, with a cap of 8; after that peak, at least 8 were asked for
+  10:37:11.947Z [LargeBacklogDrains] e2e_test.go:788: the worker has drained the backlog and scales to zero: no replica asked for or ready after 27s (bound 2m0s)
+  10:37:11.950Z [LargeBacklogDrains] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+LargeBacklogDrains, from the watch of the worker:
+  enqueue 10:26:41.051Z to 10:28:28.751Z (1000000 jobs in 1m47.7s, 9284 jobs/s, as the suite logs)
+  last job succeeded at about 10:36:44.051Z (enqueue start + 10m3s); the suite logged it at 10:36:43.762Z
+  state at the start of the enqueue (asked for, ready): (0, 0)
+  first asked for a replica +4.9 s, first ready +5.7 s
+  peak asked for 8 first at +25.2 s; peak ready 8 first at +26.7 s
+  fewest asked for after the first look at the peak: 8
+  drops to zero asked for, after the first scale-up and before 10:36:43.762Z: 0 []
+KEDAScalesToZeroAndBack, from the watch of the worker:
+  enqueue at about 10:25:41.794Z (the suite's log time 10:26:06.794Z less 25s); state then (0, 0)
+  first asked for +4.2 s, peak asked for 8 at +24.4 s, peak ready 4 at +10.2 s
+  drops to zero asked for, after the first scale-up and before 10:26:06.794Z: 0 []
+events of the namespace about the worker's scaling (reason, object: message; first seen, largest count, subtest):
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 0 to 1; 10:24:03.295Z, count 4, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Scaler external is built; 10:24:03.390Z, count 1, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Started scalers watch; 10:24:05.939Z, count 1, ProcessesJobs
+  ScaledObjectReady, ScaledObject/jobqueue-example-worker: ScaledObject is ready for scaling; 10:24:05.941Z, count 1, ProcessesJobs
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-2/jobqueue-example-worker from 1 to 0; 10:24:05.968Z, count 1, ProcessesJobs
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 1 to 0; 10:24:05.974Z, count 2, ProcessesJobs
+  KEDAScaleTargetActivated, ScaledObject/jobqueue-example-worker: Scaled apps/v1.Deployment jobqueue-doks2-2/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog; 10:24:10.966Z, count 1, ProcessesJobs
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 4; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:25:06.057Z, count 3, BrokerPodDeletionAndRollingRestartUnderLoad
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 1 to 4; 10:25:06.067Z, count 2, BrokerPodDeletionAndRollingRestartUnderLoad
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: All metrics below target; 10:25:21.092Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 4 to 8; 10:25:21.102Z, count 2, KEDAScalesToZeroAndBack
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-2/jobqueue-example-worker from 8 to 0; 10:25:35.964Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 8 to 0; 10:25:35.972Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 0 to 1; 10:25:45.989Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 1 to 4; 10:25:51.146Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 4 to 8; 10:26:06.176Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-5d86c5f8db from 8 to 0; 10:26:35.980Z, count 1, KEDAScalesToZeroAndBack
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:27:06.289Z, count 1, LargeBacklogDrains
+KEDA operator ERROR lines: 47 in all
+  7 x [Install] error: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp ADDR: connect: connection refused" (first 10:24:04.000Z)
+  7 x [Install] Scalers may be unreachable, will retry: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:04.000Z)
+  7 x [Install] Failed to create new HPA resource: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:04.000Z)
+  7 x [Install] failed to ensure HPA is correctly created for ScaledObject: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:04.000Z)
+  1 x [Install] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ef3c837dfdbd" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:24:04.000Z)
+  7 x [Install] Reconciler error: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:04.000Z)
+  2 x [Install] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ef3c85976093" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:24:04.000Z)
+  1 x [ProcessesJobs] error: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp ADDR: connect: connection refused" (first 10:24:05.000Z)
+  1 x [ProcessesJobs] Scalers may be unreachable, will retry: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:05.000Z)
+  1 x [ProcessesJobs] Failed to create new HPA resource: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:05.000Z)
+  1 x [ProcessesJobs] failed to ensure HPA is correctly created for ScaledObject: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:05.000Z)
+  1 x [ProcessesJobs] Reconciler error: no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker (first 10:24:05.000Z)
+  3 x [LargeBacklogDrains] Server rejected event (will not retry!): namespaces "jobqueue-doks2-1" not found (first 10:33:17.000Z)
+  1 x [LargeBacklogDrains] Server rejected event (will not retry!): Event "jobqueue-example-worker.18f2ef3c85976093" is invalid: action: Invalid value: "": can have at most 128 characters (first 10:33:17.000Z)
+broker log lines 'scaler backlog read failed': 0
+broker log lines by level: {'INFO': 10}
+jobqueue_store_call_seconds{op="backlog"} over 5 brokers: 179 calls, mean 5.256 ms
+  p50 at most 5.817 ms
+  p90 at most 11.450 ms
+  p99 at most 44.367 ms
+  p100 at most 87.333 ms
+  cumulative buckets (le ms: calls): 1.5: 16, 2.96: 87, 5.82: 140, 11.5: 162, 22.5: 173, 44.4: 178, 87.3: 179, 172: 179, 338: 179, 666: 179, 1.31e+03: 179, 2.58e+03: 179, 5.08e+03: 179, 1e+04: 179, inf: 179
+database sampler: 77 rounds in all, 58 from the start of the enqueue to the last success
+  largest backlog sampled: 885114 at 10:28:28.176Z (+107.1 s); the capped count took 18.739 ms, Buffers: shared hit=4950
+  the capped count over the drain: median 1.280 ms, max 27.398 ms, min 0.253 ms
+  per round (time, backlog, ms): +7 98180 0.395; +17 202397 16.067; +28 292770 12.594; +39 357438 27.398; +50 420617 7.447; +62 486271 12.049; +74 591588 1.162; +85 687252 10.079; +96 783564 0.501; +107 885114 18.739; +119 868760 0.787; +130 851252 0.687; +140 833627 0.464; +151 814302 0.935; +161 795850 0.47; +171 778085 0.639; +181 759091 0.892; +192 741547 0.711; +202 724261 2.677; +212 705058 20.396; +223 686182 1.802; +233 667874 2.883; +243 649322 3.471; +254 630690 3.672; +264 612977 0.414; +274 594785 0.365; +285 575871 0.726; +295 557887 0.745; +305 540074 0.778; +315 521107 0.84; +326 503259 0.878; +336 484322 2.282; +346 465164 2.405; +357 446661 1.399; +367 428473 3.508; +377 410243 9.036; +387 391605 0.383; +398 372935 0.382; +408 354591 0.689; +418 336286 0.972; +428 318156 4.264; +439 299945 1.101; +449 281153 3.224; +459 262322 3.197; +469 243697 5.552; +480 225123 5.651; +490 206576 5.454; +500 188091 0.603; +510 169030 0.813; +520 150277 2.592; +530 131481 1.606; +541 112967 1.834; +551 94417 3.196; +561 75940 0.253; +571 57286 0.558; +581 38471 0.559; +591 19833 0.891; +601 1628 9.402
+  sessions of the run's database (the sampler's own left out): max 101, median 98.0
+  active sessions: median 3.0, max 25
+  active sessions summed over the rounds, by wait event: -/- 159, Client/ClientRead 71, LWLock/BufferContent 66, LWLock/LockManager 7, IO/DataFileExtend 4, Lock/object 4, IPC/ProcarrayGroupUpdate 2, LWLock/ProcArray 2, Lock/transactionid 2, Lock/extend 1, LWLock/WALInsert 1
+final counts:
+  state   |  count
+  succeeded | 1003200
+  thumbnails
+  1003200
+
+== run 3 (done-3 = 0)
+subtests:
+  Install: pass, 10:38:45.169Z to 10:38:57.166Z, 12.0 s
+  ProcessesJobs: pass, 10:38:57.167Z to 10:39:08.125Z, 11.0 s
+  BrokerPodDeletionAndRollingRestartUnderLoad: pass, 10:39:08.125Z to 10:40:11.087Z, 63.0 s
+  KEDAScalesToZeroAndBack: pass, 10:40:11.087Z to 10:41:38.684Z, 87.6 s
+  LargeBacklogDrains: pass, 10:41:38.684Z to 10:52:18.294Z, 639.6 s
+  TestE2E: pass, ended 10:52:18.294Z
+the suite's log:
+  10:38:45.233Z [Install] e2e_test.go:175: database: the one that JOBQUEUE_E2E_DATABASE_URL names, queried from a client pod (testdata/psql-client.yaml)
+  10:39:03.180Z [ProcessesJobs] e2e_test.go:433: the worker had a ready replica 5s after the jobs were enqueued
+  10:39:08.122Z [ProcessesJobs] e2e_test.go:437: all 300 jobs succeeded 10s after they were enqueued
+  10:39:08.125Z [ProcessesJobs] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:39:28.725Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:520: 20s: deleted broker pod jobqueue-7b8d4b7ccd-2f2z2
+  10:39:48.732Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:528: 40s: restarted the broker Deployment
+  10:40:08.551Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:540: enqueued 2400 jobs in 59.9s
+  10:40:10.080Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:548: all 2400 jobs succeeded 2s after the load ended
+  10:40:10.802Z [BrokerPodDeletionAndRollingRestartUnderLoad] e2e_test.go:554: the slowest of the 2400 jobs took 11.07s from enqueue to finish
+  10:40:11.087Z [BrokerPodDeletionAndRollingRestartUnderLoad] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 2 time(s)
+  10:40:38.383Z [KEDAScalesToZeroAndBack] e2e_test.go:621: the worker has no backlog and scales to zero: no replica asked for or ready after 27s (bound 2m0s)
+  10:40:48.541Z [KEDAScalesToZeroAndBack] e2e_test.go:647: the worker had a ready replica 6s after the jobs were enqueued
+  10:41:09.078Z [KEDAScalesToZeroAndBack] e2e_test.go:651: all 500 jobs succeeded 26s after they were enqueued; the Deployment was asked for at most 8 replicas and at most 8 were ready
+  10:41:38.681Z [KEDAScalesToZeroAndBack] e2e_test.go:664: the worker has no backlog again and scales to zero: no replica asked for or ready after 29s (bound 2m0s)
+  10:41:38.684Z [KEDAScalesToZeroAndBack] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+  10:41:42.930Z [LargeBacklogDrains] e2e_test.go:751: the worker is idle before the backlog: no replica asked for or ready after 0s (bound 2m0s)
+  10:43:37.600Z [LargeBacklogDrains] e2e_test.go:760: enqueued 1000000 jobs in 1m54.3s (8752 jobs/s) with 16 callers
+  10:51:50.130Z [LargeBacklogDrains] e2e_test.go:773: all 1000000 jobs succeeded 10m7s after the enqueue began (1648 jobs/s) and 8m12s after it ended
+  10:51:50.130Z [LargeBacklogDrains] e2e_test.go:782: worker replicas: the first was ready 5.1s after the enqueue began; at most 8 were asked for (first at 24.3s) and at most 8 were ready, with a cap of 8; after that peak, at least 8 were asked for
+  10:52:18.291Z [LargeBacklogDrains] e2e_test.go:788: the worker has drained the backlog and scales to zero: no replica asked for or ready after 27s (bound 2m0s)
+  10:52:18.294Z [LargeBacklogDrains] kube_test.go:376: port-forward to jobqueue-grpc: kubectl started 1 time(s)
+LargeBacklogDrains, from the watch of the worker:
+  enqueue 10:41:43.300Z to 10:43:37.600Z (1000000 jobs in 1m54.3s, 8752 jobs/s, as the suite logs)
+  last job succeeded at about 10:51:50.300Z (enqueue start + 10m7s); the suite logged it at 10:51:50.130Z
+  state at the start of the enqueue (asked for, ready): (0, 0)
+  first asked for a replica +4.0 s, first ready +4.8 s
+  peak asked for 8 first at +24.3 s; peak ready 8 first at +25.7 s
+  fewest asked for after the first look at the peak: 8
+  drops to zero asked for, after the first scale-up and before 10:51:50.130Z: 0 []
+KEDAScalesToZeroAndBack, from the watch of the worker:
+  enqueue at about 10:40:43.078Z (the suite's log time 10:41:09.078Z less 26s); state then (0, 0)
+  first asked for +4.2 s, peak asked for 8 at +24.4 s, peak ready 8 at +25.4 s
+  drops to zero asked for, after the first scale-up and before 10:41:09.078Z: 0 []
+events of the namespace about the worker's scaling (reason, object: message; first seen, largest count, subtest):
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 0 to 1; 10:38:51.082Z, count 4, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Scaler external is built; 10:38:51.191Z, count 1, Install
+  ScaledObjectReady, ScaledObject/jobqueue-example-worker: ScaledObject is ready for scaling; 10:38:52.255Z, count 1, Install
+  KEDAScalersStarted, ScaledObject/jobqueue-example-worker: Started scalers watch; 10:38:52.257Z, count 1, Install
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-3/jobqueue-example-worker from 1 to 0; 10:38:52.283Z, count 1, Install
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 1 to 0; 10:38:52.289Z, count 2, Install
+  KEDAScaleTargetActivated, ScaledObject/jobqueue-example-worker: Scaled apps/v1.Deployment jobqueue-doks2-3/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog; 10:39:02.274Z, count 1, ProcessesJobs
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 4; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:40:07.399Z, count 3, BrokerPodDeletionAndRollingRestartUnderLoad
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 1 to 4; 10:40:07.407Z, count 2, BrokerPodDeletionAndRollingRestartUnderLoad
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: All metrics below target; 10:40:22.442Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-649d7966b5 from 4 to 8; 10:40:22.447Z, count 2, KEDAScalesToZeroAndBack
+  KEDAScaleTargetDeactivated, ScaledObject/jobqueue-example-worker: Deactivated apps/v1.Deployment jobqueue-doks2-3/jobqueue-example-worker from 8 to 0; 10:40:37.285Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-649d7966b5 from 8 to 0; 10:40:37.302Z, count 2, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 0 to 1; 10:40:47.299Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 1 to 4; 10:40:52.498Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled up replica set jobqueue-example-worker-5d86c5f8db from 4 to 8; 10:41:07.524Z, count 1, KEDAScalesToZeroAndBack
+  ScalingReplicaSet, Deployment/jobqueue-example-worker: Scaled down replica set jobqueue-example-worker-5d86c5f8db from 8 to 0; 10:41:37.303Z, count 1, KEDAScalesToZeroAndBack
+  SuccessfulRescale, HorizontalPodAutoscaler/keda-hpa-jobqueue-example-worker: New size: 8; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-wor; 10:42:07.632Z, count 1, LargeBacklogDrains
+KEDA operator ERROR lines: 4 in all
+  2 x [BrokerPodDeletionAndRollingRestartUnderLoad] Server rejected event (will not retry!): namespaces "jobqueue-doks2-2" not found (first 10:39:17.000Z)
+  2 x [LargeBacklogDrains] Server rejected event (will not retry!): namespaces "jobqueue-doks2-2" not found (first 10:45:17.000Z)
+broker log lines 'scaler backlog read failed': 0
+broker log lines by level: {'INFO': 10}
+jobqueue_store_call_seconds{op="backlog"} over 5 brokers: 183 calls, mean 6.204 ms
+  p50 at most 2.955 ms
+  p90 at most 22.539 ms
+  p99 at most 87.333 ms
+  p100 at most 87.333 ms
+  cumulative buckets (le ms: calls): 1.5: 14, 2.96: 97, 5.82: 139, 11.5: 164, 22.5: 172, 44.4: 178, 87.3: 183, 172: 183, 338: 183, 666: 183, 1.31e+03: 183, 2.58e+03: 183, 5.08e+03: 183, 1e+04: 183, inf: 183
+database sampler: 79 rounds in all, 59 from the start of the enqueue to the last success
+  largest backlog sampled: 882794 at 10:43:37.421Z (+114.1 s); the capped count took 3.085 ms, Buffers: shared hit=6395
+  the capped count over the drain: median 1.457 ms, max 27.371 ms, min 0.167 ms
+  per round (time, backlog, ms): +2 35584 0.252; +12 179207 1.475; +23 274673 1.872; +33 361046 3.643; +45 433548 3.781; +56 504066 5.546; +67 578744 9.93; +78 661727 17.713; +90 740653 21.893; +102 819980 27.371; +114 882794 3.085; +126 862459 0.501; +136 843786 1.489; +146 825431 1.631; +156 806242 6.629; +167 787449 3.534; +177 768775 3.408; +188 750307 1.547; +198 731241 0.365; +208 713625 0.56; +219 695386 1.46; +229 676720 0.673; +239 659095 0.798; +250 640669 0.469; +260 621533 1.348; +270 602859 2.179; +280 584156 1.278; +290 565779 3.345; +301 547675 2.332; +311 529311 0.295; +321 510451 0.719; +331 491863 0.895; +342 473523 0.793; +352 455524 3.952; +362 437030 4.028; +373 418843 0.281; +383 400326 1.227; +393 381539 0.442; +403 363447 0.823; +414 345620 1.059; +424 327044 1.528; +434 308436 0.663; +444 289914 1.537; +454 271231 1.029; +464 252812 1.418; +475 234754 2.716; +485 216496 2.584; +495 197902 0.746; +505 179489 0.709; +515 161297 1.591; +526 143275 1.457; +536 125983 8.872; +546 108382 0.419; +556 89626 0.746; +566 71492 0.597; +576 52981 7.73; +587 34672 0.696; +597 16760 1.012; +607 0 0.167
+  sessions of the run's database (the sampler's own left out): max 102, median 99
+  active sessions: median 3, max 32
+  active sessions summed over the rounds, by wait event: -/- 202, Client/ClientRead 85, LWLock/BufferContent 69, IPC/ProcarrayGroupUpdate 15, LWLock/WALInsert 2, LWLock/ProcArray 1
+final counts:
+  state   |  count
+  succeeded | 1003200
+  thumbnails
+  1003200
+
