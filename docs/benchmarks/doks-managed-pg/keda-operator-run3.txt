@@ -1,0 +1,71 @@
+2026-12-20T10:38:51Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f"}
+2026-12-20T10:38:51Z	INFO	Adding Finalizer for the ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f"}
+2026-12-20T10:38:51Z	INFO	metadata.finalizers: "finalizer.keda.sh": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f"}
+2026-12-20T10:38:51Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:38:51Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f", "HPA.Namespace": "jobqueue-doks2-3", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:38:52Z	INFO	Initializing Scaling logic according to ScaledObject Specification	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "afeae3b1-c44a-4a18-8402-e7c85004096f"}
+2026-12-20T10:38:52Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "85fa3643-1923-4e7b-8b56-29e671a8120f"}
+2026-12-20T10:38:52Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "85fa3643-1923-4e7b-8b56-29e671a8120f", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:38:52Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 1, "New Replicas Count": 0}
+2026-12-20T10:38:52Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "4c912e77-7962-48f4-b3b3-62a5d1827c59"}
+2026-12-20T10:38:52Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-3"}, "namespace": "jobqueue-doks2-3", "name": "jobqueue-example-worker", "reconcileID": "4c912e77-7962-48f4-b3b3-62a5d1827c59", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:39:02Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:39:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2f002cafcd66c"}, "error": "namespaces \"jobqueue-doks2-2\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).refreshExistingEventSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:133
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:39:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2f003f501494d"}, "error": "namespaces \"jobqueue-doks2-2\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).refreshExistingEventSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:133
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:39:42Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 1, "New Replicas Count": 0}
+2026-12-20T10:39:47Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:40:37Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}
+2026-12-20T10:40:47Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:41:37Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}
+2026-12-20T10:41:47Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:45:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2f002cafcd66c"}, "error": "namespaces \"jobqueue-doks2-2\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:45:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2f003f501494d"}, "error": "namespaces \"jobqueue-doks2-2\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:52:17Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-3", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}

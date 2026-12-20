@@ -1,0 +1,10 @@
+[pod/jobqueue-7bccb984cb-gq4j4/broker] {"time":"2026-12-20T10:24:57.723615417Z","level":"INFO","msg":"starting","version":"2a08453265f4"}
+[pod/jobqueue-7bccb984cb-gq4j4/broker] {"time":"2026-12-20T10:24:57.723689565Z","level":"INFO","msg":"broker started","grpc":"[::]:7070","http":"[::]:7071","scaler":"[::]:7072"}
+[pod/jobqueue-7bccb984cb-pcbvb/broker] {"time":"2026-12-20T10:24:58.736092957Z","level":"INFO","msg":"starting","version":"2a08453265f4"}
+[pod/jobqueue-7bccb984cb-pcbvb/broker] {"time":"2026-12-20T10:24:58.73615475Z","level":"INFO","msg":"broker started","grpc":"[::]:7070","http":"[::]:7071","scaler":"[::]:7072"}
+[pod/jobqueue-7bccb984cb-4bszq/broker] {"time":"2026-12-20T10:24:57.846456896Z","level":"INFO","msg":"starting","version":"2a08453265f4"}
+[pod/jobqueue-7bccb984cb-4bszq/broker] {"time":"2026-12-20T10:24:57.847417392Z","level":"INFO","msg":"broker started","grpc":"[::]:7070","http":"[::]:7071","scaler":"[::]:7072"}
+[pod/jobqueue-7bccb984cb-5dp69/broker] {"time":"2026-12-20T10:24:58.739904179Z","level":"INFO","msg":"starting","version":"2a08453265f4"}
+[pod/jobqueue-7bccb984cb-5dp69/broker] {"time":"2026-12-20T10:24:58.73996105Z","level":"INFO","msg":"broker started","grpc":"[::]:7070","http":"[::]:7071","scaler":"[::]:7072"}
+[pod/jobqueue-7bccb984cb-8m5rr/broker] {"time":"2026-12-20T10:24:57.920411628Z","level":"INFO","msg":"starting","version":"2a08453265f4"}
+[pod/jobqueue-7bccb984cb-8m5rr/broker] {"time":"2026-12-20T10:24:57.920851578Z","level":"INFO","msg":"broker started","grpc":"[::]:7070","http":"[::]:7071","scaler":"[::]:7072"}

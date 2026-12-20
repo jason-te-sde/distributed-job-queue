@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -45,6 +46,23 @@ const (
 
 	chartDir         = "../../deploy/helm/jobqueue"
 	postgresManifest = "../../deploy/kind/postgres.yaml"
+
+	// databaseSecret is the Secret that the chart reads the database URL from;
+	// the chart creates none. podDatabaseURL is the URL of the PostgreSQL pod
+	// of postgresManifest, whose credentials guard nothing.
+	databaseSecret = "jobqueue-database"
+	podDatabaseURL = "postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable"
+
+	// databaseURLEnv names a PostgreSQL database outside the cluster for the
+	// run to use instead of the pod of postgresManifest: a managed database,
+	// for a run on a managed cluster. See installDatabase.
+	databaseURLEnv = "JOBQUEUE_E2E_DATABASE_URL"
+	// psqlClientManifest is the pod that runs the suite's queries against that
+	// database, psqlClientDeploy its Deployment, and psqlClientURLVar the
+	// variable in which it has the URL, from databaseSecret.
+	psqlClientManifest = "testdata/psql-client.yaml"
+	psqlClientDeploy   = "psql"
+	psqlClientURLVar   = "JOBQUEUE_DATABASE_URL"
 
 	// commandTimeout bounds one kubectl, helm or psql call. Commands that
 	// wait for the cluster pass their own, longer bound.
@@ -491,12 +509,52 @@ func sampleReplicas(ctx context.Context, deploy string, interval time.Duration) 
 	}
 }
 
-// psqlErr runs sql in the PostgreSQL pod and returns the result without
-// headers or alignment: one line per row, columns separated by "|".
+// installDatabase puts the database of the run in place, with the Secret that
+// the chart reads its URL from. Without JOBQUEUE_E2E_DATABASE_URL that is a
+// PostgreSQL pod of the run's own. With it, the database is the one the
+// variable names, which must be empty, since the chart's migration Job creates
+// the schema. Its URL then goes into the Secret from a file in dir that only
+// its owner can read, so that it is on no command line, and a client pod that
+// reads the Secret runs the suite's queries (see psqlArgs).
+func installDatabase(t *testing.T, dir string) {
+	t.Helper()
+	external := os.Getenv(databaseURLEnv)
+	if external == "" {
+		t.Logf("database: a PostgreSQL pod of the run (%s)", postgresManifest)
+		kubectl(t, "apply", "--filename", postgresManifest)
+		waitRollout(t, "postgres", 3*time.Minute)
+		kubectl(t, "create", "secret", "generic", databaseSecret, "--from-literal=url="+podDatabaseURL)
+		return
+	}
+	t.Logf("database: the one that %s names, queried from a client pod (%s)", databaseURLEnv, psqlClientManifest)
+	urlFile := filepath.Join(dir, "database-url")
+	if err := os.WriteFile(urlFile, []byte(external), 0o600); err != nil {
+		t.Fatalf("write the database URL: %v", err)
+	}
+	kubectl(t, "create", "secret", "generic", databaseSecret, "--from-file=url="+urlFile)
+	kubectl(t, "apply", "--filename", psqlClientManifest)
+	waitRollout(t, psqlClientDeploy, 3*time.Minute)
+}
+
+// psqlArgs returns the arguments of the kubectl command that runs sql with
+// psql against the database of the run: in the PostgreSQL pod, or, with an
+// external database, in the client pod. That pod has the URL in its
+// environment, and the shell in the pod expands it, so that the URL is on no
+// command line.
+func psqlArgs(sql string) []string {
+	output := []string{"--no-psqlrc", "--tuples-only", "--no-align", "--set=ON_ERROR_STOP=1", "--command", sql}
+	if os.Getenv(databaseURLEnv) == "" {
+		return append([]string{"exec", "deploy/postgres", "--", "psql", "--username=postgres", "--dbname=postgres"}, output...)
+	}
+	script := `exec psql --dbname="$` + psqlClientURLVar + `" "$@"`
+	return append([]string{"exec", "deploy/" + psqlClientDeploy, "--", "sh", "-c", script, "psql"}, output...)
+}
+
+// psqlErr runs sql against the database of the run (see psqlArgs) and returns
+// the result without headers or alignment: one line per row, columns separated
+// by "|".
 func psqlErr(sql string) (string, error) {
-	return kubectlErr("exec", "deploy/postgres", "--", "psql",
-		"--username=postgres", "--dbname=postgres", "--no-psqlrc",
-		"--tuples-only", "--no-align", "--set=ON_ERROR_STOP=1", "--command", sql)
+	return kubectlErr(psqlArgs(sql)...)
 }
 
 // psql runs sql in the PostgreSQL pod, like psqlErr, and fails the test if it

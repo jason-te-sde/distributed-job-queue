@@ -1,0 +1,305 @@
+LAST SEEN   TYPE      REASON                       OBJECT                                                     MESSAGE
+13m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-xwbhh                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-xwbhh to djq-pool-3lq197
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-hmgsb               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-hmgsb to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-jf2gl               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-jf2gl to djq-pool-3lq19m
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-jmgt9               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-jmgt9 to djq-pool-3lq197
+13m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-k22w8               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-k22w8 to djq-pool-3lq19m
+12m         Normal    Scheduled                    pod/jobqueue-798756c49b-ln6jw                              Successfully assigned jobqueue-doks2-1/jobqueue-798756c49b-ln6jw to djq-pool-3lq19m
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-dhmbq               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-dhmbq to djq-pool-3lq197
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-9ndsv               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-9ndsv to djq-pool-3lq19m
+13m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-9lkvm               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-9lkvm to djq-pool-3lq19m
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-kn4rd               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-kn4rd to djq-pool-3lq19m
+12m         Normal    Scheduled                    pod/jobqueue-798756c49b-mnc7p                              Successfully assigned jobqueue-doks2-1/jobqueue-798756c49b-mnc7p to djq-pool-3lq19m
+12m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-l8g5f               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-l8g5f to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-7rm8t               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-7rm8t to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-nc4rq               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-nc4rq to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-qwmmg               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-qwmmg to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-798756c49b-mp94k                              Successfully assigned jobqueue-doks2-1/jobqueue-798756c49b-mp94k to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-v4nq8               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-v4nq8 to djq-pool-3lq197
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-4z9jc               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-4z9jc to djq-pool-3lq19m
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-vv7jg               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-vv7jg to djq-pool-3lq197
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-wx5qm               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-wx5qm to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-798756c49b-xlx4w                              Successfully assigned jobqueue-doks2-1/jobqueue-798756c49b-xlx4w to djq-pool-3lq197
+10m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-xhvbw               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-xhvbw to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-798756c49b-lc8qq                              Successfully assigned jobqueue-doks2-1/jobqueue-798756c49b-lc8qq to djq-pool-3lq19m
+13m         Normal    KEDAScalersStarted           scaledobject/jobqueue-example-worker                       Scaler external is built
+13m         Normal    KEDAScalersStarted           scaledobject/jobqueue-example-worker                       Started scalers watch
+13m         Normal    ScaledObjectReady            scaledobject/jobqueue-example-worker                       ScaledObject is ready for scaling
+13m         Normal    KEDAScaleTargetDeactivated   scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 1 to 0
+13m         Normal    ScaledObjectReady            scaledobject/jobqueue-example-worker                       ScaledObject is ready for scaling
+13m         Normal    KEDAScaleTargetActivated     scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+13m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-7w2rs                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-7w2rs to djq-pool-3lq19m
+12m         Normal    KEDAScaleTargetDeactivated   scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 1 to 0
+12m         Normal    KEDAScaleTargetActivated     scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+11m         Normal    KEDAScaleTargetDeactivated   scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 8 to 0
+11m         Normal    KEDAScaleTargetActivated     scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-zdmbz               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-zdmbz to djq-pool-3lq19m
+13m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-f8xsb                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-f8xsb to djq-pool-3lq19m
+10m         Normal    KEDAScaleTargetDeactivated   scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 8 to 0
+10m         Normal    KEDAScaleTargetActivated     scaledobject/jobqueue-example-worker                       Scaled apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 0 to 1, triggered by s0-jobqueue-thumbnails-backlog
+1s          Normal    KEDAScaleTargetDeactivated   scaledobject/jobqueue-example-worker                       Deactivated apps/v1.Deployment jobqueue-doks2-1/jobqueue-example-worker from 8 to 0
+10m         Normal    Scheduled                    pod/jobqueue-migrate-dk4fs                                 Successfully assigned jobqueue-doks2-1/jobqueue-migrate-dk4fs to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-vpssv               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-vpssv to djq-pool-3lq19m
+12m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-nbcq9                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-nbcq9 to djq-pool-3lq197
+13m         Normal    Scheduled                    pod/jobqueue-migrate-gb5vf                                 Successfully assigned jobqueue-doks2-1/jobqueue-migrate-gb5vf to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-p886k               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-p886k to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-migrate-tkt66                                 Successfully assigned jobqueue-doks2-1/jobqueue-migrate-tkt66 to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-c7r62               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-c7r62 to djq-pool-3lq197
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-8n2p6               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-8n2p6 to djq-pool-3lq197
+13m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-vwwnt                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-vwwnt to djq-pool-3lq197
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-79bnf               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-79bnf to djq-pool-3lq197
+13m         Normal    Scheduled                    pod/psql-579d567bdc-r6bkb                                  Successfully assigned jobqueue-doks2-1/psql-579d567bdc-r6bkb to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-75ljw               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-75ljw to djq-pool-3lq197
+12m         Normal    Scheduled                    pod/jobqueue-example-worker-649d7966b5-gcmn4               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-649d7966b5-gcmn4 to djq-pool-3lq19m
+11m         Normal    Scheduled                    pod/jobqueue-example-worker-5d86c5f8db-27pgt               Successfully assigned jobqueue-doks2-1/jobqueue-example-worker-5d86c5f8db-27pgt to djq-pool-3lq19m
+13m         Normal    Scheduled                    pod/jobqueue-7b8d4b7ccd-z2c8n                              Successfully assigned jobqueue-doks2-1/jobqueue-7b8d4b7ccd-z2c8n to djq-pool-3lq19m
+13m         Normal    SuccessfulCreate             replicaset/psql-579d567bdc                                 Created pod: psql-579d567bdc-r6bkb
+13m         Normal    Pulled                       pod/psql-579d567bdc-r6bkb                                  Container image "postgres:18" already present on machine and can be accessed by the pod
+13m         Normal    Created                      pod/psql-579d567bdc-r6bkb                                  Container created
+13m         Normal    Started                      pod/psql-579d567bdc-r6bkb                                  Container started
+13m         Normal    ScalingReplicaSet            deployment/psql                                            Scaled up replica set psql-579d567bdc from 0 to 1
+13m         Normal    Started                      pod/jobqueue-migrate-gb5vf                                 Container started
+13m         Normal    Created                      pod/jobqueue-migrate-gb5vf                                 Container created
+13m         Normal    Pulled                       pod/jobqueue-migrate-gb5vf                                 Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    SuccessfulCreate             job/jobqueue-migrate                                       Created pod: jobqueue-migrate-gb5vf
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-xwbhh
+13m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-vwwnt                              Container created
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-z2c8n
+13m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-xwbhh                              Container created
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-f8xsb
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-vwwnt
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-7w2rs
+13m         Normal    Completed                    job/jobqueue-migrate                                       Job completed
+13m         Normal    NoPods                       poddisruptionbudget/jobqueue                               No matching pods found
+13m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-xwbhh                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled up replica set jobqueue-7b8d4b7ccd from 0 to 5
+13m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-vwwnt                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-k22w8
+13m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-f8xsb                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-7w2rs                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-vwwnt                              Readiness probe failed: Get "http://10.121.0.70:7071/readyz": dial tcp 10.121.0.70:7071: connect: connection refused
+13m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-z2c8n                              Container created
+13m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-z2c8n                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-vwwnt                              Container started
+13m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-k22w8               Container created
+13m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-z2c8n                              Container started
+13m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-z2c8n                              Readiness probe failed: Get "http://10.121.0.240:7071/readyz": dial tcp 10.121.0.240:7071: connect: connection refused
+13m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-f8xsb                              Readiness probe failed: Get "http://10.121.0.146:7071/readyz": dial tcp 10.121.0.146:7071: connect: connection refused
+13m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-xwbhh                              Container started
+13m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-7w2rs                              Container created
+13m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-7w2rs                              Container started
+13m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-7w2rs                              Readiness probe failed: Get "http://10.121.0.245:7071/readyz": dial tcp 10.121.0.245:7071: connect: connection refused
+13m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-k22w8               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+13m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-k22w8               Container started
+13m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-f8xsb                              Container created
+13m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-f8xsb                              Container started
+13m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-k22w8
+13m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-k22w8               Stopping container worker
+13m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-9lkvm
+13m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-9lkvm               Container created
+13m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-9lkvm               Container started
+13m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-9lkvm               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-7b8d4b7ccd                             Created pod: jobqueue-7b8d4b7ccd-nbcq9
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-7w2rs                              Stopping container broker
+12m         Normal    Pulled                       pod/jobqueue-7b8d4b7ccd-nbcq9                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    Started                      pod/jobqueue-7b8d4b7ccd-nbcq9                              Container started
+12m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-nbcq9                              Readiness probe failed: Get "http://10.121.0.55:7071/readyz": dial tcp 10.121.0.55:7071: connect: connection refused
+12m         Normal    Created                      pod/jobqueue-7b8d4b7ccd-nbcq9                              Container created
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-9lkvm
+12m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-9lkvm               Stopping container worker
+12m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-649d7966b5 from 1 to 0
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-l8g5f
+12m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-l8g5f               Container created
+12m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-l8g5f               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-l8g5f               Container started
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-798756c49b                             Created pod: jobqueue-798756c49b-ln6jw
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-nbcq9                              Stopping container broker
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-7b8d4b7ccd                             Deleted pod: jobqueue-7b8d4b7ccd-nbcq9
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled up replica set jobqueue-798756c49b from 2 to 3
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled down replica set jobqueue-7b8d4b7ccd from 5 to 4
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled up replica set jobqueue-798756c49b from 0 to 2
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-798756c49b                             Created pod: jobqueue-798756c49b-mnc7p
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-798756c49b                             Created pod: jobqueue-798756c49b-mp94k
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled down replica set jobqueue-7b8d4b7ccd from 4 to 3
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-798756c49b                             Created pod: jobqueue-798756c49b-xlx4w
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-7b8d4b7ccd                             Deleted pod: jobqueue-7b8d4b7ccd-z2c8n
+12m         Normal    Created                      pod/jobqueue-798756c49b-ln6jw                              Container created
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-z2c8n                              Stopping container broker
+12m         Normal    Started                      pod/jobqueue-798756c49b-ln6jw                              Container started
+12m         Warning   Unhealthy                    pod/jobqueue-798756c49b-ln6jw                              Readiness probe failed: Get "http://10.121.0.254:7071/readyz": dial tcp 10.121.0.254:7071: connect: connection refused
+12m         Normal    Pulled                       pod/jobqueue-798756c49b-mnc7p                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled up replica set jobqueue-798756c49b from 3 to 4
+12m         Warning   Unhealthy                    pod/jobqueue-798756c49b-mp94k                              Readiness probe failed: Get "http://10.121.0.91:7071/readyz": dial tcp 10.121.0.91:7071: connect: connection refused
+12m         Normal    Started                      pod/jobqueue-798756c49b-mp94k                              Container started
+12m         Normal    Created                      pod/jobqueue-798756c49b-mp94k                              Container created
+12m         Normal    Pulled                       pod/jobqueue-798756c49b-mp94k                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Warning   Unhealthy                    pod/jobqueue-798756c49b-mnc7p                              Readiness probe failed: Get "http://10.121.0.137:7071/readyz": dial tcp 10.121.0.137:7071: connect: connection refused
+12m         Normal    Started                      pod/jobqueue-798756c49b-mnc7p                              Container started
+12m         Normal    Pulled                       pod/jobqueue-798756c49b-ln6jw                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    Created                      pod/jobqueue-798756c49b-mnc7p                              Container created
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled down replica set jobqueue-7b8d4b7ccd from 2 to 1
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-798756c49b                             Created pod: jobqueue-798756c49b-lc8qq
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-f8xsb                              Stopping container broker
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-vwwnt                              Stopping container broker
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled down replica set jobqueue-7b8d4b7ccd from 3 to 2
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-7b8d4b7ccd                             Deleted pod: jobqueue-7b8d4b7ccd-f8xsb
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-7b8d4b7ccd                             Deleted pod: jobqueue-7b8d4b7ccd-vwwnt
+12m         Normal    Created                      pod/jobqueue-798756c49b-xlx4w                              Container created
+12m         Normal    Started                      pod/jobqueue-798756c49b-xlx4w                              Container started
+12m         Normal    Pulled                       pod/jobqueue-798756c49b-xlx4w                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        Scaled up replica set jobqueue-798756c49b from 4 to 5
+12m         Normal    ScalingReplicaSet            deployment/jobqueue                                        (combined from similar events): Scaled down replica set jobqueue-7b8d4b7ccd from 1 to 0
+12m         Normal    Killing                      pod/jobqueue-7b8d4b7ccd-xwbhh                              Stopping container broker
+12m         Normal    SuccessfulDelete             replicaset/jobqueue-7b8d4b7ccd                             Deleted pod: jobqueue-7b8d4b7ccd-xwbhh
+12m         Warning   Unhealthy                    pod/jobqueue-798756c49b-lc8qq                              Readiness probe failed: Get "http://10.121.0.163:7071/readyz": dial tcp 10.121.0.163:7071: connect: connection refused
+12m         Normal    Started                      pod/jobqueue-798756c49b-lc8qq                              Container started
+12m         Normal    Created                      pod/jobqueue-798756c49b-lc8qq                              Container created
+12m         Normal    Pulled                       pod/jobqueue-798756c49b-lc8qq                              Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Warning   Unhealthy                    pod/jobqueue-7b8d4b7ccd-vwwnt                              Readiness probe failed: HTTP probe failed with statuscode: 503
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-gcmn4
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-qwmmg
+12m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-v4nq8
+12m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-v4nq8               Container created
+12m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-gcmn4               Container started
+12m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-gcmn4               Container created
+12m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-v4nq8               Container started
+12m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-gcmn4               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-v4nq8               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+12m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-qwmmg               Container started
+12m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-qwmmg               Container created
+12m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-qwmmg               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-7rm8t
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-nc4rq
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              Created pod: jobqueue-example-worker-649d7966b5-jf2gl
+11m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-nc4rq               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-wx5qm               Container started
+11m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-wx5qm               Container created
+11m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-wx5qm               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-jf2gl               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-jf2gl               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-jf2gl               Container started
+11m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-nc4rq               Container started
+11m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-nc4rq               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-7rm8t               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-7rm8t               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-7rm8t               Container started
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-nc4rq
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-gcmn4
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-v4nq8
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-qwmmg
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-7rm8t               Stopping container worker
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-7rm8t
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-wx5qm
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-l8g5f               Stopping container worker
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              (combined from similar events): Deleted pod: jobqueue-example-worker-649d7966b5-jf2gl
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-gcmn4               Stopping container worker
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-qwmmg               Stopping container worker
+11m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-l8g5f
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-nc4rq               Stopping container worker
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-wx5qm               Stopping container worker
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-jf2gl               Stopping container worker
+11m         Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-v4nq8               Stopping container worker
+11m         Normal    SuccessfulCreate             job/jobqueue-migrate                                       Created pod: jobqueue-migrate-tkt66
+11m         Normal    Pulled                       pod/jobqueue-migrate-tkt66                                 Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Started                      pod/jobqueue-migrate-tkt66                                 Container started
+11m         Normal    Created                      pod/jobqueue-migrate-tkt66                                 Container created
+11m         Normal    Completed                    job/jobqueue-migrate                                       Job completed
+11m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5d86c5f8db from 0 to 1
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-vpssv
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-vpssv               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-vpssv               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-vpssv               Container started
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-75ljw
+11m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5d86c5f8db from 1 to 4
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-8n2p6
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-27pgt
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-27pgt               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-75ljw               Container started
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-8n2p6               Container started
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-27pgt               Container started
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-27pgt               Container created
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-8n2p6               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-75ljw               Container created
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-8n2p6               Container created
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-75ljw               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-5d86c5f8db from 4 to 8
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-zdmbz
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-c7r62
+11m         Normal    SuccessfulRescale            horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 8; reason: All metrics below target
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-p886k
+11m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-5d86c5f8db              Created pod: jobqueue-example-worker-5d86c5f8db-79bnf
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-p886k               Container started
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-79bnf               Container created
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-c7r62               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-p886k               Container created
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-p886k               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-zdmbz               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-zdmbz               Container started
+11m         Normal    Created                      pod/jobqueue-example-worker-5d86c5f8db-c7r62               Container created
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-c7r62               Container started
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-zdmbz               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Pulled                       pod/jobqueue-example-worker-5d86c5f8db-79bnf               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+11m         Normal    Started                      pod/jobqueue-example-worker-5d86c5f8db-79bnf               Container started
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-zdmbz
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-8n2p6               Stopping container worker
+10m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-5d86c5f8db from 8 to 0
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-vpssv               Stopping container worker
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-c7r62               Stopping container worker
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-75ljw               Stopping container worker
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-27pgt
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-vpssv
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-c7r62
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-75ljw
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-79bnf               Stopping container worker
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-zdmbz               Stopping container worker
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-p886k
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-8n2p6
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-27pgt               Stopping container worker
+10m         Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-5d86c5f8db              Deleted pod: jobqueue-example-worker-5d86c5f8db-79bnf
+10m         Normal    Killing                      pod/jobqueue-example-worker-5d86c5f8db-p886k               Stopping container worker
+10m         Normal    Created                      pod/jobqueue-migrate-dk4fs                                 Container created
+10m         Normal    Pulled                       pod/jobqueue-migrate-dk4fs                                 Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    SuccessfulCreate             job/jobqueue-migrate                                       Created pod: jobqueue-migrate-dk4fs
+10m         Normal    Started                      pod/jobqueue-migrate-dk4fs                                 Container started
+10m         Normal    Completed                    job/jobqueue-migrate                                       Job completed
+10m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-649d7966b5 from 0 to 1
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-kn4rd               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-kn4rd               Container created
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-kn4rd               Container started
+10m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-649d7966b5 from 1 to 4
+10m         Normal    SuccessfulRescale            horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 4; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-hmgsb               Container started
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-jmgt9               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-hmgsb               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-jmgt9               Container started
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-hmgsb               Container created
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-jmgt9               Container created
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-vv7jg               Container started
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-vv7jg               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-vv7jg               Container created
+10m         Normal    SuccessfulCreate             replicaset/jobqueue-example-worker-649d7966b5              (combined from similar events): Created pod: jobqueue-example-worker-649d7966b5-4z9jc
+10m         Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled up replica set jobqueue-example-worker-649d7966b5 from 4 to 8
+10m         Normal    SuccessfulRescale            horizontalpodautoscaler/keda-hpa-jobqueue-example-worker   New size: 8; reason: external metric s0-jobqueue-thumbnails-backlog(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: jobqueue-example-worker,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-dhmbq               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-9ndsv               Container created
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-xhvbw               Container created
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-4z9jc               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-4z9jc               Container created
+10m         Normal    Created                      pod/jobqueue-example-worker-649d7966b5-dhmbq               Container created
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-9ndsv               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Pulled                       pod/jobqueue-example-worker-649d7966b5-xhvbw               Container image "jq:2a08453265f4" already present on machine and can be accessed by the pod
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-dhmbq               Container started
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-4z9jc               Container started
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-9ndsv               Container started
+10m         Normal    Started                      pod/jobqueue-example-worker-649d7966b5-xhvbw               Container started
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-dhmbq               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-kn4rd               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-4z9jc               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-hmgsb               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-vv7jg               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-xhvbw               Stopping container worker
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-9ndsv               Stopping container worker
+2s          Normal    ScalingReplicaSet            deployment/jobqueue-example-worker                         Scaled down replica set jobqueue-example-worker-649d7966b5 from 8 to 0
+2s          Normal    Killing                      pod/jobqueue-example-worker-649d7966b5-jmgt9               Stopping container worker
+2s          Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-hmgsb
+2s          Normal    SuccessfulDelete             replicaset/jobqueue-example-worker-649d7966b5              Deleted pod: jobqueue-example-worker-649d7966b5-dhmbq

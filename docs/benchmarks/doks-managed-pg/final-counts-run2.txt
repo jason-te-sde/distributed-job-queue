@@ -1,0 +1,12 @@
+SELECT state, count(*) FROM jobqueue.jobs GROUP BY state ORDER BY state
+   state   |  count  
+-----------+---------
+ succeeded | 1003200
+(1 row)
+
+SELECT count(*) AS thumbnails FROM thumbnails
+ thumbnails 
+------------
+    1003200
+(1 row)
+

@@ -106,6 +106,7 @@ JOBQUEUE_E2E_IMAGE=jq:e2e go test -tags e2e -count=1 -timeout 40m -v ./test/e2e/
 | `JOBQUEUE_E2E_BROKERS` | kubernetes | Broker replicas, 2 by default; the fault subtest expects this many pods |
 | `JOBQUEUE_E2E_MAX_WORKERS` | kubernetes | The cap on the example worker's replicas (`example.keda.maxReplicas`), 5 by default |
 | `JOBQUEUE_E2E_BACKLOG` | kubernetes | Jobs that `LargeBacklogDrains` enqueues at once, 3,000 by default |
+| `JOBQUEUE_E2E_DATABASE_URL` | kubernetes | An empty PostgreSQL database outside the cluster, such as a managed one, for the run to use instead of its own PostgreSQL pod. The URL reaches the chart's Secret through a file and the suite's queries through a client pod (`test/e2e/testdata/psql-client.yaml`) that reads it from that Secret, so it is on no command line. Unset, the run starts `deploy/kind/postgres.yaml`, as CI does |
 
 A failing chaos run saves the process logs and every history file under `test/chaos/artifacts/`, and CI uploads them. The Kubernetes run pins itself to the current kubectl context and starts only on a kind cluster whose API server is on a loopback address, or on the one context that `JOBQUEUE_E2E_CONTEXT` names; a failing run dumps the state of the cluster, which CI uploads.
 

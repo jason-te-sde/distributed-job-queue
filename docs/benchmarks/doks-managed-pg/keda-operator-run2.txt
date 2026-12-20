@@ -1,0 +1,764 @@
+2026-12-20T10:24:03Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74"}
+2026-12-20T10:24:03Z	INFO	Adding Finalizer for the ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74"}
+2026-12-20T10:24:03Z	INFO	metadata.finalizers: "finalizer.keda.sh": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74"}
+2026-12-20T10:24:03Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:03Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2ef3c837dfdbd"}, "error": "Event \"jobqueue-example-worker.18f2ef3c837dfdbd\" is invalid: action: Invalid value: \"\": can have at most 128 characters"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).attemptRecording
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:211
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).recordToSink.func1
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:200
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "d9da2594-417d-46d1-8a5f-92c5af3bba74", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2ef3c85976093"}, "error": "Event \"jobqueue-example-worker.18f2ef3c85976093\" is invalid: action: Invalid value: \"\": can have at most 128 characters"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).attemptRecording
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:211
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).recordToSink.func1
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:200
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "40a696cf-280d-41a6-adb2-955370ef834c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2ef3c85976093"}, "error": "Event \"jobqueue-example-worker.18f2ef3c85976093\" is invalid: action: Invalid value: \"\": can have at most 128 characters"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).attemptRecording
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:211
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).recordToSink.func1
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:200
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9fc586c7-15a4-4866-ae5c-3d3988d8c093", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "5aebe3b9-24f5-40bf-920e-506eb9859c8c", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "966755ac-6289-458b-8622-4ca8d137b233", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "49f3bfaf-348f-47e7-a424-1e2c6bacb9c1", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046"}
+2026-12-20T10:24:04Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:04Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:04Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:04Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "ad70fb72-48dc-4a8f-8d10-007ab7e8c046", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288"}
+2026-12-20T10:24:05Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:05Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:05Z	ERROR	external_scaler	error	{"type": "ScaledObject", "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "error": "rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 10.120.43.69:7072: connect: connection refused\""}
+github.com/kedacore/keda/v2/pkg/scalers.(*externalScaler).GetMetricSpecForScaling
+	/workspace/pkg/scalers/external_scaler.go:189
+github.com/kedacore/keda/v2/pkg/scaling/cache.(*ScalersCache).GetMetricSpecForScaling
+	/workspace/pkg/scaling/cache/scalers_cache.go:201
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:272
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	ERROR	Scalers may be unreachable, will retry	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).getScaledObjectMetricSpecs
+	/workspace/controllers/keda/hpa.go:276
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).newHPAForScaledObject
+	/workspace/controllers/keda/hpa.go:74
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:57
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	ERROR	Failed to create new HPA resource	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).createAndDeployNewHPA
+	/workspace/controllers/keda/hpa.go:59
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).ensureHPAForScaledObjectExists
+	/workspace/controllers/keda/scaledobject_controller.go:531
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).reconcileScaledObject
+	/workspace/controllers/keda/scaledobject_controller.go:316
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	ERROR	failed to ensure HPA is correctly created for ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+github.com/kedacore/keda/v2/controllers/keda.(*ScaledObjectReconciler).Reconcile
+	/workspace/controllers/keda/scaledobject_controller.go:213
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:221
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:478
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	ERROR	Reconciler error	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "eb7e8fc8-7982-4ff9-95b5-77dbd506a288", "error": "no metric specs returned from scalers for ScaledObject jobqueue-doks2-2/jobqueue-example-worker"}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:494
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:437
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	/go/pkg/mod/sigs.k8s.io/controller-runtime@v0.24.1/pkg/internal/controller/controller.go:312
+2026-12-20T10:24:05Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9021b47d-6975-41f7-b186-30b34b8ff8f9"}
+2026-12-20T10:24:05Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9021b47d-6975-41f7-b186-30b34b8ff8f9", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:05Z	INFO	Creating a new HPA	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9021b47d-6975-41f7-b186-30b34b8ff8f9", "HPA.Namespace": "jobqueue-doks2-2", "HPA.Name": "keda-hpa-jobqueue-example-worker"}
+2026-12-20T10:24:05Z	INFO	Initializing Scaling logic according to ScaledObject Specification	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "9021b47d-6975-41f7-b186-30b34b8ff8f9"}
+2026-12-20T10:24:05Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "76900c0e-00f0-45ba-b9dd-9b6b7a2e1dd4"}
+2026-12-20T10:24:05Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "76900c0e-00f0-45ba-b9dd-9b6b7a2e1dd4", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:05Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 1, "New Replicas Count": 0}
+2026-12-20T10:24:06Z	INFO	Reconciling ScaledObject	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "c2de4c65-fe5a-4e37-a04c-f2462c0e4dff"}
+2026-12-20T10:24:06Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"jobqueue-example-worker","namespace":"jobqueue-doks2-2"}, "namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker", "reconcileID": "c2de4c65-fe5a-4e37-a04c-f2462c0e4dff", "resource": "apps/v1.Deployment", "name": "jobqueue-example-worker"}
+2026-12-20T10:24:10Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:24:40Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 1, "New Replicas Count": 0}
+2026-12-20T10:24:45Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:25:35Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}
+2026-12-20T10:25:46Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:26:35Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}
+2026-12-20T10:26:45Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 0, "New Replicas Count": 1}
+2026-12-20T10:33:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-1", "name": "jobqueue-example-worker.18f2ef349e87bc72"}, "error": "namespaces \"jobqueue-doks2-1\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:33:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-1", "name": "jobqueue-example-worker.18f2ef38ea8dddbc"}, "error": "namespaces \"jobqueue-doks2-1\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:33:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-2", "name": "jobqueue-example-worker.18f2ef3c85976093"}, "error": "Event \"jobqueue-example-worker.18f2ef3c85976093\" is invalid: action: Invalid value: \"\": can have at most 128 characters"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:33:17Z	ERROR	events	Server rejected event (will not retry!)	{"event": {"namespace": "jobqueue-doks2-1", "name": "jobqueue-example-worker.18f2ef35c8993ca4"}, "error": "namespaces \"jobqueue-doks2-1\" not found"}
+k8s.io/client-go/tools/events.recordEvent
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:270
+k8s.io/client-go/tools/events.(*eventBroadcasterImpl).finishSeries
+	/go/pkg/mod/k8s.io/client-go@v0.36.4/tools/events/event_broadcaster.go:153
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext.func1
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:255
+k8s.io/apimachinery/pkg/util/wait.BackoffUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:256
+k8s.io/apimachinery/pkg/util/wait.JitterUntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:223
+k8s.io/apimachinery/pkg/util/wait.UntilWithContext
+	/go/pkg/mod/k8s.io/apimachinery@v0.36.4/pkg/util/wait/backoff.go:172
+2026-12-20T10:37:11Z	INFO	scaleexecutor	Successfully set ScaleTarget replicas count to ScaledObject minReplicaCount	{"scaledobject.Name": "jobqueue-example-worker", "scaledObject.Namespace": "jobqueue-doks2-2", "scaleTarget.Name": "jobqueue-example-worker", "Original Replicas Count": 8, "New Replicas Count": 0}

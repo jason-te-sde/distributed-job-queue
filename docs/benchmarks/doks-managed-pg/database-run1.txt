@@ -1,0 +1,2712 @@
+# 2026-12-20T10:09:00.363Z
+ERROR:  relation "jobqueue.jobs" does not exist
+LINE 1: SELECT 'backlog', count(*) FROM jobqueue.jobs
+                                        ^
+# 2026-12-20T10:09:10.570Z
+ERROR:  relation "jobqueue.jobs" does not exist
+LINE 1: SELECT 'backlog', count(*) FROM jobqueue.jobs
+                                        ^
+# 2026-12-20T10:09:20.654Z
+sessions idle Client ClientRead 16
+backlog 0
+Result  (cost=4.36..4.37 rows=1 width=16) (actual time=0.014..0.015 rows=1.00 loops=1)
+  Buffers: shared hit=3
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.18..2.19 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Limit  (cost=0.14..2.16 rows=1 width=20) (actual time=0.009..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=2
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..2.14 rows=1 width=20) (actual time=0.008..0.008 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=2
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.001..0.002 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.001..0.001 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=45
+Planning Time: 0.299 ms
+Execution Time: 0.046 ms
+# 2026-12-20T10:09:30.724Z
+sessions idle Client ClientRead 23
+backlog 0
+Result  (cost=4.53..4.54 rows=1 width=16) (actual time=0.026..0.028 rows=1.00 loops=1)
+  Buffers: shared hit=4
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.32..2.33 rows=1 width=8) (actual time=0.020..0.021 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..2.31 rows=1 width=20) (actual time=0.018..0.019 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.004..0.005 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..2.29 rows=1 width=20) (actual time=0.017..0.017 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=2.17..2.18 rows=1 width=8) (actual time=0.004..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..2.16 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.14..2.16 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=33
+Planning Time: 0.371 ms
+Execution Time: 0.075 ms
+# 2026-12-20T10:09:40.795Z
+sessions idle Client ClientRead 25
+backlog 0
+Result  (cost=6.57..6.58 rows=1 width=16) (actual time=0.025..0.026 rows=1.00 loops=1)
+  Buffers: shared hit=5
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.32..2.33 rows=1 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..2.31 rows=1 width=20) (actual time=0.012..0.012 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..2.29 rows=1 width=20) (actual time=0.011..0.011 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=4.21..4.22 rows=1 width=8) (actual time=0.011..0.011 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Limit  (cost=0.14..4.20 rows=1 width=20) (actual time=0.010..0.010 rows=0.00 loops=1)
+                Buffers: shared hit=2
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.14..4.20 rows=1 width=20) (actual time=0.010..0.010 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=33
+Planning Time: 0.248 ms
+Execution Time: 0.055 ms
+# 2026-12-20T10:09:50.865Z
+sessions idle Client ClientRead 29
+backlog 3
+Result  (cost=7.58..7.59 rows=1 width=16) (actual time=0.048..0.049 rows=1.00 loops=1)
+  Buffers: shared hit=8
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.32..2.33 rows=1 width=8) (actual time=0.033..0.034 rows=1.00 loops=1)
+          Buffers: shared hit=4
+          ->  Limit  (cost=0.29..2.31 rows=1 width=20) (actual time=0.032..0.033 rows=0.00 loops=1)
+                Buffers: shared hit=4
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..2.29 rows=1 width=20) (actual time=0.031..0.031 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 4
+                      Index Searches: 1
+                      Buffers: shared hit=4
+  InitPlan 4
+    ->  Aggregate  (cost=5.23..5.24 rows=1 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)
+          Buffers: shared hit=4
+          ->  Limit  (cost=0.14..5.21 rows=1 width=20) (actual time=0.007..0.011 rows=4.00 loops=1)
+                Buffers: shared hit=4
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.14..5.21 rows=1 width=20) (actual time=0.006..0.009 rows=4.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=33
+Planning Time: 0.375 ms
+Execution Time: 0.085 ms
+# 2026-12-20T10:10:00.941Z
+sessions idle Client ClientRead 23
+backlog 220
+Result  (cost=9.62..9.63 rows=1 width=16) (actual time=0.126..0.127 rows=1.00 loops=1)
+  Buffers: shared hit=11
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.32..2.33 rows=1 width=8) (actual time=0.119..0.120 rows=1.00 loops=1)
+          Buffers: shared hit=10
+          ->  Limit  (cost=0.29..2.31 rows=1 width=20) (actual time=0.025..0.100 rows=160.00 loops=1)
+                Buffers: shared hit=10
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..2.29 rows=1 width=20) (actual time=0.024..0.080 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 160
+                      Index Searches: 1
+                      Buffers: shared hit=10
+  InitPlan 4
+    ->  Aggregate  (cost=7.26..7.27 rows=1 width=8) (actual time=0.004..0.005 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..7.25 rows=1 width=20) (actual time=0.004..0.004 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.14..7.25 rows=1 width=20) (actual time=0.004..0.004 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=33
+Planning Time: 0.343 ms
+Execution Time: 0.166 ms
+# 2026-12-20T10:10:11.018Z
+sessions idle Client ClientRead 28
+backlog 0
+Result  (cost=11.65..11.66 rows=1 width=16) (actual time=0.033..0.034 rows=1.00 loops=1)
+  Buffers: shared hit=7
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=2.32..2.33 rows=1 width=8) (actual time=0.015..0.016 rows=1.00 loops=1)
+          Buffers: shared hit=4
+          ->  Limit  (cost=0.29..2.31 rows=1 width=20) (actual time=0.014..0.015 rows=0.00 loops=1)
+                Buffers: shared hit=4
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..2.29 rows=1 width=20) (actual time=0.013..0.013 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=4
+  InitPlan 4
+    ->  Aggregate  (cost=9.30..9.31 rows=1 width=8) (actual time=0.016..0.016 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.14..9.28 rows=1 width=20) (actual time=0.015..0.015 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.14..9.28 rows=1 width=20) (actual time=0.015..0.015 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=33
+Planning Time: 0.239 ms
+Execution Time: 0.065 ms
+# 2026-12-20T10:10:21.088Z
+sessions idle Client ClientRead 19
+backlog 104
+Result  (cost=3.36..3.37 rows=1 width=16) (actual time=0.195..0.197 rows=1.00 loops=1)
+  Buffers: shared hit=11
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.18..1.19 rows=1 width=8) (actual time=0.182..0.183 rows=1.00 loops=1)
+          Buffers: shared hit=8
+          ->  Limit  (cost=0.14..1.17 rows=1 width=20) (actual time=0.038..0.161 rows=104.00 loops=1)
+                Buffers: shared hit=8
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.15 rows=1 width=20) (actual time=0.036..0.137 rows=104.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 104
+                      Index Searches: 1
+                      Buffers: shared hit=8
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.010..0.011 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.009..0.010 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.009..0.009 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.444 ms
+Execution Time: 0.248 ms
+# 2026-12-20T10:10:31.162Z
+sessions idle Client ClientRead 34
+backlog 0
+Result  (cost=3.80..3.81 rows=1 width=16) (actual time=0.026..0.028 rows=1.00 loops=1)
+  Buffers: shared hit=5
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.61..1.62 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..1.60 rows=1 width=20) (actual time=0.008..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.58 rows=1 width=20) (actual time=0.008..0.008 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.015..0.015 rows=1.00 loops=1)
+          Buffers: shared hit=4
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.014..0.015 rows=0.00 loops=1)
+                Buffers: shared hit=4
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.014..0.014 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.254 ms
+Execution Time: 0.089 ms
+# 2026-12-20T10:10:41.234Z
+sessions idle Client ClientRead 38
+backlog 0
+Result  (cost=3.80..3.81 rows=1 width=16) (actual time=0.015..0.016 rows=1.00 loops=1)
+  Buffers: shared hit=2
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.61..1.62 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..1.60 rows=1 width=20) (actual time=0.009..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.58 rows=1 width=20) (actual time=0.008..0.008 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.272 ms
+Execution Time: 0.046 ms
+# 2026-12-20T10:10:51.328Z
+sessions idle Client ClientRead 25
+backlog 0
+Result  (cost=3.80..3.81 rows=1 width=16) (actual time=0.014..0.015 rows=1.00 loops=1)
+  Buffers: shared hit=2
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.61..1.62 rows=1 width=8) (actual time=0.009..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..1.60 rows=1 width=20) (actual time=0.008..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.58 rows=1 width=20) (actual time=0.007..0.007 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.257 ms
+Execution Time: 0.043 ms
+# 2026-12-20T10:11:01.400Z
+sessions idle Client ClientRead 26
+backlog 497
+Result  (cost=3.93..3.94 rows=1 width=16) (actual time=0.172..0.174 rows=1.00 loops=1)
+  Buffers: shared hit=10
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.74..1.75 rows=1 width=8) (actual time=0.161..0.162 rows=1.00 loops=1)
+          Buffers: shared hit=8
+          ->  Limit  (cost=0.27..1.73 rows=1 width=20) (actual time=0.038..0.136 rows=160.00 loops=1)
+                Buffers: shared hit=8
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.25..1.71 rows=1 width=20) (actual time=0.037..0.108 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 161
+                      Index Searches: 1
+                      Buffers: shared hit=8
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.009..0.009 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.007..0.008 rows=1.00 loops=1)
+                Buffers: shared hit=2
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.007..0.007 rows=1.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.383 ms
+Execution Time: 0.212 ms
+# 2026-12-20T10:11:11.497Z
+sessions idle Client ClientRead 29
+backlog 295
+Result  (cost=3.93..3.94 rows=1 width=16) (actual time=0.084..0.086 rows=1.00 loops=1)
+  Buffers: shared hit=12
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.74..1.75 rows=1 width=8) (actual time=0.075..0.076 rows=1.00 loops=1)
+          Buffers: shared hit=9
+          ->  Limit  (cost=0.27..1.73 rows=1 width=20) (actual time=0.016..0.065 rows=160.00 loops=1)
+                Buffers: shared hit=9
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.25..1.71 rows=1 width=20) (actual time=0.015..0.052 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 160
+                      Index Searches: 1
+                      Buffers: shared hit=9
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.007..0.008 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.004..0.007 rows=4.00 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.004..0.006 rows=4.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.266 ms
+Execution Time: 0.115 ms
+# 2026-12-20T10:11:21.583Z
+sessions idle Client ClientRead 38
+backlog 0
+Result  (cost=10.84..10.85 rows=1 width=16) (actual time=0.033..0.035 rows=1.00 loops=1)
+  Buffers: shared hit=6
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.014..0.015 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..5.11 rows=91 width=20) (actual time=0.013..0.014 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..5.09 rows=91 width=20) (actual time=0.012..0.012 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=4.56..4.57 rows=1 width=8) (actual time=0.016..0.017 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.13..4.51 rows=4 width=20) (actual time=0.016..0.016 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.13..4.51 rows=4 width=20) (actual time=0.015..0.015 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.373 ms
+Execution Time: 0.073 ms
+# 2026-12-20T10:11:31.662Z
+sessions idle Client ClientRead 38
+backlog 0
+Result  (cost=10.84..10.85 rows=1 width=16) (actual time=0.019..0.021 rows=1.00 loops=1)
+  Buffers: shared hit=4
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.013..0.014 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..5.11 rows=91 width=20) (actual time=0.012..0.013 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..5.09 rows=91 width=20) (actual time=0.011..0.012 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=4.56..4.57 rows=1 width=8) (actual time=0.004..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.13..4.51 rows=4 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.13..4.51 rows=4 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.386 ms
+Execution Time: 0.062 ms
+# 2026-12-20T10:11:41.737Z
+sessions idle Client ClientRead 38
+backlog 0
+Result  (cost=10.84..10.85 rows=1 width=16) (actual time=0.019..0.020 rows=1.00 loops=1)
+  Buffers: shared hit=4
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.013..0.013 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..5.11 rows=91 width=20) (actual time=0.012..0.012 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..5.09 rows=91 width=20) (actual time=0.011..0.011 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=4.56..4.57 rows=1 width=8) (actual time=0.004..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.13..4.51 rows=4 width=20) (actual time=0.004..0.004 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.13..4.51 rows=4 width=20) (actual time=0.004..0.004 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.269 ms
+Execution Time: 0.050 ms
+# 2026-12-20T10:11:51.810Z
+sessions idle Client ClientRead 30
+backlog 0
+Result  (cost=10.84..10.85 rows=1 width=16) (actual time=0.017..0.018 rows=1.00 loops=1)
+  Buffers: shared hit=4
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.012..0.012 rows=1.00 loops=1)
+          Buffers: shared hit=3
+          ->  Limit  (cost=0.29..5.11 rows=91 width=20) (actual time=0.011..0.011 rows=0.00 loops=1)
+                Buffers: shared hit=3
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.27..5.09 rows=91 width=20) (actual time=0.010..0.010 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=3
+  InitPlan 4
+    ->  Aggregate  (cost=4.56..4.57 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.13..4.51 rows=4 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.13..4.51 rows=4 width=20) (actual time=0.003..0.003 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.258 ms
+Execution Time: 0.048 ms
+# 2026-12-20T10:12:01.908Z
+sessions active - - 8
+sessions active LWLock BufferContent 7
+sessions idle Client ClientRead 32
+backlog 120414
+Result  (cost=118.25..118.26 rows=1 width=16) (actual time=0.295..0.297 rows=1.00 loops=1)
+  Buffers: shared hit=174
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=58.73..58.74 rows=1 width=8) (actual time=0.238..0.239 rows=1.00 loops=1)
+          Buffers: shared hit=107
+          ->  Limit  (cost=0.43..56.73 rows=160 width=20) (actual time=0.137..0.226 rows=160.00 loops=1)
+                Buffers: shared hit=107
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.41..963.74 rows=2738 width=20) (actual time=0.136..0.211 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 261
+                      Index Searches: 1
+                      Buffers: shared hit=107
+  InitPlan 4
+    ->  Aggregate  (cost=59.49..59.50 rows=1 width=8) (actual time=0.054..0.055 rows=1.00 loops=1)
+          Buffers: shared hit=67
+          ->  Limit  (cost=0.13..57.98 rows=121 width=20) (actual time=0.050..0.053 rows=3.00 loops=1)
+                Buffers: shared hit=67
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.13..57.98 rows=121 width=20) (actual time=0.049..0.052 rows=3.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=67
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.332 ms
+Execution Time: 0.332 ms
+# 2026-12-20T10:12:12.220Z
+sessions active - - 8
+sessions active Client ClientRead 1
+sessions active LWLock BufferContent 9
+sessions idle Client ClientRead 46
+backlog 269126
+Result  (cost=149.40..149.41 rows=1 width=16) (actual time=0.507..0.509 rows=1.00 loops=1)
+  Buffers: shared hit=1070
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=59.65..59.66 rows=1 width=8) (actual time=0.319..0.319 rows=1.00 loops=1)
+          Buffers: shared hit=659
+          ->  Limit  (cost=0.44..57.65 rows=160 width=20) (actual time=0.225..0.307 rows=160.00 loops=1)
+                Buffers: shared hit=659
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2292.49 rows=6410 width=20) (actual time=0.224..0.276 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 625
+                      Index Searches: 1
+                      Buffers: shared hit=659
+  InitPlan 4
+    ->  Aggregate  (cost=89.72..89.73 rows=1 width=8) (actual time=0.186..0.187 rows=1.00 loops=1)
+          Buffers: shared hit=411
+          ->  Limit  (cost=0.27..87.72 rows=160 width=20) (actual time=0.171..0.185 rows=16.00 loops=1)
+                Buffers: shared hit=411
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..154.95 rows=283 width=20) (actual time=0.171..0.183 rows=16.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=411
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.383 ms
+Execution Time: 0.544 ms
+# 2026-12-20T10:12:22.758Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions active LWLock BufferContent 25
+sessions idle - - 1
+sessions idle Client ClientRead 57
+backlog 393246
+Result  (cost=12.49..12.50 rows=1 width=16) (actual time=10.004..10.010 rows=1.00 loops=1)
+  Buffers: shared hit=3838
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=10.17..10.18 rows=1 width=8) (actual time=1.071..1.073 rows=1.00 loops=1)
+          Buffers: shared hit=3346
+          ->  Limit  (cost=0.44..8.17 rows=160 width=20) (actual time=1.000..1.060 rows=160.00 loops=1)
+                Buffers: shared hit=3346
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6484.26 rows=134170 width=20) (actual time=0.999..1.045 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 3753
+                      Index Searches: 1
+                      Buffers: shared hit=3346
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=8.929..8.930 rows=1.00 loops=1)
+          Buffers: shared hit=492
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=8.878..8.921 rows=26.00 loops=1)
+                Buffers: shared hit=492
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=8.877..8.916 rows=26.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=492
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.277 ms
+Execution Time: 10.053 ms
+# 2026-12-20T10:12:33.656Z
+sessions active - - 3
+sessions active Client ClientRead 4
+sessions active LWLock BufferContent 13
+sessions idle - - 2
+sessions idle Client ClientRead 66
+sessions idle LWLock BufferContent 1
+backlog 484482
+Result  (cost=13.44..13.45 rows=1 width=16) (actual time=1.236..1.239 rows=1.00 loops=1)
+  Buffers: shared hit=2447
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.13..11.14 rows=1 width=8) (actual time=0.696..0.697 rows=1.00 loops=1)
+          Buffers: shared hit=1489
+          ->  Limit  (cost=0.44..9.13 rows=160 width=20) (actual time=0.614..0.683 rows=160.00 loops=1)
+                Buffers: shared hit=1489
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..9365.68 rows=172572 width=20) (actual time=0.613..0.667 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1362
+                      Index Searches: 1
+                      Buffers: shared hit=1489
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.536..0.537 rows=1.00 loops=1)
+          Buffers: shared hit=958
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.511..0.532 rows=34.00 loops=1)
+                Buffers: shared hit=958
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.510..0.529 rows=34.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=958
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.293 ms
+Execution Time: 1.283 ms
+# 2026-12-20T10:12:44.667Z
+sessions active - - 15
+sessions active Client ClientRead 1
+sessions active LWLock BufferContent 8
+sessions idle - - 2
+sessions idle Client ClientRead 63
+backlog 592461
+Result  (cost=14.14..14.15 rows=1 width=16) (actual time=21.139..21.144 rows=1.00 loops=1)
+  Buffers: shared hit=5043
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.83..11.84 rows=1 width=8) (actual time=7.093..7.096 rows=1.00 loops=1)
+          Buffers: shared hit=3060
+          ->  Limit  (cost=0.45..9.83 rows=160 width=20) (actual time=6.999..7.079 rows=160.00 loops=1)
+                Buffers: shared hit=3060
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..12816.40 rows=218558 width=20) (actual time=6.998..7.062 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 3133
+                      Index Searches: 1
+                      Buffers: shared hit=3060
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=14.041..14.041 rows=1.00 loops=1)
+          Buffers: shared hit=1983
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=14.006..14.033 rows=32.00 loops=1)
+                Buffers: shared hit=1983
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=14.004..14.028 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1983
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.294 ms
+Execution Time: 21.186 ms
+# 2026-12-20T10:12:56.627Z
+sessions active - - 19
+sessions idle - - 1
+sessions idle Client ClientRead 68
+sessions idle in transaction Client ClientRead 1
+backlog 702251
+Result  (cost=14.58..14.59 rows=1 width=16) (actual time=8.942..8.947 rows=1.00 loops=1)
+  Buffers: shared hit=2814
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=12.26..12.27 rows=1 width=8) (actual time=1.035..1.037 rows=1.00 loops=1)
+          Buffers: shared hit=2172
+          ->  Limit  (cost=0.45..10.26 rows=160 width=20) (actual time=0.915..1.023 rows=160.00 loops=1)
+                Buffers: shared hit=2172
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..16101.51 rows=262345 width=20) (actual time=0.913..1.007 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1989
+                      Index Searches: 1
+                      Buffers: shared hit=2172
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=7.904..7.904 rows=1.00 loops=1)
+          Buffers: shared hit=642
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=7.841..7.874 rows=23.00 loops=1)
+                Buffers: shared hit=642
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=7.840..7.870 rows=23.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=642
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.337 ms
+Execution Time: 8.990 ms
+# 2026-12-20T10:13:08.185Z
+sessions active - - 10
+sessions active Client ClientRead 1
+sessions active Lock extend 3
+sessions idle - - 1
+sessions idle Client ClientRead 75
+backlog 801491
+Result  (cost=14.86..14.87 rows=1 width=16) (actual time=12.054..12.058 rows=1.00 loops=1)
+  Buffers: shared hit=5194
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=12.55..12.56 rows=1 width=8) (actual time=11.825..11.826 rows=1.00 loops=1)
+          Buffers: shared hit=4990
+          ->  Limit  (cost=0.45..10.55 rows=160 width=20) (actual time=11.671..11.796 rows=160.00 loops=1)
+                Buffers: shared hit=4990
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..19070.87 rows=301916 width=20) (actual time=11.669..11.766 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 5287
+                      Index Searches: 1
+                      Buffers: shared hit=4990
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.224..0.225 rows=1.00 loops=1)
+          Buffers: shared hit=204
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.187..0.219 rows=18.00 loops=1)
+                Buffers: shared hit=204
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.185..0.214 rows=18.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=204
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.301 ms
+Execution Time: 12.114 ms
+# 2026-12-20T10:13:19.395Z
+sessions active - - 4
+sessions active Client ClientRead 3
+sessions active LWLock BufferContent 13
+sessions idle - - 1
+sessions idle Client ClientRead 72
+backlog 886470
+Result  (cost=9.51..9.52 rows=1 width=16) (actual time=0.488..0.491 rows=1.00 loops=1)
+  Buffers: shared hit=423
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.20..7.21 rows=1 width=8) (actual time=0.299..0.301 rows=1.00 loops=1)
+          Buffers: shared hit=270
+          ->  Limit  (cost=0.45..5.20 rows=160 width=20) (actual time=0.148..0.274 rows=160.00 loops=1)
+                Buffers: shared hit=270
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..8424.26 rows=283351 width=20) (actual time=0.147..0.245 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 233
+                      Index Searches: 1
+                      Buffers: shared hit=270
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.186..0.187 rows=1.00 loops=1)
+          Buffers: shared hit=153
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.142..0.181 rows=27.00 loops=1)
+                Buffers: shared hit=153
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.141..0.175 rows=27.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=153
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.399 ms
+Execution Time: 0.556 ms
+# 2026-12-20T10:13:30.472Z
+sessions active - - 6
+sessions active Lock transactionid 1
+sessions active LWLock BufferContent 1
+sessions idle - - 2
+sessions idle Client ClientRead 83
+backlog 893073
+Result  (cost=9.51..9.52 rows=1 width=16) (actual time=3.653..3.656 rows=1.00 loops=1)
+  Buffers: shared hit=5115
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.20..7.21 rows=1 width=8) (actual time=0.854..0.856 rows=1.00 loops=1)
+          Buffers: shared hit=3016
+          ->  Limit  (cost=0.45..5.20 rows=160 width=20) (actual time=0.773..0.842 rows=160.00 loops=1)
+                Buffers: shared hit=3016
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..8424.26 rows=283351 width=20) (actual time=0.772..0.826 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 3020
+                      Index Searches: 1
+                      Buffers: shared hit=3016
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=2.794..2.795 rows=1.00 loops=1)
+          Buffers: shared hit=2099
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=2.760..2.789 rows=32.00 loops=1)
+                Buffers: shared hit=2099
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=2.760..2.785 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=2099
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.283 ms
+Execution Time: 3.694 ms
+# 2026-12-20T10:13:41.384Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle Client ClientRead 90
+backlog 873459
+Result  (cost=9.53..9.54 rows=1 width=16) (actual time=0.447..0.449 rows=1.00 loops=1)
+  Buffers: shared hit=525
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.22..7.23 rows=1 width=8) (actual time=0.320..0.321 rows=1.00 loops=1)
+          Buffers: shared hit=418
+          ->  Limit  (cost=0.45..5.22 rows=160 width=20) (actual time=0.241..0.308 rows=160.00 loops=1)
+                Buffers: shared hit=418
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..8474.76 rows=283973 width=20) (actual time=0.240..0.293 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 154
+                      Index Searches: 1
+                      Buffers: shared hit=418
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.125..0.125 rows=1.00 loops=1)
+          Buffers: shared hit=107
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.122 rows=36.00 loops=1)
+                Buffers: shared hit=107
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.118 rows=36.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=107
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.310 ms
+Execution Time: 0.484 ms
+# 2026-12-20T10:13:51.771Z
+sessions active Client ClientRead 3
+sessions idle - - 4
+sessions idle Client ClientRead 87
+backlog 855677
+Result  (cost=9.65..9.66 rows=1 width=16) (actual time=0.577..0.580 rows=1.00 loops=1)
+  Buffers: shared hit=613
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.34..7.35 rows=1 width=8) (actual time=0.427..0.428 rows=1.00 loops=1)
+          Buffers: shared hit=483
+          ->  Limit  (cost=0.45..5.34 rows=160 width=20) (actual time=0.353..0.415 rows=160.00 loops=1)
+                Buffers: shared hit=483
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..8817.34 rows=288249 width=20) (actual time=0.352..0.400 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 144
+                      Index Searches: 1
+                      Buffers: shared hit=483
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.148..0.148 rows=1.00 loops=1)
+          Buffers: shared hit=130
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.091..0.144 rows=33.00 loops=1)
+                Buffers: shared hit=130
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.091..0.141 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=130
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.284 ms
+Execution Time: 0.615 ms
+# 2026-12-20T10:14:02.177Z
+sessions active - - 1
+sessions idle - - 2
+sessions idle Client ClientRead 91
+backlog 838135
+Result  (cost=9.77..9.78 rows=1 width=16) (actual time=0.899..0.902 rows=1.00 loops=1)
+  Buffers: shared hit=745
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.46..7.47 rows=1 width=8) (actual time=0.734..0.735 rows=1.00 loops=1)
+          Buffers: shared hit=593
+          ->  Limit  (cost=0.45..5.46 rows=160 width=20) (actual time=0.557..0.707 rows=160.00 loops=1)
+                Buffers: shared hit=593
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..9163.46 rows=292558 width=20) (actual time=0.556..0.678 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 134
+                      Index Searches: 1
+                      Buffers: shared hit=593
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.162..0.163 rows=1.00 loops=1)
+          Buffers: shared hit=152
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.141..0.159 rows=13.00 loops=1)
+                Buffers: shared hit=152
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.140..0.155 rows=13.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=152
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.429 ms
+Execution Time: 0.955 ms
+# 2026-12-20T10:14:12.651Z
+sessions active - - 6
+sessions active Client ClientRead 1
+sessions idle - - 2
+sessions idle Client ClientRead 86
+backlog 820541
+Result  (cost=10.15..10.16 rows=1 width=16) (actual time=4.215..4.220 rows=1.00 loops=1)
+  Buffers: shared hit=1834
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=6.82..6.83 rows=1 width=8) (actual time=0.602..0.605 rows=1.00 loops=1)
+          Buffers: shared hit=1036
+          ->  Limit  (cost=0.45..4.82 rows=160 width=20) (actual time=0.434..0.576 rows=160.00 loops=1)
+                Buffers: shared hit=1036
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..8249.11 rows=301606 width=20) (actual time=0.433..0.547 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1197
+                      Index Searches: 1
+                      Buffers: shared hit=1036
+  InitPlan 4
+    ->  Aggregate  (cost=3.30..3.31 rows=1 width=8) (actual time=3.610..3.611 rows=1.00 loops=1)
+          Buffers: shared hit=798
+          ->  Limit  (cost=0.27..3.29 rows=1 width=20) (actual time=3.568..3.603 rows=27.00 loops=1)
+                Buffers: shared hit=798
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..3.29 rows=1 width=20) (actual time=3.566..3.599 rows=27.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=798
+Planning:
+  Buffers: shared hit=90
+Planning Time: 0.585 ms
+Execution Time: 4.269 ms
+# 2026-12-20T10:14:23.256Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions idle Client ClientRead 94
+backlog 802487
+Result  (cost=9.33..9.34 rows=1 width=16) (actual time=0.395..0.397 rows=1.00 loops=1)
+  Buffers: shared hit=569
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.02..7.03 rows=1 width=8) (actual time=0.292..0.294 rows=1.00 loops=1)
+          Buffers: shared hit=506
+          ->  Limit  (cost=0.45..5.02 rows=160 width=20) (actual time=0.216..0.281 rows=160.00 loops=1)
+                Buffers: shared hit=506
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7784.13 rows=272235 width=20) (actual time=0.216..0.265 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 496
+                      Index Searches: 1
+                      Buffers: shared hit=506
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.100..0.100 rows=1.00 loops=1)
+          Buffers: shared hit=63
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.040..0.097 rows=33.00 loops=1)
+                Buffers: shared hit=63
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.039..0.093 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=63
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.307 ms
+Execution Time: 0.436 ms
+# 2026-12-20T10:14:33.530Z
+sessions active Client ClientRead 4
+sessions idle - - 1
+sessions idle Client ClientRead 91
+backlog 784548
+Result  (cost=9.33..9.34 rows=1 width=16) (actual time=1.236..1.240 rows=1.00 loops=1)
+  Buffers: shared hit=370
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.02..7.03 rows=1 width=8) (actual time=1.117..1.119 rows=1.00 loops=1)
+          Buffers: shared hit=286
+          ->  Limit  (cost=0.45..5.02 rows=160 width=20) (actual time=1.050..1.104 rows=160.00 loops=1)
+                Buffers: shared hit=286
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7784.13 rows=272235 width=20) (actual time=1.049..1.089 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 93
+                      Index Searches: 1
+                      Buffers: shared hit=286
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.115..0.116 rows=1.00 loops=1)
+          Buffers: shared hit=84
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.081..0.110 rows=31.00 loops=1)
+                Buffers: shared hit=84
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.080..0.105 rows=31.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=84
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.289 ms
+Execution Time: 1.284 ms
+# 2026-12-20T10:14:43.874Z
+sessions active - - 9
+sessions active LWLock BufferContent 1
+sessions idle - - 1
+sessions idle Client ClientRead 85
+backlog 765922
+Result  (cost=9.33..9.34 rows=1 width=16) (actual time=0.975..0.977 rows=1.00 loops=1)
+  Buffers: shared hit=2287
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.02..7.03 rows=1 width=8) (actual time=0.616..0.617 rows=1.00 loops=1)
+          Buffers: shared hit=1385
+          ->  Limit  (cost=0.45..5.02 rows=160 width=20) (actual time=0.534..0.603 rows=160.00 loops=1)
+                Buffers: shared hit=1385
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7784.13 rows=272235 width=20) (actual time=0.534..0.588 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1318
+                      Index Searches: 1
+                      Buffers: shared hit=1385
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.356..0.357 rows=1.00 loops=1)
+          Buffers: shared hit=902
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.328..0.353 rows=29.00 loops=1)
+                Buffers: shared hit=902
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.327..0.349 rows=29.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=902
+Planning:
+  Buffers: shared hit=42
+Planning Time: 3.464 ms
+Execution Time: 1.017 ms
+# 2026-12-20T10:14:54.615Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle - - 3
+sessions idle Client ClientRead 90
+backlog 747270
+Result  (cost=9.33..9.34 rows=1 width=16) (actual time=0.908..0.910 rows=1.00 loops=1)
+  Buffers: shared hit=1263
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.02..7.03 rows=1 width=8) (actual time=0.684..0.685 rows=1.00 loops=1)
+          Buffers: shared hit=854
+          ->  Limit  (cost=0.45..5.02 rows=160 width=20) (actual time=0.607..0.671 rows=160.00 loops=1)
+                Buffers: shared hit=854
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7784.13 rows=272235 width=20) (actual time=0.606..0.656 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 559
+                      Index Searches: 1
+                      Buffers: shared hit=854
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.221..0.222 rows=1.00 loops=1)
+          Buffers: shared hit=409
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.199..0.218 rows=26.00 loops=1)
+                Buffers: shared hit=409
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.198..0.214 rows=26.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=409
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.384 ms
+Execution Time: 0.950 ms
+# 2026-12-20T10:15:05.070Z
+sessions active - - 3
+sessions active Client ClientRead 1
+sessions active LWLock BufferContent 1
+sessions idle - - 1
+sessions idle Client ClientRead 93
+backlog 730662
+Result  (cost=9.33..9.34 rows=1 width=16) (actual time=1.114..1.117 rows=1.00 loops=1)
+  Buffers: shared hit=1599
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.02..7.03 rows=1 width=8) (actual time=0.689..0.690 rows=1.00 loops=1)
+          Buffers: shared hit=1055
+          ->  Limit  (cost=0.45..5.02 rows=160 width=20) (actual time=0.620..0.673 rows=160.00 loops=1)
+                Buffers: shared hit=1055
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7784.13 rows=272235 width=20) (actual time=0.619..0.659 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 660
+                      Index Searches: 1
+                      Buffers: shared hit=1055
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.422..0.423 rows=1.00 loops=1)
+          Buffers: shared hit=544
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.216..0.418 rows=32.00 loops=1)
+                Buffers: shared hit=544
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.216..0.413 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=544
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.460 ms
+Execution Time: 1.155 ms
+# 2026-12-20T10:15:15.497Z
+sessions active - - 11
+sessions active Client ClientRead 3
+sessions active Lock transactionid 3
+sessions active LWLock BufferContent 2
+sessions idle Client ClientRead 78
+backlog 713750
+Result  (cost=9.56..9.57 rows=1 width=16) (actual time=4.144..4.149 rows=1.00 loops=1)
+  Buffers: shared hit=3567
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=2.162..2.165 rows=1.00 loops=1)
+          Buffers: shared hit=1980
+          ->  Limit  (cost=0.45..5.25 rows=160 width=20) (actual time=1.989..2.135 rows=160.00 loops=1)
+                Buffers: shared hit=1980
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7140.35 rows=237946 width=20) (actual time=1.988..2.091 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 2514
+                      Index Searches: 1
+                      Buffers: shared hit=1980
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=1.977..1.977 rows=1.00 loops=1)
+          Buffers: shared hit=1587
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=1.920..1.970 rows=34.00 loops=1)
+                Buffers: shared hit=1587
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=1.919..1.965 rows=34.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1587
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.309 ms
+Execution Time: 4.192 ms
+# 2026-12-20T10:15:26.227Z
+sessions active Client ClientRead 2
+sessions idle Client ClientRead 94
+backlog 694390
+Result  (cost=9.56..9.57 rows=1 width=16) (actual time=1.227..1.231 rows=1.00 loops=1)
+  Buffers: shared hit=457
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.341..0.342 rows=1.00 loops=1)
+          Buffers: shared hit=175
+          ->  Limit  (cost=0.45..5.25 rows=160 width=20) (actual time=0.212..0.323 rows=160.00 loops=1)
+                Buffers: shared hit=175
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7140.35 rows=237946 width=20) (actual time=0.211..0.277 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 68
+                      Index Searches: 1
+                      Buffers: shared hit=175
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.884..0.884 rows=1.00 loops=1)
+          Buffers: shared hit=282
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.855..0.877 rows=29.00 loops=1)
+                Buffers: shared hit=282
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.854..0.872 rows=29.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=282
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.460 ms
+Execution Time: 1.279 ms
+# 2026-12-20T10:15:36.510Z
+sessions active Client ClientRead 1
+sessions idle - - 1
+sessions idle Client ClientRead 94
+backlog 676893
+Result  (cost=9.56..9.57 rows=1 width=16) (actual time=0.579..0.582 rows=1.00 loops=1)
+  Buffers: shared hit=725
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.312..0.314 rows=1.00 loops=1)
+          Buffers: shared hit=363
+          ->  Limit  (cost=0.45..5.25 rows=160 width=20) (actual time=0.227..0.301 rows=160.00 loops=1)
+                Buffers: shared hit=363
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7140.35 rows=237946 width=20) (actual time=0.226..0.286 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 154
+                      Index Searches: 1
+                      Buffers: shared hit=363
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.264..0.265 rows=1.00 loops=1)
+          Buffers: shared hit=362
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.234..0.260 rows=31.00 loops=1)
+                Buffers: shared hit=362
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.234..0.257 rows=31.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=362
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.315 ms
+Execution Time: 0.621 ms
+# 2026-12-20T10:15:46.787Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle Client ClientRead 93
+backlog 658909
+Result  (cost=9.56..9.57 rows=1 width=16) (actual time=0.646..0.651 rows=1.00 loops=1)
+  Buffers: shared hit=541
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.441..0.443 rows=1.00 loops=1)
+          Buffers: shared hit=426
+          ->  Limit  (cost=0.45..5.25 rows=160 width=20) (actual time=0.317..0.417 rows=160.00 loops=1)
+                Buffers: shared hit=426
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7140.35 rows=237946 width=20) (actual time=0.317..0.396 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 123
+                      Index Searches: 1
+                      Buffers: shared hit=426
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.202..0.203 rows=1.00 loops=1)
+          Buffers: shared hit=115
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.140..0.192 rows=36.00 loops=1)
+                Buffers: shared hit=115
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.139..0.183 rows=36.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=115
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.297 ms
+Execution Time: 0.693 ms
+# 2026-12-20T10:15:57.113Z
+sessions active - - 1
+sessions idle - - 1
+sessions idle Client ClientRead 94
+backlog 640420
+Result  (cost=9.56..9.57 rows=1 width=16) (actual time=0.728..0.731 rows=1.00 loops=1)
+  Buffers: shared hit=691
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.593..0.594 rows=1.00 loops=1)
+          Buffers: shared hit=561
+          ->  Limit  (cost=0.45..5.25 rows=160 width=20) (actual time=0.514..0.580 rows=160.00 loops=1)
+                Buffers: shared hit=561
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7140.35 rows=237946 width=20) (actual time=0.513..0.565 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 122
+                      Index Searches: 1
+                      Buffers: shared hit=561
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.132..0.132 rows=1.00 loops=1)
+          Buffers: shared hit=130
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.105..0.128 rows=33.00 loops=1)
+                Buffers: shared hit=130
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.104..0.124 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=130
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.307 ms
+Execution Time: 0.791 ms
+# 2026-12-20T10:16:07.459Z
+sessions active Client ClientRead 4
+sessions idle - - 3
+sessions idle Client ClientRead 89
+backlog 624229
+Result  (cost=9.62..9.63 rows=1 width=16) (actual time=2.571..2.575 rows=1.00 loops=1)
+  Buffers: shared hit=812
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.31..7.32 rows=1 width=8) (actual time=0.898..0.900 rows=1.00 loops=1)
+          Buffers: shared hit=653
+          ->  Limit  (cost=0.45..5.31 rows=160 width=20) (actual time=0.750..0.871 rows=160.00 loops=1)
+                Buffers: shared hit=653
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..7284.88 rows=239535 width=20) (actual time=0.749..0.842 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 117
+                      Index Searches: 1
+                      Buffers: shared hit=653
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=1.669..1.669 rows=1.00 loops=1)
+          Buffers: shared hit=159
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=1.615..1.660 rows=33.00 loops=1)
+                Buffers: shared hit=159
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=1.614..1.653 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=159
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.455 ms
+Execution Time: 2.633 ms
+# 2026-12-20T10:16:17.805Z
+sessions active Client ClientRead 2
+sessions idle - - 1
+sessions idle Client ClientRead 93
+backlog 607119
+Result  (cost=265.83..265.84 rows=1 width=16) (actual time=3.127..3.132 rows=1.00 loops=1)
+  Buffers: shared hit=5538
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.54..7.55 rows=1 width=8) (actual time=0.186..0.189 rows=1.00 loops=1)
+          Buffers: shared hit=164
+          ->  Limit  (cost=0.45..5.54 rows=160 width=20) (actual time=0.085..0.175 rows=160.00 loops=1)
+                Buffers: shared hit=164
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6545.35 rows=205521 width=20) (actual time=0.084..0.159 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 131
+                      Index Searches: 1
+                      Buffers: shared hit=164
+  InitPlan 4
+    ->  Aggregate  (cost=258.25..258.26 rows=1 width=8) (actual time=2.937..2.938 rows=1.00 loops=1)
+          Buffers: shared hit=5374
+          ->  Limit  (cost=0.27..257.84 rows=33 width=20) (actual time=2.886..2.930 rows=35.00 loops=1)
+                Buffers: shared hit=5374
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..257.84 rows=33 width=20) (actual time=2.885..2.926 rows=35.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=5374
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.320 ms
+Execution Time: 3.177 ms
+# 2026-12-20T10:16:28.024Z
+sessions active - - 6
+sessions active Client ClientRead 1
+sessions idle - - 4
+sessions idle Client ClientRead 88
+backlog 588373
+Result  (cost=265.83..265.84 rows=1 width=16) (actual time=20.425..20.431 rows=1.00 loops=1)
+  Buffers: shared hit=5854
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.54..7.55 rows=1 width=8) (actual time=1.057..1.060 rows=1.00 loops=1)
+          Buffers: shared hit=1393
+          ->  Limit  (cost=0.45..5.54 rows=160 width=20) (actual time=0.909..1.023 rows=160.00 loops=1)
+                Buffers: shared hit=1393
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6545.35 rows=205521 width=20) (actual time=0.908..0.993 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1885
+                      Index Searches: 1
+                      Buffers: shared hit=1393
+  InitPlan 4
+    ->  Aggregate  (cost=258.25..258.26 rows=1 width=8) (actual time=19.363..19.364 rows=1.00 loops=1)
+          Buffers: shared hit=4461
+          ->  Limit  (cost=0.27..257.84 rows=33 width=20) (actual time=19.318..19.355 rows=24.00 loops=1)
+                Buffers: shared hit=4461
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..257.84 rows=33 width=20) (actual time=19.316..19.351 rows=24.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4461
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.349 ms
+Execution Time: 20.493 ms
+# 2026-12-20T10:16:38.748Z
+sessions active Client ClientRead 1
+sessions idle - - 1
+sessions idle Client ClientRead 94
+backlog 570190
+Result  (cost=265.83..265.84 rows=1 width=16) (actual time=2.014..2.019 rows=1.00 loops=1)
+  Buffers: shared hit=4195
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.54..7.55 rows=1 width=8) (actual time=0.397..0.399 rows=1.00 loops=1)
+          Buffers: shared hit=394
+          ->  Limit  (cost=0.45..5.54 rows=160 width=20) (actual time=0.307..0.385 rows=160.00 loops=1)
+                Buffers: shared hit=394
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6545.35 rows=205521 width=20) (actual time=0.306..0.369 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 162
+                      Index Searches: 1
+                      Buffers: shared hit=394
+  InitPlan 4
+    ->  Aggregate  (cost=258.25..258.26 rows=1 width=8) (actual time=1.614..1.615 rows=1.00 loops=1)
+          Buffers: shared hit=3801
+          ->  Limit  (cost=0.27..257.84 rows=33 width=20) (actual time=1.569..1.608 rows=31.00 loops=1)
+                Buffers: shared hit=3801
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..257.84 rows=33 width=20) (actual time=1.569..1.604 rows=31.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3801
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.294 ms
+Execution Time: 2.074 ms
+# 2026-12-20T10:16:48.914Z
+sessions active Client ClientRead 3
+sessions idle - - 3
+sessions idle Client ClientRead 90
+backlog 552162
+Result  (cost=266.83..266.84 rows=1 width=16) (actual time=3.778..3.784 rows=1.00 loops=1)
+  Buffers: shared hit=6305
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.54..7.55 rows=1 width=8) (actual time=0.598..0.601 rows=1.00 loops=1)
+          Buffers: shared hit=447
+          ->  Limit  (cost=0.45..5.54 rows=160 width=20) (actual time=0.459..0.573 rows=160.00 loops=1)
+                Buffers: shared hit=447
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6545.35 rows=205521 width=20) (actual time=0.458..0.543 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 104
+                      Index Searches: 1
+                      Buffers: shared hit=447
+  InitPlan 4
+    ->  Aggregate  (cost=259.25..259.26 rows=1 width=8) (actual time=3.176..3.177 rows=1.00 loops=1)
+          Buffers: shared hit=5858
+          ->  Limit  (cost=0.27..258.84 rows=33 width=20) (actual time=3.107..3.167 rows=28.00 loops=1)
+                Buffers: shared hit=5858
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..258.84 rows=33 width=20) (actual time=3.106..3.161 rows=28.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=5858
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.406 ms
+Execution Time: 3.833 ms
+# 2026-12-20T10:16:59.204Z
+sessions active - - 4
+sessions active Client ClientRead 3
+sessions idle - - 2
+sessions idle Client ClientRead 86
+sessions idle LWLock LockManager 1
+backlog 533937
+Result  (cost=266.84..266.85 rows=1 width=16) (actual time=4.172..4.176 rows=1.00 loops=1)
+  Buffers: shared hit=2473
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.55..7.56 rows=1 width=8) (actual time=0.653..0.654 rows=1.00 loops=1)
+          Buffers: shared hit=918
+          ->  Limit  (cost=0.45..5.55 rows=160 width=20) (actual time=0.561..0.641 rows=160.00 loops=1)
+                Buffers: shared hit=918
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6568.51 rows=205754 width=20) (actual time=0.560..0.621 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 693
+                      Index Searches: 1
+                      Buffers: shared hit=918
+  InitPlan 4
+    ->  Aggregate  (cost=259.25..259.26 rows=1 width=8) (actual time=3.516..3.517 rows=1.00 loops=1)
+          Buffers: shared hit=1555
+          ->  Limit  (cost=0.27..258.84 rows=33 width=20) (actual time=3.484..3.510 rows=32.00 loops=1)
+                Buffers: shared hit=1555
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..258.84 rows=33 width=20) (actual time=3.483..3.506 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1555
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.340 ms
+Execution Time: 4.642 ms
+# 2026-12-20T10:17:09.713Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions idle Client ClientRead 94
+backlog 515550
+Result  (cost=271.98..271.99 rows=1 width=16) (actual time=10.248..10.254 rows=1.00 loops=1)
+  Buffers: shared hit=5538
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.66..7.67 rows=1 width=8) (actual time=0.882..0.885 rows=1.00 loops=1)
+          Buffers: shared hit=656
+          ->  Limit  (cost=0.45..5.66 rows=160 width=20) (actual time=0.702..0.824 rows=160.00 loops=1)
+                Buffers: shared hit=656
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..6766.15 rows=207711 width=20) (actual time=0.701..0.794 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 126
+                      Index Searches: 1
+                      Buffers: shared hit=656
+  InitPlan 4
+    ->  Aggregate  (cost=264.29..264.30 rows=1 width=8) (actual time=9.361..9.362 rows=1.00 loops=1)
+          Buffers: shared hit=4882
+          ->  Limit  (cost=0.27..263.86 rows=34 width=20) (actual time=9.303..9.352 rows=30.00 loops=1)
+                Buffers: shared hit=4882
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..263.86 rows=34 width=20) (actual time=9.301..9.345 rows=30.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4882
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.531 ms
+Execution Time: 10.308 ms
+# 2026-12-20T10:17:19.995Z
+sessions active - - 2
+sessions active Client ClientRead 2
+sessions idle - - 2
+sessions idle Client ClientRead 90
+backlog 497012
+Result  (cost=10.29..10.30 rows=1 width=16) (actual time=0.287..0.289 rows=1.00 loops=1)
+  Buffers: shared hit=223
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.98..7.99 rows=1 width=8) (actual time=0.153..0.154 rows=1.00 loops=1)
+          Buffers: shared hit=141
+          ->  Limit  (cost=0.44..5.98 rows=160 width=20) (actual time=0.087..0.141 rows=160.00 loops=1)
+                Buffers: shared hit=141
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5886.30 rows=170000 width=20) (actual time=0.086..0.126 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 95
+                      Index Searches: 1
+                      Buffers: shared hit=141
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.131..0.132 rows=1.00 loops=1)
+          Buffers: shared hit=82
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.111..0.128 rows=25.00 loops=1)
+                Buffers: shared hit=82
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.111..0.125 rows=25.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=82
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.480 ms
+Execution Time: 0.533 ms
+# 2026-12-20T10:17:30.215Z
+sessions active - - 7
+sessions active Client ClientRead 2
+sessions active IPC XactGroupUpdate 1
+sessions idle - - 4
+sessions idle Client ClientRead 85
+backlog 478801
+Result  (cost=10.29..10.30 rows=1 width=16) (actual time=0.789..0.792 rows=1.00 loops=1)
+  Buffers: shared hit=789
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.98..7.99 rows=1 width=8) (actual time=0.396..0.397 rows=1.00 loops=1)
+          Buffers: shared hit=294
+          ->  Limit  (cost=0.44..5.98 rows=160 width=20) (actual time=0.247..0.370 rows=160.00 loops=1)
+                Buffers: shared hit=294
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5886.30 rows=170000 width=20) (actual time=0.246..0.341 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 140
+                      Index Searches: 1
+                      Buffers: shared hit=294
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.391..0.391 rows=1.00 loops=1)
+          Buffers: shared hit=495
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.346..0.384 rows=29.00 loops=1)
+                Buffers: shared hit=495
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.345..0.378 rows=29.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=495
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.428 ms
+Execution Time: 0.838 ms
+# 2026-12-20T10:17:40.755Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle - - 1
+sessions idle Client ClientRead 92
+backlog 459658
+Result  (cost=10.29..10.30 rows=1 width=16) (actual time=0.499..0.501 rows=1.00 loops=1)
+  Buffers: shared hit=493
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.98..7.99 rows=1 width=8) (actual time=0.388..0.388 rows=1.00 loops=1)
+          Buffers: shared hit=377
+          ->  Limit  (cost=0.44..5.98 rows=160 width=20) (actual time=0.317..0.374 rows=160.00 loops=1)
+                Buffers: shared hit=377
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5886.30 rows=170000 width=20) (actual time=0.316..0.360 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 109
+                      Index Searches: 1
+                      Buffers: shared hit=377
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.109..0.110 rows=1.00 loops=1)
+          Buffers: shared hit=116
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.087..0.106 rows=30.00 loops=1)
+                Buffers: shared hit=116
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.086..0.102 rows=30.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=116
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.329 ms
+Execution Time: 0.540 ms
+# 2026-12-20T10:17:51.010Z
+sessions active Client ClientRead 1
+sessions idle - - 2
+sessions idle Client ClientRead 93
+backlog 441345
+Result  (cost=10.29..10.30 rows=1 width=16) (actual time=0.583..0.585 rows=1.00 loops=1)
+  Buffers: shared hit=612
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.98..7.99 rows=1 width=8) (actual time=0.440..0.441 rows=1.00 loops=1)
+          Buffers: shared hit=498
+          ->  Limit  (cost=0.44..5.98 rows=160 width=20) (actual time=0.363..0.428 rows=160.00 loops=1)
+                Buffers: shared hit=498
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5886.30 rows=170000 width=20) (actual time=0.362..0.414 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 127
+                      Index Searches: 1
+                      Buffers: shared hit=498
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.141..0.141 rows=1.00 loops=1)
+          Buffers: shared hit=114
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.110..0.137 rows=34.00 loops=1)
+                Buffers: shared hit=114
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.109..0.134 rows=34.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=114
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.344 ms
+Execution Time: 0.621 ms
+# 2026-12-20T10:18:01.217Z
+sessions active - - 3
+sessions active LWLock BufferContent 1
+sessions idle Client ClientRead 92
+backlog 423951
+Result  (cost=10.29..10.30 rows=1 width=16) (actual time=1.525..1.529 rows=1.00 loops=1)
+  Buffers: shared hit=760
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=7.98..7.99 rows=1 width=8) (actual time=1.380..1.381 rows=1.00 loops=1)
+          Buffers: shared hit=612
+          ->  Limit  (cost=0.44..5.98 rows=160 width=20) (actual time=0.857..1.366 rows=160.00 loops=1)
+                Buffers: shared hit=612
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5886.30 rows=170000 width=20) (actual time=0.856..1.349 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 131
+                      Index Searches: 1
+                      Buffers: shared hit=612
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.142..0.142 rows=1.00 loops=1)
+          Buffers: shared hit=148
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.119..0.138 rows=32.00 loops=1)
+                Buffers: shared hit=148
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.118..0.134 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=148
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.444 ms
+Execution Time: 1.573 ms
+# 2026-12-20T10:18:11.471Z
+sessions active - - 4
+sessions active Client ClientRead 2
+sessions idle - - 2
+sessions idle Client ClientRead 91
+backlog 406044
+Result  (cost=10.35..10.36 rows=1 width=16) (actual time=1.756..1.759 rows=1.00 loops=1)
+  Buffers: shared hit=1005
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.04..8.05 rows=1 width=8) (actual time=1.569..1.571 rows=1.00 loops=1)
+          Buffers: shared hit=856
+          ->  Limit  (cost=0.44..6.04 rows=160 width=20) (actual time=1.503..1.557 rows=160.00 loops=1)
+                Buffers: shared hit=856
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5971.57 rows=170742 width=20) (actual time=1.502..1.542 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 318
+                      Index Searches: 1
+                      Buffers: shared hit=856
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.182..0.183 rows=1.00 loops=1)
+          Buffers: shared hit=149
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.127..0.179 rows=32.00 loops=1)
+                Buffers: shared hit=149
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.126..0.175 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=149
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.290 ms
+Execution Time: 1.835 ms
+# 2026-12-20T10:18:21.749Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions idle - - 1
+sessions idle Client ClientRead 93
+backlog 387233
+Result  (cost=541.39..541.40 rows=1 width=16) (actual time=0.741..0.744 rows=1.00 loops=1)
+  Buffers: shared hit=642
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.64..8.65 rows=1 width=8) (actual time=0.252..0.253 rows=1.00 loops=1)
+          Buffers: shared hit=204
+          ->  Limit  (cost=0.44..6.64 rows=160 width=20) (actual time=0.145..0.239 rows=160.00 loops=1)
+                Buffers: shared hit=204
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5253.56 rows=135635 width=20) (actual time=0.145..0.225 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 129
+                      Index Searches: 1
+                      Buffers: shared hit=204
+  InitPlan 4
+    ->  Aggregate  (cost=532.72..532.73 rows=1 width=8) (actual time=0.486..0.487 rows=1.00 loops=1)
+          Buffers: shared hit=438
+          ->  Limit  (cost=0.27..531.88 rows=67 width=20) (actual time=0.431..0.478 rows=36.00 loops=1)
+                Buffers: shared hit=438
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..531.88 rows=67 width=20) (actual time=0.430..0.471 rows=36.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=438
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.386 ms
+Execution Time: 0.804 ms
+# 2026-12-20T10:18:31.913Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions idle - - 2
+sessions idle Client ClientRead 92
+backlog 368626
+Result  (cost=541.39..541.40 rows=1 width=16) (actual time=2.106..2.110 rows=1.00 loops=1)
+  Buffers: shared hit=2519
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.64..8.65 rows=1 width=8) (actual time=0.406..0.408 rows=1.00 loops=1)
+          Buffers: shared hit=262
+          ->  Limit  (cost=0.44..6.64 rows=160 width=20) (actual time=0.260..0.380 rows=160.00 loops=1)
+                Buffers: shared hit=262
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5253.56 rows=135635 width=20) (actual time=0.259..0.350 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 102
+                      Index Searches: 1
+                      Buffers: shared hit=262
+  InitPlan 4
+    ->  Aggregate  (cost=532.72..532.73 rows=1 width=8) (actual time=1.697..1.697 rows=1.00 loops=1)
+          Buffers: shared hit=2257
+          ->  Limit  (cost=0.27..531.88 rows=67 width=20) (actual time=1.616..1.677 rows=37.00 loops=1)
+                Buffers: shared hit=2257
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..531.88 rows=67 width=20) (actual time=1.615..1.669 rows=37.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=2257
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.497 ms
+Execution Time: 2.162 ms
+# 2026-12-20T10:18:42.104Z
+sessions active - - 2
+sessions active Client ClientRead 1
+sessions idle - - 1
+sessions idle Client ClientRead 92
+backlog 349903
+Result  (cost=541.39..541.40 rows=1 width=16) (actual time=1.578..1.580 rows=1.00 loops=1)
+  Buffers: shared hit=2911
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.64..8.65 rows=1 width=8) (actual time=0.427..0.428 rows=1.00 loops=1)
+          Buffers: shared hit=421
+          ->  Limit  (cost=0.44..6.64 rows=160 width=20) (actual time=0.293..0.414 rows=160.00 loops=1)
+                Buffers: shared hit=421
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5253.56 rows=135635 width=20) (actual time=0.292..0.400 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 135
+                      Index Searches: 1
+                      Buffers: shared hit=421
+  InitPlan 4
+    ->  Aggregate  (cost=532.72..532.73 rows=1 width=8) (actual time=1.148..1.148 rows=1.00 loops=1)
+          Buffers: shared hit=2490
+          ->  Limit  (cost=0.27..531.88 rows=67 width=20) (actual time=1.118..1.143 rows=31.00 loops=1)
+                Buffers: shared hit=2490
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..531.88 rows=67 width=20) (actual time=1.117..1.140 rows=31.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=2490
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.300 ms
+Execution Time: 1.619 ms
+# 2026-12-20T10:18:52.239Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle - - 2
+sessions idle Client ClientRead 91
+backlog 331595
+Result  (cost=541.39..541.40 rows=1 width=16) (actual time=1.602..1.607 rows=1.00 loops=1)
+  Buffers: shared hit=1835
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.64..8.65 rows=1 width=8) (actual time=0.582..0.585 rows=1.00 loops=1)
+          Buffers: shared hit=540
+          ->  Limit  (cost=0.44..6.64 rows=160 width=20) (actual time=0.486..0.570 rows=160.00 loops=1)
+                Buffers: shared hit=540
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5253.56 rows=135635 width=20) (actual time=0.485..0.554 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 184
+                      Index Searches: 1
+                      Buffers: shared hit=540
+  InitPlan 4
+    ->  Aggregate  (cost=532.72..532.73 rows=1 width=8) (actual time=1.017..1.017 rows=1.00 loops=1)
+          Buffers: shared hit=1295
+          ->  Limit  (cost=0.27..531.88 rows=67 width=20) (actual time=0.984..1.011 rows=26.00 loops=1)
+                Buffers: shared hit=1295
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..531.88 rows=67 width=20) (actual time=0.983..1.008 rows=26.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1295
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.288 ms
+Execution Time: 1.647 ms
+# 2026-12-20T10:19:02.389Z
+sessions active - - 5
+sessions active Client ClientRead 3
+sessions idle - - 3
+sessions idle Client ClientRead 88
+backlog 313485
+Result  (cost=541.39..541.40 rows=1 width=16) (actual time=5.501..5.506 rows=1.00 loops=1)
+  Buffers: shared hit=4190
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.64..8.65 rows=1 width=8) (actual time=1.936..1.939 rows=1.00 loops=1)
+          Buffers: shared hit=600
+          ->  Limit  (cost=0.44..6.64 rows=160 width=20) (actual time=1.799..1.916 rows=160.00 loops=1)
+                Buffers: shared hit=600
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5253.56 rows=135635 width=20) (actual time=1.797..1.881 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 121
+                      Index Searches: 1
+                      Buffers: shared hit=600
+  InitPlan 4
+    ->  Aggregate  (cost=532.72..532.73 rows=1 width=8) (actual time=3.559..3.560 rows=1.00 loops=1)
+          Buffers: shared hit=3590
+          ->  Limit  (cost=0.27..531.88 rows=67 width=20) (actual time=3.503..3.549 rows=33.00 loops=1)
+                Buffers: shared hit=3590
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..531.88 rows=67 width=20) (actual time=3.502..3.543 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=3590
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.477 ms
+Execution Time: 5.563 ms
+# 2026-12-20T10:19:12.848Z
+sessions active - - 8
+sessions active Client ClientRead 2
+sessions active LWLock BufferContent 4
+sessions idle Client ClientRead 86
+backlog 295359
+Result  (cost=545.50..545.51 rows=1 width=16) (actual time=1.320..1.323 rows=1.00 loops=1)
+  Buffers: shared hit=1780
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=8.75..8.76 rows=1 width=8) (actual time=0.610..0.611 rows=1.00 loops=1)
+          Buffers: shared hit=881
+          ->  Limit  (cost=0.44..6.75 rows=160 width=20) (actual time=0.450..0.583 rows=160.00 loops=1)
+                Buffers: shared hit=881
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..5388.85 rows=136631 width=20) (actual time=0.449..0.554 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 1319
+                      Index Searches: 1
+                      Buffers: shared hit=881
+  InitPlan 4
+    ->  Aggregate  (cost=536.72..536.73 rows=1 width=8) (actual time=0.707..0.707 rows=1.00 loops=1)
+          Buffers: shared hit=899
+          ->  Limit  (cost=0.27..535.88 rows=67 width=20) (actual time=0.649..0.699 rows=33.00 loops=1)
+                Buffers: shared hit=899
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..535.88 rows=67 width=20) (actual time=0.648..0.692 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=899
+Planning:
+  Buffers: shared hit=42
+Planning Time: 5.336 ms
+Execution Time: 1.381 ms
+# 2026-12-20T10:19:23.392Z
+sessions active Client ClientRead 2
+sessions idle - - 3
+sessions idle Client ClientRead 91
+backlog 276354
+Result  (cost=11.96..11.97 rows=1 width=16) (actual time=0.507..0.511 rows=1.00 loops=1)
+  Buffers: shared hit=266
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=9.65..9.66 rows=1 width=8) (actual time=0.335..0.337 rows=1.00 loops=1)
+          Buffers: shared hit=207
+          ->  Limit  (cost=0.44..7.65 rows=160 width=20) (actual time=0.184..0.307 rows=160.00 loops=1)
+                Buffers: shared hit=207
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..4366.59 rows=96924 width=20) (actual time=0.183..0.275 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 131
+                      Index Searches: 1
+                      Buffers: shared hit=207
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.168..0.169 rows=1.00 loops=1)
+          Buffers: shared hit=59
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.052..0.161 rows=34.00 loops=1)
+                Buffers: shared hit=59
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.052..0.154 rows=34.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=59
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.527 ms
+Execution Time: 0.558 ms
+# 2026-12-20T10:19:33.576Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions idle - - 1
+sessions idle Client ClientRead 92
+backlog 258210
+Result  (cost=11.96..11.97 rows=1 width=16) (actual time=0.627..0.630 rows=1.00 loops=1)
+  Buffers: shared hit=412
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=9.65..9.66 rows=1 width=8) (actual time=0.473..0.475 rows=1.00 loops=1)
+          Buffers: shared hit=319
+          ->  Limit  (cost=0.44..7.65 rows=160 width=20) (actual time=0.314..0.445 rows=160.00 loops=1)
+                Buffers: shared hit=319
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..4366.59 rows=96924 width=20) (actual time=0.313..0.416 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 138
+                      Index Searches: 1
+                      Buffers: shared hit=319
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.151..0.151 rows=1.00 loops=1)
+          Buffers: shared hit=93
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.143 rows=37.00 loops=1)
+                Buffers: shared hit=93
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.135 rows=37.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=93
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.458 ms
+Execution Time: 0.683 ms
+# 2026-12-20T10:19:43.803Z
+sessions active - - 2
+sessions active Client ClientRead 1
+sessions active LWLock BufferContent 1
+sessions idle - - 2
+sessions idle Client ClientRead 90
+backlog 239318
+Result  (cost=11.96..11.97 rows=1 width=16) (actual time=0.618..0.620 rows=1.00 loops=1)
+  Buffers: shared hit=566
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=9.65..9.66 rows=1 width=8) (actual time=0.473..0.473 rows=1.00 loops=1)
+          Buffers: shared hit=440
+          ->  Limit  (cost=0.44..7.65 rows=160 width=20) (actual time=0.399..0.460 rows=160.00 loops=1)
+                Buffers: shared hit=440
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..4366.59 rows=96924 width=20) (actual time=0.398..0.446 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 167
+                      Index Searches: 1
+                      Buffers: shared hit=440
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.143..0.144 rows=1.00 loops=1)
+          Buffers: shared hit=126
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.112..0.140 rows=30.00 loops=1)
+                Buffers: shared hit=126
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.111..0.137 rows=30.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=126
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.385 ms
+Execution Time: 0.665 ms
+# 2026-12-20T10:19:54.056Z
+sessions active - - 1
+sessions idle - - 2
+sessions idle Client ClientRead 93
+backlog 220567
+Result  (cost=11.96..11.97 rows=1 width=16) (actual time=0.720..0.724 rows=1.00 loops=1)
+  Buffers: shared hit=616
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=9.65..9.66 rows=1 width=8) (actual time=0.576..0.578 rows=1.00 loops=1)
+          Buffers: shared hit=513
+          ->  Limit  (cost=0.44..7.65 rows=160 width=20) (actual time=0.501..0.564 rows=160.00 loops=1)
+                Buffers: shared hit=513
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..4366.59 rows=96924 width=20) (actual time=0.500..0.548 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 129
+                      Index Searches: 1
+                      Buffers: shared hit=513
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.141..0.141 rows=1.00 loops=1)
+          Buffers: shared hit=103
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.095..0.135 rows=37.00 loops=1)
+                Buffers: shared hit=103
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.095..0.129 rows=37.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=103
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.308 ms
+Execution Time: 0.763 ms
+# 2026-12-20T10:20:04.307Z
+sessions idle - - 2
+sessions idle Client ClientRead 94
+backlog 202885
+Result  (cost=11.98..11.99 rows=1 width=16) (actual time=1.030..1.041 rows=1.00 loops=1)
+  Buffers: shared hit=724
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=9.66..9.67 rows=1 width=8) (actual time=0.888..0.890 rows=1.00 loops=1)
+          Buffers: shared hit=621
+          ->  Limit  (cost=0.44..7.66 rows=160 width=20) (actual time=0.739..0.859 rows=160.00 loops=1)
+                Buffers: shared hit=621
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..4378.96 rows=96999 width=20) (actual time=0.738..0.830 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 132
+                      Index Searches: 1
+                      Buffers: shared hit=621
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.139..0.140 rows=1.00 loops=1)
+          Buffers: shared hit=103
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.095..0.132 rows=33.00 loops=1)
+                Buffers: shared hit=103
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.094..0.125 rows=33.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=103
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.393 ms
+Execution Time: 1.092 ms
+# 2026-12-20T10:20:14.460Z
+sessions active - - 1
+sessions active Client ClientRead 2
+sessions active LWLock BufferContent 5
+sessions active Timeout VacuumDelay 1
+sessions idle - - 2
+sessions idle Client ClientRead 86
+backlog 185765
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=1.038..1.042 rows=1.00 loops=1)
+  Buffers: shared hit=1292
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.438..0.440 rows=1.00 loops=1)
+          Buffers: shared hit=624
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.314..0.420 rows=160.00 loops=1)
+                Buffers: shared hit=624
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.313..0.402 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 912
+                      Index Searches: 1
+                      Buffers: shared hit=624
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=0.596..0.597 rows=1.00 loops=1)
+          Buffers: shared hit=668
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=0.543..0.588 rows=32.00 loops=1)
+                Buffers: shared hit=668
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=0.542..0.582 rows=32.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=668
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.434 ms
+Execution Time: 1.088 ms
+# 2026-12-20T10:20:24.685Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions idle - - 3
+sessions idle Client ClientRead 91
+backlog 167018
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=2.068..2.072 rows=1.00 loops=1)
+  Buffers: shared hit=4392
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.280..0.282 rows=1.00 loops=1)
+          Buffers: shared hit=250
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.208..0.267 rows=160.00 loops=1)
+                Buffers: shared hit=250
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.207..0.252 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 195
+                      Index Searches: 1
+                      Buffers: shared hit=250
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=1.785..1.786 rows=1.00 loops=1)
+          Buffers: shared hit=4142
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=1.731..1.779 rows=41.00 loops=1)
+                Buffers: shared hit=4142
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=1.730..1.774 rows=41.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4142
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.315 ms
+Execution Time: 2.118 ms
+# 2026-12-20T10:20:34.828Z
+sessions active Client ClientRead 4
+sessions idle - - 1
+sessions idle Client ClientRead 91
+backlog 148706
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=4.002..4.007 rows=1.00 loops=1)
+  Buffers: shared hit=6636
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.323..0.325 rows=1.00 loops=1)
+          Buffers: shared hit=349
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.238..0.311 rows=160.00 loops=1)
+                Buffers: shared hit=349
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.237..0.296 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 133
+                      Index Searches: 1
+                      Buffers: shared hit=349
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=3.676..3.677 rows=1.00 loops=1)
+          Buffers: shared hit=6287
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=3.636..3.669 rows=36.00 loops=1)
+                Buffers: shared hit=6287
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=3.635..3.664 rows=36.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=6287
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.328 ms
+Execution Time: 4.074 ms
+# 2026-12-20T10:20:44.934Z
+sessions active - - 4
+sessions active LWLock BufferContent 5
+sessions active LWLock WALInsert 2
+sessions idle - - 2
+sessions idle Client ClientRead 84
+sessions idle LWLock BufferContent 2
+backlog 130161
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=1.416..1.420 rows=1.00 loops=1)
+  Buffers: shared hit=1965
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.458..0.460 rows=1.00 loops=1)
+          Buffers: shared hit=648
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.380..0.445 rows=160.00 loops=1)
+                Buffers: shared hit=648
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.379..0.430 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 363
+                      Index Searches: 1
+                      Buffers: shared hit=648
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=0.955..0.955 rows=1.00 loops=1)
+          Buffers: shared hit=1317
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=0.925..0.950 rows=31.00 loops=1)
+                Buffers: shared hit=1317
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=0.924..0.946 rows=31.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1317
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.583 ms
+Execution Time: 1.464 ms
+# 2026-12-20T10:20:55.101Z
+sessions idle - - 1
+sessions idle Client ClientRead 95
+backlog 111604
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=4.033..4.038 rows=1.00 loops=1)
+  Buffers: shared hit=5323
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.699..0.701 rows=1.00 loops=1)
+          Buffers: shared hit=562
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.521..0.673 rows=160.00 loops=1)
+                Buffers: shared hit=562
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.520..0.643 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 129
+                      Index Searches: 1
+                      Buffers: shared hit=562
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=3.331..3.332 rows=1.00 loops=1)
+          Buffers: shared hit=4761
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=3.257..3.321 rows=37.00 loops=1)
+                Buffers: shared hit=4761
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=3.256..3.313 rows=37.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=4761
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.726 ms
+Execution Time: 4.084 ms
+# 2026-12-20T10:21:05.261Z
+sessions active - - 2
+sessions active Client ClientRead 1
+sessions idle - - 1
+sessions idle Client ClientRead 92
+backlog 93667
+Result  (cost=542.05..542.06 rows=1 width=16) (actual time=11.239..11.246 rows=1.00 loops=1)
+  Buffers: shared hit=7145
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=11.76..11.77 rows=1 width=8) (actual time=0.797..0.800 rows=1.00 loops=1)
+          Buffers: shared hit=653
+          ->  Limit  (cost=0.44..9.76 rows=160 width=20) (actual time=0.645..0.770 rows=160.00 loops=1)
+                Buffers: shared hit=653
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..3638.04 rows=62428 width=20) (actual time=0.644..0.741 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 128
+                      Index Searches: 1
+                      Buffers: shared hit=653
+  InitPlan 4
+    ->  Aggregate  (cost=530.25..530.26 rows=1 width=8) (actual time=10.439..10.440 rows=1.00 loops=1)
+          Buffers: shared hit=6492
+          ->  Limit  (cost=0.27..529.84 rows=33 width=20) (actual time=10.380..10.428 rows=27.00 loops=1)
+                Buffers: shared hit=6492
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.27..529.84 rows=33 width=20) (actual time=10.378..10.421 rows=27.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=6492
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.429 ms
+Execution Time: 11.297 ms
+# 2026-12-20T10:21:15.397Z
+sessions active Client ClientRead 1
+sessions idle - - 2
+sessions idle Client ClientRead 93
+backlog 75541
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.186..0.187 rows=1.00 loops=1)
+  Buffers: shared hit=176
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.122..0.123 rows=1.00 loops=1)
+          Buffers: shared hit=128
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.043..0.109 rows=160.00 loops=1)
+                Buffers: shared hit=128
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.042..0.095 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 121
+                      Index Searches: 1
+                      Buffers: shared hit=128
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.062..0.062 rows=1.00 loops=1)
+          Buffers: shared hit=48
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.033..0.059 rows=37.00 loops=1)
+                Buffers: shared hit=48
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.033..0.055 rows=37.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=48
+Planning:
+  Buffers: shared hit=42
+Planning Time: 1.423 ms
+Execution Time: 0.239 ms
+# 2026-12-20T10:21:25.500Z
+sessions active - - 1
+sessions active Client ClientRead 1
+sessions active LWLock BufferContent 1
+sessions idle Client ClientRead 93
+backlog 56656
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.423..0.426 rows=1.00 loops=1)
+  Buffers: shared hit=245
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.323..0.325 rows=1.00 loops=1)
+          Buffers: shared hit=197
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.209..0.306 rows=160.00 loops=1)
+                Buffers: shared hit=197
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.208..0.287 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 104
+                      Index Searches: 1
+                      Buffers: shared hit=197
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.096..0.097 rows=1.00 loops=1)
+          Buffers: shared hit=48
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.060..0.091 rows=29.00 loops=1)
+                Buffers: shared hit=48
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.059..0.086 rows=29.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=48
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.464 ms
+Execution Time: 0.480 ms
+# 2026-12-20T10:21:35.614Z
+sessions active - - 3
+sessions active Client ClientRead 1
+sessions active IPC BgworkerShutdown 1
+sessions idle - - 1
+sessions idle Client ClientRead 90
+sessions idle in transaction - - 1
+backlog 38288
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.427..0.429 rows=1.00 loops=1)
+  Buffers: shared hit=406
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.340..0.341 rows=1.00 loops=1)
+          Buffers: shared hit=330
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.264..0.327 rows=160.00 loops=1)
+                Buffers: shared hit=330
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.263..0.313 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 97
+                      Index Searches: 1
+                      Buffers: shared hit=330
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.085..0.085 rows=1.00 loops=1)
+          Buffers: shared hit=76
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.060..0.082 rows=25.00 loops=1)
+                Buffers: shared hit=76
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.060..0.079 rows=25.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=76
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.744 ms
+Execution Time: 0.470 ms
+# 2026-12-20T10:21:45.730Z
+sessions idle - - 3
+sessions idle Client ClientRead 93
+backlog 19635
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.715..0.718 rows=1.00 loops=1)
+  Buffers: shared hit=450
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.545..0.547 rows=1.00 loops=1)
+          Buffers: shared hit=374
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.429..0.520 rows=160.00 loops=1)
+                Buffers: shared hit=374
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.419..0.480 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 24
+                      Index Searches: 1
+                      Buffers: shared hit=374
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.166..0.167 rows=1.00 loops=1)
+          Buffers: shared hit=76
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.159 rows=34.00 loops=1)
+                Buffers: shared hit=76
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.096..0.153 rows=34.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=76
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.530 ms
+Execution Time: 0.767 ms
+# 2026-12-20T10:21:55.842Z
+sessions active - - 3
+sessions active Client ClientRead 2
+sessions idle Client ClientRead 91
+backlog 1132
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.781..0.783 rows=1.00 loops=1)
+  Buffers: shared hit=631
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.667..0.667 rows=1.00 loops=1)
+          Buffers: shared hit=566
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.543..0.649 rows=160.00 loops=1)
+                Buffers: shared hit=566
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.002..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.542..0.630 rows=160.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 136
+                      Index Searches: 1
+                      Buffers: shared hit=566
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.111..0.112 rows=1.00 loops=1)
+          Buffers: shared hit=65
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.061..0.108 rows=28.00 loops=1)
+                Buffers: shared hit=65
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.061..0.105 rows=28.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=65
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.417 ms
+Execution Time: 0.826 ms
+# 2026-12-20T10:22:05.934Z
+sessions idle Client ClientRead 96
+backlog 0
+Result  (cost=20.82..20.83 rows=1 width=16) (actual time=0.756..0.758 rows=1.00 loops=1)
+  Buffers: shared hit=507
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=18.50..18.51 rows=1 width=8) (actual time=0.669..0.670 rows=1.00 loops=1)
+          Buffers: shared hit=475
+          ->  Limit  (cost=0.44..16.50 rows=160 width=20) (actual time=0.667..0.668 rows=0.00 loops=1)
+                Buffers: shared hit=475
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.42..2706.73 rows=26950 width=20) (actual time=0.666..0.666 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=475
+  InitPlan 4
+    ->  Aggregate  (cost=2.28..2.29 rows=1 width=8) (actual time=0.084..0.084 rows=1.00 loops=1)
+          Buffers: shared hit=32
+          ->  Limit  (cost=0.25..2.27 rows=1 width=20) (actual time=0.083..0.083 rows=0.00 loops=1)
+                Buffers: shared hit=32
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.25..2.27 rows=1 width=20) (actual time=0.082..0.082 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=32
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.282 ms
+Execution Time: 0.793 ms
+# 2026-12-20T10:22:16.005Z
+sessions idle Client ClientRead 96
+backlog 0
+Result  (cost=3.36..3.37 rows=1 width=16) (actual time=0.030..0.033 rows=1.00 loops=1)
+  Buffers: shared hit=2
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.18..1.19 rows=1 width=8) (actual time=0.013..0.014 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..1.17 rows=1 width=20) (actual time=0.012..0.013 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.15 rows=1 width=20) (actual time=0.011..0.011 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.014..0.015 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.013..0.014 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.013..0.013 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.446 ms
+Execution Time: 0.089 ms
+# 2026-12-20T10:22:26.076Z
+sessions idle Client ClientRead 64
+backlog 0
+Result  (cost=3.36..3.37 rows=1 width=16) (actual time=0.020..0.022 rows=1.00 loops=1)
+  Buffers: shared hit=2
+  CTE clock
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+  InitPlan 3
+    ->  Aggregate  (cost=1.18..1.19 rows=1 width=8) (actual time=0.009..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.14..1.17 rows=1 width=20) (actual time=0.008..0.008 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                InitPlan 2
+                  ->  CTE Scan on clock  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=1)
+                        Storage: Memory  Maximum Storage: 17kB
+                ->  Index Only Scan using jobs_ready_fifo on jobs j  (cost=0.12..1.15 rows=1 width=20) (actual time=0.007..0.007 rows=0.00 loops=1)
+                      Index Cond: ((queue = 'thumbnails'::text) AND (run_at <= (InitPlan 2).col1))
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+  InitPlan 4
+    ->  Aggregate  (cost=2.15..2.16 rows=1 width=8) (actual time=0.009..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Limit  (cost=0.12..2.14 rows=1 width=20) (actual time=0.009..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Scan using jobs_leased_expiry on jobs j_1  (cost=0.12..2.14 rows=1 width=20) (actual time=0.008..0.008 rows=0.00 loops=1)
+                      Filter: (queue = 'thumbnails'::text)
+                      Index Searches: 1
+                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.302 ms
+Execution Time: 0.062 ms

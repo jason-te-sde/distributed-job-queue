@@ -1,0 +1,16 @@
+# 2026-12-20T10:08:34Z
+image jq:2a08453265f4, built from 2a08453265f4589556478fe20513269bd44b5621
+image id sha256:05c1c853afd805948e51d835d78f6861ba874bdf8b568b7f35c22ef7dce68315
+archive sha256 8f1e4f7c227fa0a47cd75e7c893b72a01a6c9cad6a2e08b887d62f420da6aee7
+## djq-pool-3lq197
+docker.io/library/jq:2a08453265f4       	saved	
+application/vnd.oci.image.index.v1+json sha256:05c1c853afd805948e51d835d78f6861ba874bdf8b568b7f35c22ef7dce68315
+Importing	elapsed: 1.4 s	total:   0.0 B	(0.0 B/s)	
+REF                               TYPE                                    DIGEST                                                                  SIZE     PLATFORMS   LABELS                          
+docker.io/library/jq:2a08453265f4 application/vnd.oci.image.index.v1+json sha256:05c1c853afd805948e51d835d78f6861ba874bdf8b568b7f35c22ef7dce68315 19.3 MiB linux/amd64 io.cri-containerd.image=managed 
+## djq-pool-3lq19m
+docker.io/library/jq:2a08453265f4       	saved	
+application/vnd.oci.image.index.v1+json sha256:05c1c853afd805948e51d835d78f6861ba874bdf8b568b7f35c22ef7dce68315
+Importing	elapsed: 1.8 s	total:   0.0 B	(0.0 B/s)	
+REF                               TYPE                                    DIGEST                                                                  SIZE     PLATFORMS   LABELS                          
+docker.io/library/jq:2a08453265f4 application/vnd.oci.image.index.v1+json sha256:05c1c853afd805948e51d835d78f6861ba874bdf8b568b7f35c22ef7dce68315 19.3 MiB linux/amd64 io.cri-containerd.image=managed 
