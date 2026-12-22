@@ -19,6 +19,10 @@ import (
 // that the parser fails to find would otherwise pass for want of rows.
 const minGuarantees = 12
 
+// guaranteesDoc is the document whose table lists each guarantee and the
+// tests that prove it.
+const guaranteesDoc = "docs/guarantees.md"
+
 // minLinks is the fewest relative links the documents must hold in all, for
 // the same reason.
 const minLinks = 20
@@ -90,10 +94,10 @@ func docsSection(t *testing.T, doc, title string) []string {
 	return lines
 }
 
-// TestREADMEGuaranteesNameRealTests requires every test that the guarantees
-// table of the README cites to exist, in the file that the row cites. A row
+// TestGuaranteesNameRealTests requires every test that the guarantees table
+// of docs/guarantees.md cites to exist, in the file that the row cites. A row
 // reads: guarantee | mechanism | `TestName` in `path`, and may cite several.
-func TestREADMEGuaranteesNameRealTests(t *testing.T) {
+func TestGuaranteesNameRealTests(t *testing.T) {
 	// Where each test function is defined, over the whole repository.
 	defined := map[string][]string{}
 	docsWalk(t, ".", func(path string) {
@@ -106,7 +110,7 @@ func TestREADMEGuaranteesNameRealTests(t *testing.T) {
 	})
 
 	rows := 0
-	for _, line := range docsSection(t, docsRead(t, "README.md"), "Guarantees") {
+	for _, line := range docsSection(t, docsRead(t, guaranteesDoc), "What is guaranteed") {
 		if !strings.HasPrefix(line, "|") || strings.HasPrefix(line, "| ---") || strings.HasPrefix(line, "| Guarantee") {
 			continue
 		}
@@ -125,9 +129,9 @@ func TestREADMEGuaranteesNameRealTests(t *testing.T) {
 			paths, ok := defined[name]
 			switch {
 			case !ok:
-				t.Errorf("the README cites %s, which no *_test.go file defines", name)
+				t.Errorf("%s cites %s, which no *_test.go file defines", guaranteesDoc, name)
 			case !slices.Contains(paths, path):
-				t.Errorf("the README cites %s in %s, but it is defined in %v", name, path, paths)
+				t.Errorf("%s cites %s in %s, but it is defined in %v", guaranteesDoc, name, path, paths)
 			}
 		}
 	}
