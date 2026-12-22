@@ -34,7 +34,7 @@ These are known properties, described in the documentation, and not vulnerabilit
 - **The KEDA scaler port** is unauthenticated plaintext gRPC on a port of its own, because KEDA's external scaler protocol sends no token and KEDA dials it without TLS. It must stay inside the cluster. It reads job counts only. The Helm chart's NetworkPolicy restricts it to the KEDA namespace, which depends on a network plugin that enforces NetworkPolicy.
 - **`--insecure`** and **`WithInsecure`** turn protection off on purpose. A token sent over a plaintext connection is visible to the network.
 - **A token on a command line** (`jobqueuectl --token`) shows in the process list. Use `JOBQUEUE_TOKEN`.
-- **Delivery is at-least-once.** A job can run more than once; side effects in your own systems need the fencing token or idempotency ([README](README.md)).
+- **Delivery is at-least-once.** A job can run more than once; side effects in your own systems need the fencing token or idempotency ([guarantees](docs/guarantees.md)).
 - **A malicious worker** with a valid token can report a false result for a job it holds.
 - **Anyone with database access** can read and change jobs.
 

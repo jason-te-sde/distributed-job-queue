@@ -55,6 +55,8 @@ The HTTP port (`--http-addr`, default `:7071`) serves `/healthz`, `/readyz` and 
 
 ### On Kubernetes
 
+The release workflow builds the image and the Helm chart. The chart in `deploy/helm/jobqueue` runs the brokers as a Deployment of two replicas, behind a headless Service for client-side load balancing, with readiness and liveness probes, a PodDisruptionBudget, a preStop sleep and a pre-install and pre-upgrade hook that runs `jobqueuectl migrate`. For a test cluster on a trusted network, `--set insecure=true` replaces the tokens and the TLS. Workers are scaled with [KEDA](https://keda.sh): the broker serves KEDA's external scaler protocol on its own port, `--scaler-addr`, and reports the backlog of a queue (ready plus leased jobs), so a `ScaledObject` can take a worker Deployment from zero to N and back. The chart renders one for the example thumbnail worker with `--set example.enabled=true --set example.keda.enabled=true`.
+
 ```sh
 kubectl create secret generic jobqueue-database --from-literal=url='postgres://USER:PASSWORD@HOST:5432/jobqueue?sslmode=require'
 kubectl create secret generic jobqueue-tokens   --from-file=tokens=./tokens
@@ -233,7 +235,7 @@ sum by (op) (rate(jobqueue_acks_total{result="fenced"}[5m]))
 
 **Likely causes.** Workers starved of CPU (a container limit throttles the process, so heartbeats go late), long garbage collections or paused containers, a network that drops or delays traffic between workers and brokers, a TTL too short for the handlers' stalls, a clock step on the database host (a forward step expires every lease at once), or a rise in cancellations by producers.
 
-**What to do.** Look for the cause on the worker side first (CPU throttling, memory pressure, node pressure, network). Raise `LeaseTTL` if the stalls are real and tolerable (the heartbeat period follows it, at a quarter of the TTL; the margin does not, it is its own option, 3 s by default; the TTL must exceed four margins). The price is that the jobs of a worker that dies wait out the longer TTL before they run again. The queue's own state is safe: fenced reports change nothing. What is at risk is your side effects: if the handlers write to a system that does not keep the fencing token (`Job.Token()`) or is not idempotent, a zombie's write has landed. See the zombie-worker example in the README, and fix the sink.
+**What to do.** Look for the cause on the worker side first (CPU throttling, memory pressure, node pressure, network). Raise `LeaseTTL` if the stalls are real and tolerable (the heartbeat period follows it, at a quarter of the TTL; the margin does not, it is its own option, 3 s by default; the TTL must exceed four margins). The price is that the jobs of a worker that dies wait out the longer TTL before they run again. The queue's own state is safe: fenced reports change nothing. What is at risk is your side effects: if the handlers write to a system that does not keep the fencing token (`Job.Token()`) or is not idempotent, a zombie's write has landed. See [the zombie-worker example](guarantees.md#a-zombie-worker-fenced), and fix the sink.
 
 ### The NOTIFY listener keeps reconnecting
 
