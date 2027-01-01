@@ -40,12 +40,12 @@ jobs:
         with:
           go-version: 1.27.x
           check-latest: true
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
       # The flaw sites are compiled out of every other build, so only this
       # pass lints them.
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
           args: --build-tags jobqueue_flaws,pg
@@ -301,7 +301,7 @@ jobs:
           cache-dependency-path: bench/go.sum
       # The root configuration, with the version the lint job runs. The build tags
       # that the pg tests need are listed in that configuration.
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
           working-directory: bench
